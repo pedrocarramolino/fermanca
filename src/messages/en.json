@@ -11,8 +11,17 @@
   },
   "Landing": {
     "signIn": "Sign in",
-    "heroTitle": "Practice with intention, not on autopilot",
-    "heroSubtitle": "Organize your practice sessions into timed blocks that chain automatically, keep your streak going, and see how you progress week by week.",
+    "heroKicker": "Free app for musicians",
+    "heroPoints": {
+      "phases": "Phase-by-phase sessions that run on their own, with a cue at every change",
+      "progress": "Streaks, a weekly goal and stats on your practice",
+      "instruments": "For guitar, piano, violin, voice, drums or any instrument"
+    },
+    "heroNote": "Free and ad-free · Works on your phone and computer, nothing to install",
+    "heroShotTimerAlt": "Fermança timer in the middle of a technique phase",
+    "heroShotSummaryAlt": "Summary of a 41-minute practice session split into three phases",
+    "heroTitle": "The app to organize your <hl>music practice</hl>",
+    "heroSubtitle": "Fermança is a practice timer for musicians: split each session into phases (warm-up, technique, repertoire…), get a cue when it's time to switch, and keep a log of everything you practice so you can see your progress.",
     "ctaPrimary": "Start for free",
     "ctaSecondary": "I already have an account",
     "howTitle": "How it works",

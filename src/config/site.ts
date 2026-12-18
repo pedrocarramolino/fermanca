@@ -1,8 +1,10 @@
 export const siteConfig = {
   name: "Fermança",
   shortName: "Fermança",
+  /** El título de la portada en Google: nombre + de qué va. */
+  title: "Fermança · App para organizar tu práctica musical",
   description:
-    "Organiza tus sesiones de práctica en bloques temporizados que se encadenan automáticamente, para que solo tengas que concentrarte en practicar.",
+    "Temporizador de estudio para músicos: divide tu práctica en fases, recibe un aviso en cada cambio y sigue tu progreso con rachas y estadísticas. Gratis y sin anuncios.",
   // Dominio público: lo leen metadataBase/OG en layout.tsx, robots.ts,
   // sitemap.ts y los avisos por correo, en vez de tener la URL repetida.
   // fermanca.vercel.app sigue funcionando (mismo proyecto de Vercel).
