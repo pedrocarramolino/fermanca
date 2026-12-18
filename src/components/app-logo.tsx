@@ -1,21 +1,32 @@
 "use client";
 
-import { ViewTransition } from "react";
+import { useEffect, useState, ViewTransition } from "react";
 import { APP_LOGO_VT_NAME, useSplashDone } from "@/components/launch-animation";
+import { LogoMark } from "@/components/logo-mark";
+
+/** Lo que dura el vuelo del icono del splash a la cabecera, con margen. */
+const MORPH_WINDOW_MS = 1500;
 
 /**
- * El logo de la cabecera. Toma el nombre del elemento compartido solo cuando
- * el splash ya no está: mientras se ve, el nombre lo lleva su icono, y dos
- * elementos montados a la vez con el mismo nombre romperían el emparejamiento
- * (y con él, el recorrido del icono hasta aquí).
+ * El logo de la cabecera. Toma el nombre del elemento compartido solo justo
+ * al irse el splash, para que su icono vuele hasta aquí: mientras se ve, el
+ * nombre lo lleva el icono del splash (dos a la vez romperían el
+ * emparejamiento), y después se suelta — si no, cada cambio de pestaña
+ * emparejaba el logo de una página con el de la siguiente y se le veía
+ * moverse y desenfocarse.
  */
 export function AppLogo() {
   const splashDone = useSplashDone();
+  const [morphOpen, setMorphOpen] = useState(true);
 
-  // eslint-disable-next-line @next/next/no-img-element
-  const logo = <img src="/icons/icon-96x96.png" alt="" className="size-7 rounded-lg" />;
+  useEffect(() => {
+    if (!splashDone) return;
+    const timer = setTimeout(() => setMorphOpen(false), MORPH_WINDOW_MS);
+    return () => clearTimeout(timer);
+  }, [splashDone]);
 
-  if (!splashDone) return logo;
+  const logo = <LogoMark />;
+  if (!splashDone || !morphOpen) return logo;
 
   return (
     <ViewTransition name={APP_LOGO_VT_NAME} share="morph" default="none">

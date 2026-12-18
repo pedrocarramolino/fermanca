@@ -3,6 +3,8 @@
 import { useId } from "react";
 import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
+import { useSeason } from "@/hooks/use-season";
+import { PulsoAccessory } from "@/features/pulso/components/pulso-accessory";
 
 /** Colores fijos de la ilustración de Pulso — no toman el acento del
  * usuario a propósito: son la identidad visual de la mascota, igual que su
@@ -98,6 +100,8 @@ export function PulsoOrb({
   // página (el disparador flotante y la cabecera del diálogo conviven a la
   // vez) — a diferencia de un contador manual, no cambia en cada render.
   const gradientId = useId();
+  /** Pulso también se viste para cada fiesta (ver PulsoAccessory). */
+  const season = useSeason();
   const wingGradientId = useId();
 
   const bodyCenter = litColor("bodyCenter", hue, clamped);
@@ -236,6 +240,8 @@ export function PulsoOrb({
           fill="none"
           strokeLinecap="round"
         />
+
+        {season && <PulsoAccessory season={season} />}
       </motion.svg>
     </span>
   );

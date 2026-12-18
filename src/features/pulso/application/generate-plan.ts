@@ -56,7 +56,13 @@ const INTENTION_WEIGHTS: Record<PulsoIntention, PhaseWeights> = {
   // técnica y flexibilidad — sin obras, que piden un tipo de atención
   // distinto. El orden de presentación pone vocalizaciones justo después
   // del calentamiento, ver INTENTION_PHASE_ORDER más abajo.
-  concentration: { warmup: 0.2, technique: 0.45, flexibility: 0.2, repertoire: 0, vocalization: 0.15 },
+  concentration: {
+    warmup: 0.2,
+    technique: 0.45,
+    flexibility: 0.2,
+    repertoire: 0,
+    vocalization: 0.15,
+  },
   // Sin una intención concreta (o una que el usuario ha escrito a mano):
   // calentamiento, técnica y obras repartidos de forma equilibrada.
   other: { warmup: 0.15, technique: 0.3, flexibility: 0.25, repertoire: 0.3, vocalization: 0 },
@@ -124,7 +130,17 @@ const OTHER_LABEL_KEYWORDS: Record<Exclude<PulsoPhaseSlug, "warmup">, string[]> 
     "legato",
   ],
   flexibility: ["flexib", "estiramiento", "estirar", "movilidad", "elasticidad"],
-  repertoire: ["obra", "repertorio", "pieza", "cancion", "concierto", "partitura", "estudio", "sonata", "examen"],
+  repertoire: [
+    "obra",
+    "repertorio",
+    "pieza",
+    "cancion",
+    "concierto",
+    "partitura",
+    "estudio",
+    "sonata",
+    "examen",
+  ],
   vocalization: ["vocaliza", "voz", "cantar", "canto", "cancion", "coro"],
 };
 
@@ -139,9 +155,9 @@ function stripAccents(text: string): string {
  * devuelve `null` y se usa el reparto genérico y equilibrado de siempre. */
 export function inferOtherWeights(label: string): PhaseWeights | null {
   const normalized = stripAccents(label.toLowerCase());
-  const matched = (Object.keys(OTHER_LABEL_KEYWORDS) as (keyof typeof OTHER_LABEL_KEYWORDS)[]).filter((slug) =>
-    OTHER_LABEL_KEYWORDS[slug].some((keyword) => normalized.includes(keyword)),
-  );
+  const matched = (
+    Object.keys(OTHER_LABEL_KEYWORDS) as (keyof typeof OTHER_LABEL_KEYWORDS)[]
+  ).filter((slug) => OTHER_LABEL_KEYWORDS[slug].some((keyword) => normalized.includes(keyword)));
   if (matched.length === 0) return null;
 
   const perMatch = 0.85 / matched.length;
@@ -230,7 +246,8 @@ export function generatePulsoPlan(
     intention === "other" && options.otherLabel ? inferOtherWeights(options.otherLabel) : null;
   let weights = otherWeights ?? INTENTION_WEIGHTS[intention];
   weights = applyEnergyAdjustment(weights, options.energy ?? "normal");
-  if (options.recentCategoryMinutes) weights = applyProgressBias(weights, options.recentCategoryMinutes);
+  if (options.recentCategoryMinutes)
+    weights = applyProgressBias(weights, options.recentCategoryMinutes);
 
   let candidates: { slug: PulsoPhaseSlug; category: SystemCategory; weight: number }[] =
     INTENTION_PHASE_ORDER[intention].map((slug) => ({

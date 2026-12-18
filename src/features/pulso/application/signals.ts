@@ -33,7 +33,10 @@ export interface PulsoSignals {
 function systemSlugById(categories: Category[]): Map<CategoryId, BalancedSlug> {
   const map = new Map<CategoryId, BalancedSlug>();
   for (const category of categories) {
-    if (category.kind === "system" && (category.slug === "technique" || category.slug === "repertoire")) {
+    if (
+      category.kind === "system" &&
+      (category.slug === "technique" || category.slug === "repertoire")
+    ) {
       map.set(category.id, category.slug);
     }
   }
