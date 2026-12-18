@@ -121,9 +121,6 @@ export async function LandingPage() {
 
       <section className="grid items-center gap-12 py-4 sm:py-10 lg:grid-cols-[1.1fr_1fr]">
         <div className="flex flex-col items-center gap-6 text-center lg:items-start lg:text-left">
-          <p className="border-primary/30 bg-primary/10 text-primary rounded-full border px-4 py-1.5 text-xs font-semibold tracking-wider uppercase">
-            {t("heroKicker")}
-          </p>
           <h1 className="max-w-2xl text-4xl font-bold tracking-tight text-balance sm:text-5xl">
             {t.rich("heroTitle", {
               hl: (chunks) => <span className="text-primary">{chunks}</span>,
