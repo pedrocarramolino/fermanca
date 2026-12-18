@@ -10,20 +10,16 @@ import {
 } from "@/core/domain/session-statistics";
 import { bestStreakDays, practiceSecondsByDay } from "@/core/domain/streaks";
 import type { UserId } from "@/core/domain/ids";
+import type { Session } from "@/core/domain/session";
 import { previousMonthKey, monthRange } from "@/features/monthly-recap/lib/month";
 
+/** Tope de filas de Supabase por consulta; un año de práctica diaria cabe. */
 const MAX_SESSIONS = 1000;
 
-export interface MonthlyRecap {
+export interface MonthlyRecap extends PracticeSummary {
   /** "YYYY-MM" del mes resumido (UTC, como el resto de estadísticas). */
   month: string;
   username: string;
-  totalSeconds: number;
-  sessions: number;
-  activeDays: number;
-  bestStreak: number;
-  longestSessionSeconds: number;
-  topCategory: { name: string; color: string; share: number } | null;
   /** Segundos del mes anterior al resumido, para comparar; null si ese mes
    * no practicó (no tiene sentido un "+∞ %"). */
   previousSeconds: number | null;
@@ -55,25 +51,43 @@ export async function getMonthlyRecap(): Promise<MonthlyRecap | null> {
 
   const inMonth = sessions.filter((s) => s.startedAt >= from);
   const before = sessions.filter((s) => s.startedAt < from);
-  const count = sessionsCount(inMonth);
-  if (count === 0) return null;
-
-  const totalSeconds = totalPracticedSeconds(inMonth);
-  const byDay = practiceSecondsByDay(inMonth);
-  const top = categoryBreakdown(inMonth)[0];
-  const categoriesTotal = categoryBreakdown(inMonth).reduce((sum, c) => sum + c.seconds, 0);
+  const summary = summarize(inMonth);
+  if (!summary) return null;
   const previousSeconds = totalPracticedSeconds(before);
 
   return {
     month,
     username: profile.username,
-    totalSeconds,
+    ...summary,
+    previousSeconds: previousSeconds > 0 ? previousSeconds : null,
+  };
+}
+
+export interface PracticeSummary {
+  totalSeconds: number;
+  sessions: number;
+  activeDays: number;
+  bestStreak: number;
+  longestSessionSeconds: number;
+  topCategory: { name: string; color: string; share: number } | null;
+}
+
+/** null si no hay ninguna sesión terminada. */
+function summarize(sessions: Session[]): PracticeSummary | null {
+  const count = sessionsCount(sessions);
+  if (count === 0) return null;
+  const byDay = practiceSecondsByDay(sessions);
+  const breakdown = categoryBreakdown(sessions);
+  const top = breakdown[0];
+  const categoriesTotal = breakdown.reduce((sum, c) => sum + c.seconds, 0);
+  return {
+    totalSeconds: totalPracticedSeconds(sessions),
     sessions: count,
     activeDays: byDay.size,
     bestStreak: bestStreakDays(byDay),
     longestSessionSeconds: Math.max(
       0,
-      ...inMonth.filter((s) => s.status !== "in_progress").map((s) => s.actualDurationSeconds),
+      ...sessions.filter((s) => s.status !== "in_progress").map((s) => s.actualDurationSeconds),
     ),
     topCategory:
       top && categoriesTotal > 0
@@ -83,6 +97,36 @@ export async function getMonthlyRecap(): Promise<MonthlyRecap | null> {
             share: Math.round((top.seconds / categoriesTotal) * 100),
           }
         : null,
-    previousSeconds: previousSeconds > 0 ? previousSeconds : null,
   };
+}
+
+export interface YearRecap {
+  year: number;
+  username: string;
+  /** null si ese año no terminó ninguna sesión: entonces solo se felicita. */
+  summary: PracticeSummary | null;
+}
+
+/** El año `year` (UTC) de quien tiene la sesión iniciada, para la
+ * felicitación de Año Nuevo. Solo el año en curso o el anterior. */
+export async function getYearRecap(year: number): Promise<YearRecap | null> {
+  const current = new Date().getUTCFullYear();
+  if (!Number.isInteger(year) || year < current - 1 || year > current) return null;
+
+  const client = await createClient();
+  const { data } = await client.auth.getClaims();
+  const sub = data?.claims.sub;
+  if (!sub) return null;
+  const userId = sub as UserId;
+
+  const [profile, sessions] = await Promise.all([
+    new SupabaseProfileRepository(client).getByOwnerId(userId),
+    new SupabaseSessionRepository(client).listByOwner(userId, {
+      from: new Date(Date.UTC(year, 0, 1)),
+      to: new Date(Date.UTC(year + 1, 0, 1) - 1),
+      limit: MAX_SESSIONS,
+    }),
+  ]);
+  if (!profile) return null;
+  return { year, username: profile.username, summary: summarize(sessions) };
 }

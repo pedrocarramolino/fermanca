@@ -992,6 +992,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_due_broadcasts: {
+        Args: { p_now?: string }
+        Returns: {
+          id: string
+          title: string
+          body: string
+          url: string
+        }[]
+      }
       claim_due_notifications: {
         Args: { p_now?: string }
         Returns: {

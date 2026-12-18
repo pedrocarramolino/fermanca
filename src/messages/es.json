@@ -1317,5 +1317,20 @@
     "thanksTitle": "Gracias por seguir aquí, {username}",
     "thanksText": "Cada minuto de {month} se queda en tus manos. Gracias por seguir practicando con Fermança.",
     "start": "A por {month}"
+  },
+  "NewYear": {
+    "eyebrow": "De Pedro y Alejandro",
+    "title": "¡Feliz {year}!",
+    "intro": "Gracias por practicar con nosotros, {username}. Este ha sido tu {year} en Fermança:",
+    "introNoPractice": "Gracias por estar en Fermança, {username}. Te deseamos un {year} lleno de música.",
+    "practiced": "de práctica en {year}",
+    "sessions": "sesiones",
+    "activeDays": "días practicando",
+    "focus": "Tu foco del año",
+    "focusText": "{name} · {share} % de tu tiempo",
+    "streak": "Mejor racha",
+    "streakText": "{days} días seguidos",
+    "signature": "Un abrazo enorme y un próspero año nuevo. — Pedro y Alejandro, el equipo de Fermança",
+    "start": "Empezar {year}"
   }
 }
