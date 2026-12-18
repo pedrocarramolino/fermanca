@@ -152,7 +152,7 @@ begin
       exists (select 1 from public.push_subscriptions ps where ps.owner_id = c.owner_id) as has_push,
       coalesce(us.locale, 'es') as loc,
       public.reengagement_time_zone(us.timezone) as tz,
-      u.email as mail,
+      u.email::text as mail,
       coalesce(ep.opted_out, false) as opted_out
     from candidates c
     left join public.user_settings us on us.owner_id = c.owner_id

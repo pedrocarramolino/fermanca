@@ -73,42 +73,48 @@ export async function POST(request: Request) {
   // empezó): por push, o por correo a quien no tiene push si hay remitente
   // configurado. Solo devuelve a quien está por la tarde en su zona horaria,
   // y una vez por persona y etapa.
-  const comebacks = await withRetry("claim_reengagement_pushes", () =>
-    supabase.rpc("claim_reengagement_pushes", { p_email_limit: userEmailDailyLimit() }),
-  );
+  // Nunca puede tumbar lo de abajo: si algo falla aquí, los recordatorios
+  // y los eventos del calendario tienen que seguir saliendo.
   let comebackSent = 0;
   let comebackEmailed = 0;
-  for (const item of comebacks) {
-    const locale = asLocale(item.locale);
-    const message = reengagementMessage(item, locale);
-    if (item.channel === "email") {
-      if (!item.email || !item.unsubscribe_token) continue;
-      try {
-        await sendUserEmail({
-          to: item.email,
-          ...reengagementEmail({
-            locale,
-            stage: item.stage,
-            username: item.username,
-            ...message,
-            unsubscribeToken: item.unsubscribe_token,
-          }),
-        });
-        comebackEmailed += 1;
-      } catch (error) {
-        // Uno que falle no puede dejar sin enviar a los demás.
-        console.error("No se pudo mandar el correo de vuelta", error);
-      }
-      continue;
-    }
-    const result = await sendPushToMany(
-      supabase,
-      { ownerIds: [item.owner_id as UserId] },
-      // A Inicio: allí le espera la pantalla de "¡has vuelto!" con la
-      // sesión rápida preparada. ?desde= sirve para medir si funcionan.
-      { kind: "reminder", ...message, url: `/?desde=comeback-${item.stage}` },
+  try {
+    const comebacks = await withRetry("claim_reengagement_pushes", () =>
+      supabase.rpc("claim_reengagement_pushes", { p_email_limit: userEmailDailyLimit() }),
     );
-    comebackSent += result.sent;
+    for (const item of comebacks) {
+      const locale = asLocale(item.locale);
+      const message = reengagementMessage(item, locale);
+      if (item.channel === "email") {
+        if (!item.email || !item.unsubscribe_token) continue;
+        try {
+          await sendUserEmail({
+            to: item.email,
+            ...reengagementEmail({
+              locale,
+              stage: item.stage,
+              username: item.username,
+              ...message,
+              unsubscribeToken: item.unsubscribe_token,
+            }),
+          });
+          comebackEmailed += 1;
+        } catch (error) {
+          // Uno que falle no puede dejar sin enviar a los demás.
+          console.error("No se pudo mandar el correo de vuelta", error);
+        }
+        continue;
+      }
+      const result = await sendPushToMany(
+        supabase,
+        { ownerIds: [item.owner_id as UserId] },
+        // A Inicio: allí le espera la pantalla de "¡has vuelto!" con la
+        // sesión rápida preparada. ?desde= sirve para medir si funcionan.
+        { kind: "reminder", ...message, url: `/?desde=comeback-${item.stage}` },
+      );
+      comebackSent += result.sent;
+    }
+  } catch (error) {
+    console.error("Fallaron los avisos de vuelta", error);
   }
 
   const due = await withRetry("claim_due_notifications", () =>
