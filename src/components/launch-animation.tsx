@@ -11,7 +11,6 @@ import {
   type ReactNode,
 } from "react";
 import { siteConfig } from "@/config/site";
-import { LogoMark } from "@/components/logo-mark";
 
 const SESSION_KEY = "pf-launch-shown";
 /** Cuánto se ve el splash antes de empezar a irse. */
@@ -45,7 +44,15 @@ function Splash() {
       <div className="relative flex items-center justify-center">
         <span className="pf-launch-ring bg-primary/50 absolute size-20 rounded-2xl" aria-hidden />
         <ViewTransition name={APP_LOGO_VT_NAME} share="morph" default="none">
-          <LogoMark className="pf-launch-icon relative size-20 rounded-[22px]" />
+          {/* El icono original de la app (el mismo que el de la pantalla de
+              inicio del móvil): al volar a la cabecera se funde en el
+              LogoMark de Cristal (ver AppLogo). */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/icons/icon-192x192.png"
+            alt=""
+            className="pf-launch-icon shadow-primary/20 relative size-20 rounded-2xl shadow-xl"
+          />
         </ViewTransition>
       </div>
       <span className="pf-launch-text text-foreground text-lg font-semibold tracking-tight">

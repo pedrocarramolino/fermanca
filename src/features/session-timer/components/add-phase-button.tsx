@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { cn } from "@/lib/utils";
+import { SESSION_GLASS_PILL } from "@/features/session-timer/components/session-glass";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -115,7 +117,12 @@ export function AddPhaseButton({
 
   return (
     <>
-      <Button type="button" variant="outline" size="sm" onClick={handleOpen}>
+      <Button
+        type="button"
+        variant="outline"
+        className={cn(SESSION_GLASS_PILL, "h-11 w-full gap-1.5 border-dashed")}
+        onClick={handleOpen}
+      >
         <Plus className="size-4" />
         {t("trigger")}
       </Button>
