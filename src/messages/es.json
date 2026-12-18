@@ -11,8 +11,17 @@
   },
   "Landing": {
     "signIn": "Iniciar sesión",
-    "heroTitle": "Practica con intención, no a ciegas",
-    "heroSubtitle": "Organiza tus sesiones de práctica en bloques temporizados que se encadenan solos, mantén la racha y mira cuánto avanzas semana a semana.",
+    "heroKicker": "App gratis para músicos",
+    "heroPoints": {
+      "phases": "Sesiones por fases que se encadenan solas, con aviso en cada cambio",
+      "progress": "Rachas, objetivo semanal y estadísticas de tu práctica",
+      "instruments": "Para guitarra, piano, violín, canto, batería o cualquier instrumento"
+    },
+    "heroNote": "Gratis y sin anuncios · Funciona en el móvil y el ordenador, sin instalar nada",
+    "heroShotTimerAlt": "Cronómetro de Fermança en mitad de una fase de técnica",
+    "heroShotSummaryAlt": "Resumen de una sesión de práctica de 41 minutos dividida en tres fases",
+    "heroTitle": "La app para organizar tu <hl>práctica musical</hl>",
+    "heroSubtitle": "Fermança es un temporizador de estudio para músicos: divide cada sesión en fases (calentamiento, técnica, repertorio…), te avisa al pasar de una a otra y guarda todo lo que practicas para que veas cómo avanzas.",
     "ctaPrimary": "Empezar gratis",
     "ctaSecondary": "Ya tengo cuenta",
     "howTitle": "Cómo funciona",

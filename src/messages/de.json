@@ -11,8 +11,17 @@
   },
   "Landing": {
     "signIn": "Anmelden",
-    "heroTitle": "Übe mit Absicht, nicht auf Autopilot",
-    "heroSubtitle": "Organisiere deine Übungseinheiten in zeitlich begrenzten Blöcken, die automatisch aufeinanderfolgen, halte deine Serie am Laufen und sieh, wie du dich Woche für Woche entwickelst.",
+    "heroKicker": "Kostenlose App für Musiker",
+    "heroPoints": {
+      "phases": "Übungseinheiten in Phasen, die automatisch weiterlaufen, mit Hinweis bei jedem Wechsel",
+      "progress": "Serien, Wochenziel und Statistiken zu deinem Üben",
+      "instruments": "Für Gitarre, Klavier, Geige, Gesang, Schlagzeug oder jedes andere Instrument"
+    },
+    "heroNote": "Kostenlos und ohne Werbung · Läuft auf Handy und Computer, ohne Installation",
+    "heroShotTimerAlt": "Fermança-Timer mitten in einer Technikphase",
+    "heroShotSummaryAlt": "Zusammenfassung einer 41-minütigen Übungseinheit in drei Phasen",
+    "heroTitle": "Die App, um dein <hl>Musiküben</hl> zu organisieren",
+    "heroSubtitle": "Fermança ist ein Übungstimer für Musiker: Teile jede Einheit in Phasen (Aufwärmen, Technik, Repertoire…), lass dich bei jedem Wechsel erinnern und behalte alles, was du übst, im Blick, um deine Fortschritte zu sehen.",
     "ctaPrimary": "Kostenlos starten",
     "ctaSecondary": "Ich habe schon ein Konto",
     "howTitle": "So funktioniert's",

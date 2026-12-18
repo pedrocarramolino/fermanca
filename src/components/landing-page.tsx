@@ -1,8 +1,10 @@
+import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import {
   ArrowRight,
   BarChart3,
+  Check,
   ChevronDown,
   Flame,
   GraduationCap,
@@ -15,6 +17,23 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { siteConfig } from "@/config/site";
 import { GUIDES } from "@/features/guides/guides";
+import deRun from "@/assets/landing/de-run.webp";
+import deSummary from "@/assets/landing/de-summary.webp";
+import enRun from "@/assets/landing/en-run.webp";
+import enSummary from "@/assets/landing/en-summary.webp";
+import esRun from "@/assets/landing/es-run.webp";
+import esSummary from "@/assets/landing/es-summary.webp";
+
+/** Capturas reales de la app (cronómetro y resumen) en cada idioma. Van
+ * importadas, no en /public: así se sirven desde /_next, que el proxy deja
+ * pasar sin sesión (lo de /public lo redirigiría a /login). */
+const HERO_SHOTS: Record<string, { run: StaticImageData; summary: StaticImageData }> = {
+  es: { run: esRun, summary: esSummary },
+  en: { run: enRun, summary: enSummary },
+  de: { run: deRun, summary: deSummary },
+};
+
+const HERO_POINTS = ["phases", "progress", "instruments"] as const;
 
 const FEATURES = [
   { icon: Timer, key: "sessions" },
@@ -41,12 +60,14 @@ const FAQ_KEYS = ["free", "instrument", "install", "friends", "reminders", "data
  * también la única página que un buscador puede rastrear con contenido real
  * (ver robots.ts/sitemap.ts), así que lleva el texto/keywords y el JSON-LD. */
 export async function LandingPage() {
-  const [t, tCommon, tTerms, tPrivacy] = await Promise.all([
+  const [t, tCommon, tTerms, tPrivacy, locale] = await Promise.all([
     getTranslations("Landing"),
     getTranslations("Common"),
     getTranslations("Terms"),
     getTranslations("Privacy"),
+    getLocale(),
   ]);
+  const shots = HERO_SHOTS[locale] ?? HERO_SHOTS.es!;
 
   const faq = FAQ_KEYS.map((key) => ({
     key,
@@ -98,24 +119,58 @@ export async function LandingPage() {
         </Button>
       </header>
 
-      <section className="flex flex-col items-center gap-6 py-8 text-center sm:py-16">
-        <h1 className="max-w-2xl text-4xl font-bold text-balance sm:text-5xl">
-          {t("heroTitle")}
-        </h1>
-        <p className="text-muted-foreground max-w-xl text-lg text-balance">{t("heroSubtitle")}</p>
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <Button size="lg" render={<Link href="/register" />} nativeButton={false}>
-            {t("ctaPrimary")}
-          </Button>
-          <Button
-            size="lg"
-            variant="outline"
-            render={<Link href="/login" />}
-            nativeButton={false}
-          >
-            {t("ctaSecondary")}
-          </Button>
+      <section className="grid items-center gap-12 py-4 sm:py-10 lg:grid-cols-[1.1fr_1fr]">
+        <div className="flex flex-col items-center gap-6 text-center lg:items-start lg:text-left">
+          <p className="border-primary/30 bg-primary/10 text-primary rounded-full border px-4 py-1.5 text-xs font-semibold tracking-wider uppercase">
+            {t("heroKicker")}
+          </p>
+          <h1 className="max-w-2xl text-4xl font-bold tracking-tight text-balance sm:text-5xl">
+            {t.rich("heroTitle", {
+              hl: (chunks) => <span className="text-primary">{chunks}</span>,
+            })}
+          </h1>
+          <p className="text-muted-foreground max-w-xl text-lg text-pretty">{t("heroSubtitle")}</p>
+          <ul className="flex flex-col gap-2.5 text-left">
+            {HERO_POINTS.map((key) => (
+              <li key={key} className="flex items-start gap-3">
+                <span className="bg-primary/15 text-primary mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full">
+                  <Check className="size-3.5" aria-hidden />
+                </span>
+                <span>{t(`heroPoints.${key}`)}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="flex flex-wrap items-center justify-center gap-3 lg:justify-start">
+            <Button size="lg" render={<Link href="/register" />} nativeButton={false}>
+              {t("ctaPrimary")}
+            </Button>
+            <Button
+              size="lg"
+              variant="outline"
+              render={<Link href="/login" />}
+              nativeButton={false}
+            >
+              {t("ctaSecondary")}
+            </Button>
+          </div>
+          <p className="text-muted-foreground text-sm">{t("heroNote")}</p>
         </div>
+
+        <figure className="relative mx-auto h-[440px] w-full max-w-[400px] sm:h-[520px]">
+          <Image
+            src={shots.summary}
+            alt={t("heroShotSummaryAlt")}
+            sizes="220px"
+            className="absolute top-8 right-0 w-[52%] rotate-[5deg] rounded-[1.75rem] opacity-90 shadow-2xl ring-1 ring-white/15"
+          />
+          <Image
+            src={shots.run}
+            alt={t("heroShotTimerAlt")}
+            sizes="240px"
+            priority
+            className="absolute top-0 left-0 w-[58%] -rotate-[3deg] rounded-[1.75rem] shadow-2xl ring-1 ring-white/20"
+          />
+        </figure>
       </section>
 
       <section className="grid gap-4 sm:grid-cols-2">
@@ -124,9 +179,7 @@ export async function LandingPage() {
             <CardContent className="flex flex-col gap-3">
               <Icon className="text-primary size-6" aria-hidden />
               <h2 className="font-semibold">{t(`features.${key}.title`)}</h2>
-              <p className="text-muted-foreground text-sm">
-                {t(`features.${key}.description`)}
-              </p>
+              <p className="text-muted-foreground text-sm">{t(`features.${key}.description`)}</p>
             </CardContent>
           </Card>
         ))}
@@ -158,9 +211,7 @@ export async function LandingPage() {
               <CardContent className="flex flex-col gap-3">
                 <Icon className="text-primary size-6" aria-hidden />
                 <h3 className="font-semibold">{t(`audience.${key}.title`)}</h3>
-                <p className="text-muted-foreground text-sm">
-                  {t(`audience.${key}.description`)}
-                </p>
+                <p className="text-muted-foreground text-sm">{t(`audience.${key}.description`)}</p>
               </CardContent>
             </Card>
           ))}

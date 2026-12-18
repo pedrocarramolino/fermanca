@@ -35,12 +35,16 @@ const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" });
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: siteConfig.name,
+    default: siteConfig.title,
     template: `%s · ${siteConfig.name}`,
   },
   description: siteConfig.description,
   keywords: [
     "práctica musical",
+    "app para practicar música",
+    "organizar el estudio de un instrumento",
+    "planificador de práctica musical",
+    "cronómetro para estudiar música",
     "seguimiento de práctica",
     "temporizador de práctica",
     "instrumento musical",
@@ -59,12 +63,12 @@ export const metadata: Metadata = {
     locale: siteConfig.locale,
     url: siteConfig.url,
     siteName: siteConfig.name,
-    title: siteConfig.name,
+    title: siteConfig.title,
     description: siteConfig.description,
   },
   twitter: {
     card: "summary_large_image",
-    title: siteConfig.name,
+    title: siteConfig.title,
     description: siteConfig.description,
   },
   appleWebApp: {
