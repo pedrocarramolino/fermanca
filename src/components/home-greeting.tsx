@@ -42,7 +42,7 @@ export function HomeGreeting({ username }: { username: string | null }) {
 
   return (
     <div className="flex flex-col gap-1">
-      <h1 className="text-2xl font-bold text-balance">
+      <h1 className="text-3xl leading-tight font-extrabold tracking-tight text-balance">
         {username ? t(key, { username }) : t("greetingFallback")}
       </h1>
       <p className="text-muted-foreground">{t("greetingQuestion")}</p>

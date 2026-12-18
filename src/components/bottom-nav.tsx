@@ -226,7 +226,7 @@ export function BottomNav() {
         {pillStyle && (
           <motion.div
             aria-hidden
-            className="bg-muted pointer-events-none absolute top-0 left-0 rounded-full"
+            className="bg-foreground pointer-events-none absolute top-0 left-0 rounded-full"
             style={{ width: HIGHLIGHT_SIZE, height: HIGHLIGHT_SIZE }}
             initial={false}
             animate={{ x: pillStyle.left, y: pillStyle.top }}
@@ -266,7 +266,7 @@ export function BottomNav() {
               className={cn(
                 "relative z-10 flex min-w-15 flex-col items-center gap-0.5 rounded-3xl px-3 py-2 transition-colors",
                 active || previewed
-                  ? "text-primary"
+                  ? "text-foreground font-bold"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
@@ -274,7 +274,12 @@ export function BottomNav() {
                 ref={(el) => {
                   iconRefs.current[index] = el;
                 }}
-                className="flex items-center justify-center"
+                // Sobre el círculo oscuro del resaltado (rediseño "Cristal"),
+                // el icono va en el color del fondo para que se lea.
+                className={cn(
+                  "flex items-center justify-center transition-colors",
+                  index === highlightIndex && "text-background",
+                )}
               >
                 <Icon
                   className={cn(

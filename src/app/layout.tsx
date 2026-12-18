@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Manrope } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTimeZone } from "next-intl/server";
 import { cn } from "@/lib/utils";
@@ -27,7 +27,9 @@ import type { UserSettings } from "@/core/domain/user-settings";
 import { TIME_ZONE_COOKIE_SCRIPT } from "@/lib/time-zone";
 import { DOM_MUTATION_GUARD_SCRIPT } from "@/lib/dom-mutation-guard";
 
-const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
+// Manrope: la tipografía del rediseño "Cristal" (diciembre de 2026) —
+// redonda y con buen peso en los titulares sobre las tarjetas de vidrio.
+const manrope = Manrope({ subsets: ["latin"], variable: "--font-sans" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
@@ -147,7 +149,7 @@ export default async function RootLayout({
       // fondo claro es lo que se veía como gris.
       className={cn(
         "font-sans",
-        geist.variable,
+        manrope.variable,
         geistMono.variable,
         settings?.theme === "dark" && "dark",
       )}

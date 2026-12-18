@@ -8,6 +8,7 @@ import { formatDurationShort } from "@/core/domain/duration";
 import type { Category, CustomCategory } from "@/core/domain/category";
 import type { Template } from "@/core/domain/template";
 import { useSessionDraft } from "@/features/session-builder/hooks/use-session-draft";
+import { SlideToStart } from "@/features/session-builder/components/slide-to-start";
 import { AddBlockForm } from "@/features/session-builder/components/add-block-form";
 import { BlockList } from "@/features/session-builder/components/block-list";
 import { TemplateList } from "@/features/session-builder/components/template-list";
@@ -155,15 +156,16 @@ export function SessionBuilder({
               >
                 {t("inviteGroup")}
               </Button>
-              <Button
-                type="button"
-                disabled={draft.blocks.length === 0 || isStarting}
-                onClick={handleStart}
-              >
-                {isStarting ? t("starting") : t("start")}
-              </Button>
             </div>
           </div>
+
+          <SlideToStart
+            label={t("start")}
+            pendingLabel={t("starting")}
+            pending={isStarting}
+            disabled={draft.blocks.length === 0}
+            onConfirm={handleStart}
+          />
         </CardContent>
       </Card>
 

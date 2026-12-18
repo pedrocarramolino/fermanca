@@ -142,12 +142,17 @@ export function WeeklyGoalCard({
               {t("daysProgress", { practiced: progress.practicedDays, target: goal.targetDays })}
             </span>
           </div>
-          <div className="flex gap-1">
+          {/* Una ficha por día objetivo que se rellena al practicar (rediseño
+              "Cristal"); con más días practicados que el objetivo, todas
+              llenas. */}
+          <div className="flex gap-1.5">
             {Array.from({ length: goal.targetDays }, (_, index) => (
               <div
                 key={index}
-                className={`h-1.5 flex-1 rounded-full ${
-                  index < progress.practicedDays ? "bg-primary" : "bg-muted"
+                className={`h-7 flex-1 rounded-lg transition-colors ${
+                  index < progress.practicedDays
+                    ? "from-primary/80 to-primary bg-linear-to-b shadow-[inset_0_1px_0_rgba(255,255,255,0.45)]"
+                    : "bg-foreground/8"
                 }`}
               />
             ))}
