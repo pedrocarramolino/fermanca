@@ -71,18 +71,21 @@
      dispositivos sin notch los dos valen 0 y no cambia nada. */
   --safe-gap: max(env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px));
 
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  /* Rediseño "Cristal": fondo con un leve tinte de la marca (el color de
+     verdad lo pone la luz ambiental de body::before, ver más abajo) y
+     tinta verde muy oscura en vez de negro puro. */
+  --background: oklch(0.97 0.012 185);
+  --foreground: oklch(0.22 0.03 185);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.22 0.03 185);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
+  --popover-foreground: oklch(0.22 0.03 185);
   --primary: oklch(0.52 0.11 185);
   --primary-foreground: oklch(0.99 0 0);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  --muted-foreground: oklch(0.45 0.03 185);
   --accent: oklch(0.96 0.02 185);
   --accent-foreground: oklch(0.24 0.05 185);
   --destructive: oklch(0.577 0.245 27.325);
@@ -94,7 +97,7 @@
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
+  --radius: 0.875rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.52 0.11 185);
@@ -127,9 +130,9 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
+  --background: oklch(0.17 0.02 185);
+  --foreground: oklch(0.97 0.01 185);
+  --card: oklch(0.24 0.025 185);
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
@@ -340,4 +343,30 @@
   object-fit: none;
   object-position: top center;
   animation-duration: 320ms;
+}
+
+/* Rediseño "Cristal" (diciembre de 2026): luz ambiental detrás de toda la
+   app para que las tarjetas de vidrio (glass:, ver card.tsx) tengan algo
+   de color que difuminar — sobre un fondo liso el vidrio no se nota.
+   Gradientes radiales estáticos, sin `filter` ni animación: en móviles,
+   animar o desenfocar algo a pantalla completa se nota en la batería. Va
+   fijo (position: fixed) para que no se desplace con el contenido. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(55% 40% at 0% 0%, oklch(0.78 0.12 180 / 0.55), transparent 70%),
+    radial-gradient(50% 38% at 100% 45%, oklch(0.86 0.09 60 / 0.55), transparent 70%),
+    radial-gradient(55% 40% at 5% 100%, oklch(0.84 0.08 225 / 0.5), transparent 70%),
+    var(--background);
+}
+.dark body::before {
+  background:
+    radial-gradient(55% 40% at 0% 0%, oklch(0.42 0.09 185 / 0.5), transparent 70%),
+    radial-gradient(50% 38% at 100% 45%, oklch(0.38 0.07 60 / 0.35), transparent 70%),
+    radial-gradient(55% 40% at 5% 100%, oklch(0.36 0.07 225 / 0.4), transparent 70%),
+    var(--background);
 }
