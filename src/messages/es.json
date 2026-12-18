@@ -1338,5 +1338,18 @@
   },
   "Launch": {
     "tagline": "Tu estudio, a tu manera"
+  },
+  "Comeback": {
+    "eyebrow": "{days} días después",
+    "title": "¡Qué alegría verte, {username}!",
+    "intro": "Todo lo que practicaste sigue aquí, esperándote:",
+    "practiced": "de práctica en Fermança",
+    "sessions": "sesiones",
+    "bestStreak": "días de tu mejor racha",
+    "nudge": "Retomar cuesta menos de lo que parece: con 10 minutos hoy, vuelves a coger el ritmo.",
+    "quickSession": "10 min de {name}",
+    "starting": "Preparando…",
+    "letsGo": "¡Vamos!",
+    "notNow": "Ahora no"
   }
 }

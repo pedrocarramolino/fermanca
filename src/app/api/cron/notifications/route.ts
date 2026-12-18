@@ -3,6 +3,8 @@ import { createServiceClient } from "@/core/infrastructure/supabase/service-clie
 import { SupabasePushSubscriptionRepository } from "@/core/infrastructure/supabase/repositories/push-subscription-repository";
 import { sendPush } from "@/core/infrastructure/push/send-push";
 import { sendPushToMany } from "@/core/infrastructure/push/send-push-to-many";
+import { reengagementMessage } from "./reengagement-message";
+import type { UserId } from "@/core/domain/ids";
 
 /**
  * pg_cron llama aquí cada minuto (ver la migración
@@ -60,10 +62,27 @@ export async function POST(request: Request) {
     broadcastSent += result.sent;
   }
 
+  // Avisos para volver a practicar (7, 21 y 45 días sin sesión, o nunca
+  // empezó). Solo devuelve algo por la tarde y una vez por persona y etapa.
+  const comebacks = await withRetry("claim_reengagement_pushes", () =>
+    supabase.rpc("claim_reengagement_pushes", {}),
+  );
+  let comebackSent = 0;
+  for (const item of comebacks) {
+    const result = await sendPushToMany(
+      supabase,
+      { ownerIds: [item.owner_id as UserId] },
+      // A Inicio: allí le espera la pantalla de "¡has vuelto!" con la
+      // sesión rápida preparada.
+      { kind: "reminder", ...reengagementMessage(item), url: "/" },
+    );
+    comebackSent += result.sent;
+  }
+
   const due = await withRetry("claim_due_notifications", () =>
     supabase.rpc("claim_due_notifications", {}),
   );
-  if (due.length === 0) return NextResponse.json({ sent: 0, broadcastSent });
+  if (due.length === 0) return NextResponse.json({ sent: 0, broadcastSent, comebackSent });
 
   const ownerIds = [...new Set(due.map((item) => item.owner_id))];
   const subscriptions = await withRetry("push_subscriptions", () =>
@@ -100,5 +119,5 @@ export async function POST(request: Request) {
     ),
   );
 
-  return NextResponse.json({ due: due.length, sent, broadcastSent });
+  return NextResponse.json({ due: due.length, sent, broadcastSent, comebackSent });
 }

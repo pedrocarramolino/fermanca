@@ -1338,5 +1338,18 @@
   },
   "Launch": {
     "tagline": "Dein Üben, auf deine Art"
+  },
+  "Comeback": {
+    "eyebrow": "{days} Tage später",
+    "title": "Schön, dich zu sehen, {username}!",
+    "intro": "Alles, was du geübt hast, ist noch hier und wartet auf dich:",
+    "practiced": "Übungszeit in Fermança",
+    "sessions": "Sitzungen",
+    "bestStreak": "Tage in deiner besten Serie",
+    "nudge": "Wieder anzufangen ist leichter, als es scheint: 10 Minuten heute und du bist wieder im Rhythmus.",
+    "quickSession": "10 Min. {name}",
+    "starting": "Wird vorbereitet…",
+    "letsGo": "Los geht's!",
+    "notNow": "Jetzt nicht"
   }
 }

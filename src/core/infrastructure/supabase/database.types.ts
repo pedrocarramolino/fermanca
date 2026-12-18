@@ -1001,6 +1001,17 @@ export type Database = {
           url: string
         }[]
       }
+      claim_reengagement_pushes: {
+        Args: { p_now?: string }
+        Returns: {
+          owner_id: string
+          stage: number
+          days_away: number
+          total_seconds: number
+          session_count: number
+          top_category: string | null
+        }[]
+      }
       claim_due_notifications: {
         Args: { p_now?: string }
         Returns: {

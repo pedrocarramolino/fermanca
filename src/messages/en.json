@@ -1338,5 +1338,18 @@
   },
   "Launch": {
     "tagline": "Your practice, your way"
+  },
+  "Comeback": {
+    "eyebrow": "{days} days later",
+    "title": "So good to see you, {username}!",
+    "intro": "Everything you practised is still here, waiting for you:",
+    "practiced": "of practice in Fermança",
+    "sessions": "sessions",
+    "bestStreak": "days in your best streak",
+    "nudge": "Getting back is easier than it looks: 10 minutes today and you're back in rhythm.",
+    "quickSession": "10 min of {name}",
+    "starting": "Getting ready…",
+    "letsGo": "Let's go!",
+    "notNow": "Not now"
   }
 }
