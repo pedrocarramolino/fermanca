@@ -23,9 +23,9 @@ const SESSION_KEY = "pf-launch-shown";
 const VISIBLE_MS = 2700;
 const VISIBLE_MS_REDUCED = 700;
 /** La animación entera solo se ve en la primera apertura de cada día; el
- * resto de veces sale la versión corta (el icono ya montado, un brillo y al
- * vuelo hacia la cabecera), que no hace esperar a quien entra varias veces. */
-const VISIBLE_MS_SHORT = 900;
+ * resto de veces sale la versión corta (el icono se monta igual pero en la
+ * mitad de tiempo), que no hace esperar tanto a quien entra varias veces. */
+const VISIBLE_MS_SHORT = 1500;
 const FULL_DAY_KEY = "fermanca:launch-full-day";
 
 type SplashVariant = "full" | "short";
@@ -162,7 +162,7 @@ function Splash({ variant, onSkip }: { variant: SplashVariant; onSkip: () => voi
             className="pf-a-letter inline-block"
             style={{
               animationDelay:
-                variant === "full" ? `${1500 + index * 60}ms` : `${150 + index * 25}ms`,
+                variant === "full" ? `${1500 + index * 60}ms` : `${700 + index * 30}ms`,
             }}
           >
             {letter}
