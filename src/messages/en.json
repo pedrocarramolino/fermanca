@@ -1332,5 +1332,8 @@
     "streakText": "{days} days in a row",
     "signature": "A big hug and a prosperous new year. — Pedro and Alejandro, the Fermança team",
     "start": "Start {year}"
+  },
+  "Launch": {
+    "tagline": "Your practice, your way"
   }
 }

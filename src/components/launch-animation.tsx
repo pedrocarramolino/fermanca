@@ -6,15 +6,21 @@ import {
   use,
   useEffect,
   useLayoutEffect,
+  useId,
   useState,
   ViewTransition,
   type ReactNode,
 } from "react";
+import { useTranslations } from "next-intl";
 import { siteConfig } from "@/config/site";
 
 const SESSION_KEY = "pf-launch-shown";
-/** Cuánto se ve el splash antes de empezar a irse. */
-const VISIBLE_MS = 750;
+/** Cuánto se ve el splash antes de empezar a irse: lo que tarda en
+ * construirse el icono y en entrar el nombre y el lema (ver las
+ * animaciones pf-a-* en globals.css). Con "reducir movimiento" no hay nada
+ * que esperar. */
+const VISIBLE_MS = 2700;
+const VISIBLE_MS_REDUCED = 700;
 
 /**
  * Nombre del elemento compartido que hace que el icono del splash se
@@ -35,29 +41,98 @@ export function useSplashDone() {
   return use(SplashDoneContext);
 }
 
+/**
+ * El icono original de la app dibujado pieza a pieza (la tesela, la pista
+ * del anillo, el arco, la nota y un brillo) para que se pueda construir en
+ * el splash, al estilo de Brote: la tesela entra con un rebote, el anillo se
+ * dibuja, la nota cae en su sitio y pasa un brillo.
+ */
+function LaunchIcon() {
+  const id = useId();
+  const tile = `${id}-tile`;
+  const clip = `${id}-clip`;
+  return (
+    <svg
+      viewBox="0 0 96 96"
+      aria-hidden
+      className="relative size-24 overflow-visible drop-shadow-[0_16px_26px_rgba(8,32,26,0.35)]"
+    >
+      <defs>
+        <linearGradient id={tile} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#123f33" />
+          <stop offset="1" stopColor="#08201a" />
+        </linearGradient>
+        <clipPath id={clip}>
+          <rect width="96" height="96" rx="22" />
+        </clipPath>
+      </defs>
+      <rect className="pf-a-tile" width="96" height="96" rx="22" fill={`url(#${tile})`} />
+      <circle
+        className="pf-a-track"
+        cx="48"
+        cy="48"
+        r="28"
+        fill="none"
+        stroke="#ffffff"
+        strokeOpacity="0.13"
+        strokeWidth="5"
+      />
+      <circle
+        className="pf-a-arc"
+        cx="48"
+        cy="48"
+        r="28"
+        fill="none"
+        stroke="#45d6a8"
+        strokeWidth="5"
+        strokeLinecap="round"
+        strokeDasharray="57 200"
+        transform="rotate(-90 48 48)"
+      />
+      <g className="pf-a-note">
+        <path
+          d="M50.5 34v20.5a6 4.8 -20 1 1 -3.6 -4.4V34h3.6Zm0 0c3.2 1 6.8 3.4 6.8 7.6 -1.4-2-3.6-3.2-6.8-3.4"
+          fill="#ffffff"
+        />
+      </g>
+      <g clipPath={`url(#${clip})`}>
+        <rect
+          className="pf-a-glint"
+          x="-60"
+          y="-10"
+          width="40"
+          height="116"
+          fill="#ffffff"
+          fillOpacity="0.16"
+          transform="skewX(-18)"
+        />
+      </g>
+    </svg>
+  );
+}
+
 function Splash() {
+  const t = useTranslations("Launch");
   return (
     <div
       aria-hidden
-      className="bg-background fixed inset-0 z-[100] flex flex-col items-center justify-center gap-3"
+      className="bg-background fixed inset-0 z-[100] flex flex-col items-center justify-center"
     >
-      <div className="relative flex items-center justify-center">
-        <span className="pf-launch-ring bg-primary/50 absolute size-20 rounded-2xl" aria-hidden />
-        <ViewTransition name={APP_LOGO_VT_NAME} share="morph" default="none">
-          {/* El icono original de la app (el mismo que el de la pantalla de
-              inicio del móvil): al volar a la cabecera se funde en el
-              LogoMark de Cristal (ver AppLogo). */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/icons/icon-192x192.png"
-            alt=""
-            className="pf-launch-icon shadow-primary/20 relative size-20 rounded-2xl shadow-xl"
-          />
-        </ViewTransition>
-      </div>
-      <span className="pf-launch-text text-foreground text-lg font-semibold tracking-tight">
-        {siteConfig.name}
-      </span>
+      <ViewTransition name={APP_LOGO_VT_NAME} share="morph" default="none">
+        <LaunchIcon />
+      </ViewTransition>
+      <p className="text-foreground mt-6 flex text-[2rem] font-extrabold tracking-tight">
+        {[...siteConfig.name].map((letter, index) => (
+          <span
+            key={index}
+            className="pf-a-letter inline-block"
+            style={{ animationDelay: `${1500 + index * 60}ms` }}
+          >
+            {letter}
+          </span>
+        ))}
+      </p>
+      <p className="pf-a-tagline text-muted-foreground mt-1.5 text-[15px]">{t("tagline")}</p>
     </div>
   );
 }
@@ -110,15 +185,19 @@ export function LaunchProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!visible) return;
-    const timer = setTimeout(() => {
-      try {
-        sessionStorage.setItem(SESSION_KEY, "1");
-      } catch {
-        // Si no se puede guardar, como mucho se vuelve a ver: preferible a
-        // que reventara aquí y dejara el splash colgado para siempre.
-      }
-      startTransition(() => setVisible(false));
-    }, VISIBLE_MS);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const timer = setTimeout(
+      () => {
+        try {
+          sessionStorage.setItem(SESSION_KEY, "1");
+        } catch {
+          // Si no se puede guardar, como mucho se vuelve a ver: preferible a
+          // que reventara aquí y dejara el splash colgado para siempre.
+        }
+        startTransition(() => setVisible(false));
+      },
+      reduce ? VISIBLE_MS_REDUCED : VISIBLE_MS,
+    );
     return () => clearTimeout(timer);
   }, [visible]);
 

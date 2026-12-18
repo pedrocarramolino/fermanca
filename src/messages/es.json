@@ -1332,5 +1332,8 @@
     "streakText": "{days} días seguidos",
     "signature": "Un abrazo enorme y un próspero año nuevo. — Pedro y Alejandro, el equipo de Fermança",
     "start": "Empezar {year}"
+  },
+  "Launch": {
+    "tagline": "Tu estudio, a tu manera"
   }
 }
