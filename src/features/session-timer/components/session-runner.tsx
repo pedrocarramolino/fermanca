@@ -39,6 +39,15 @@ export function SessionRunner({
   const t = useTranslations("SessionRunner");
   const [freshBlocks, setFreshBlocks] = useState<RuntimeBlockInput[] | null>(null);
   const [metronomeOpen, setMetronomeOpen] = useState(false);
+  // Aviso de "+N min" sobre el reloj al pedir más tiempo: la tarjeta de fin
+  // de fase se cierra en cuanto se añade (el cronómetro vuelve a correr),
+  // así que la confirmación tiene que verse ya en la pantalla del reloj.
+  const [extraAdded, setExtraAdded] = useState<{ id: number; minutes: number } | null>(null);
+  useEffect(() => {
+    if (!extraAdded) return;
+    const timer = setTimeout(() => setExtraAdded(null), 2600);
+    return () => clearTimeout(timer);
+  }, [extraAdded]);
 
   const runtime = useSessionRuntime({ sessionId, blocks, playbackSettings, renderedAt });
   const noteableBlock = runtime.lastCompletedBlock;
@@ -127,7 +136,10 @@ export function SessionRunner({
           nextBlock={runtime.nextBlock}
           remainingBlocks={runtime.remainingBlocks}
           onConfirm={runtime.confirmNextPhase}
-          onAddTime={runtime.addExtraTime}
+          onAddTime={(seconds) => {
+            runtime.addExtraTime(seconds);
+            setExtraAdded({ id: Date.now(), minutes: Math.round(seconds / 60) });
+          }}
           onAddPhase={runtime.addBlock}
           onReorderPhases={runtime.reorderBlocks}
           onRemovePhase={runtime.removeBlock}
@@ -141,6 +153,7 @@ export function SessionRunner({
             totalSeconds={runtime.activeBlock.plannedDurationSeconds}
             nextBlockName={runtime.nextBlock?.name ?? null}
             isPaused={runtime.isPaused}
+            extraAdded={extraAdded}
           />
           <RunningControls
             isPaused={runtime.isPaused}

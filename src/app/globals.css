@@ -258,6 +258,20 @@
   .pf-a-tagline {
     animation: pf-a-fade 500ms ease 2100ms backwards;
   }
+  /* Versión corta (aperturas después de la primera del día): el icono ya
+     está montado, solo pasa el brillo y el nombre sube rápido. */
+  [data-launch="short"] :is(.pf-a-tile, .pf-a-track, .pf-a-arc, .pf-a-note) {
+    animation: none;
+  }
+  [data-launch="short"] .pf-a-glint {
+    animation: pf-a-glint 600ms ease-in-out 80ms backwards;
+  }
+  [data-launch="short"] .pf-a-letter {
+    animation-duration: 300ms;
+  }
+  [data-launch="short"] .pf-a-tagline {
+    animation: pf-a-fade 300ms ease 300ms backwards;
+  }
 }
 
 /* Red de seguridad para el resto de animaciones (diálogos, menús, hover…),

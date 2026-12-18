@@ -4,6 +4,7 @@ import { Gauge, Pause, Play, SkipForward } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { HoldToConfirmButton } from "@/features/session-timer/components/hold-to-confirm-button";
 import {
   SESSION_GLASS_PILL,
   SESSION_PRIMARY_PILL,
@@ -11,7 +12,8 @@ import {
 
 /**
  * Los mandos con la fase corriendo: pausar/reanudar en un botón redondo de
- * vidrio y "Terminar fase" como píldora blanca, la acción principal. Debajo,
+ * vidrio y "Terminar fase" como píldora blanca que hay que mantener
+ * pulsada (ver HoldToConfirmButton), la acción principal. Debajo,
  * el acceso al metrónomo como un chip de vidrio.
  */
 export function RunningControls({
@@ -46,15 +48,16 @@ export function RunningControls({
             <Pause className="size-6 fill-current" />
           )}
         </Button>
-        <Button
-          type="button"
-          size="lg"
-          className={cn(SESSION_PRIMARY_PILL, "flex-1 gap-2")}
-          onClick={onFinishPhase}
+        {/* Mantener pulsado, no tocar: está pegado a pausar y terminar una
+            fase no se deshace. */}
+        <HoldToConfirmButton
+          onConfirm={onFinishPhase}
+          hint={t("holdToFinish")}
+          className={cn(SESSION_PRIMARY_PILL, "w-full gap-2 px-4")}
         >
           <SkipForward className="size-5 fill-current" />
           {t("finishPhaseNow")}
-        </Button>
+        </HoldToConfirmButton>
       </div>
       {showMetronomeButton && (
         <Button

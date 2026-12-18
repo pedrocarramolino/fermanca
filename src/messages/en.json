@@ -900,6 +900,7 @@
     "resume": "Resume",
     "pause": "Pause",
     "finishPhaseNow": "Finish phase now",
+    "holdToFinish": "Press and hold to finish the phase",
     "metronome": "Metronome",
     "backHome": "Back to home",
     "practicingWith": "Practicing with @{name}",
@@ -971,6 +972,7 @@
     }
   },
   "TimerDisplay": {
+    "extraAdded": "+{minutes} min added",
     "paused": "Paused",
     "next": "Next: {name}",
     "lastBlock": "Last block"
@@ -1010,6 +1012,7 @@
     "saved": "Saved"
   },
   "SessionSummaryScreen": {
+    "phaseCount": "{count, plural, =0 {No phases logged} one {# phase} other {# phases}}",
     "title": "Session completed",
     "practiced": "You practiced {duration} across {count, plural, one {# block} other {# blocks}}.",
     "summaryTitle": "Summary",

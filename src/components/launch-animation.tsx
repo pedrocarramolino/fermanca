@@ -4,6 +4,7 @@ import {
   createContext,
   startTransition,
   use,
+  useCallback,
   useEffect,
   useLayoutEffect,
   useId,
@@ -21,6 +22,34 @@ const SESSION_KEY = "pf-launch-shown";
  * que esperar. */
 const VISIBLE_MS = 2700;
 const VISIBLE_MS_REDUCED = 700;
+/** La animación entera solo se ve en la primera apertura de cada día; el
+ * resto de veces sale la versión corta (el icono ya montado, un brillo y al
+ * vuelo hacia la cabecera), que no hace esperar a quien entra varias veces. */
+const VISIBLE_MS_SHORT = 900;
+const FULL_DAY_KEY = "fermanca:launch-full-day";
+
+type SplashVariant = "full" | "short";
+
+function localDayKey() {
+  const now = new Date();
+  return `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+}
+
+/** Decide qué versión toca y deja apuntado que hoy ya se vio la entera. Se
+ * apunta al decidir (no al terminar) a propósito: si una recarga del
+ * service worker corta la animación, la segunda vez basta con la corta. */
+function pickVariant(): SplashVariant {
+  try {
+    const today = localDayKey();
+    if (localStorage.getItem(FULL_DAY_KEY) === today) return "short";
+    localStorage.setItem(FULL_DAY_KEY, today);
+  } catch {
+    // Sin almacenamiento no se puede saber: mejor la corta que hacer
+    // esperar 2,7 s en cada apertura.
+    return "short";
+  }
+  return "full";
+}
 
 /**
  * Nombre del elemento compartido que hace que el icono del splash se
@@ -111,11 +140,16 @@ function LaunchIcon() {
   );
 }
 
-function Splash() {
+function Splash({ variant, onSkip }: { variant: SplashVariant; onSkip: () => void }) {
   const t = useTranslations("Launch");
   return (
+    // Tocar en cualquier parte del splash lo salta (con el mismo vuelo del
+    // icono a la cabecera). Es un atajo para el dedo, no un control: el
+    // splash está oculto a lectores de pantalla y se va solo.
     <div
       aria-hidden
+      data-launch={variant}
+      onClick={onSkip}
       className="bg-background fixed inset-0 z-[100] flex flex-col items-center justify-center"
     >
       <ViewTransition name={APP_LOGO_VT_NAME} share="morph" default="none">
@@ -126,7 +160,10 @@ function Splash() {
           <span
             key={index}
             className="pf-a-letter inline-block"
-            style={{ animationDelay: `${1500 + index * 60}ms` }}
+            style={{
+              animationDelay:
+                variant === "full" ? `${1500 + index * 60}ms` : `${150 + index * 25}ms`,
+            }}
           >
             {letter}
           </span>
@@ -166,7 +203,11 @@ function Splash() {
  * sin recorrido del icono.
  */
 export function LaunchProvider({ children }: { children: ReactNode }) {
-  const [visible, setVisible] = useState(true);
+  const [state, setState] = useState<{ visible: boolean; variant: SplashVariant }>({
+    visible: true,
+    variant: "full",
+  });
+  const { visible, variant } = state;
 
   useLayoutEffect(() => {
     // En ventana privada o con el almacenamiento bloqueado, sessionStorage
@@ -178,35 +219,43 @@ export function LaunchProvider({ children }: { children: ReactNode }) {
       // Sin almacenamiento, se comporta como si nunca se hubiera visto.
     }
     // Ya se vio en esta pestaña: se quita sin transición, no hay nada que
-    // contar al usuario.
+    // contar al usuario. Si no, se decide aquí (antes de pintar) si toca la
+    // entrada entera o la corta, para que no se vea empezar una y saltar a
+    // la otra.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (alreadySeen) setVisible(false);
+    setState(
+      alreadySeen
+        ? { visible: false, variant: "short" }
+        : { visible: true, variant: pickVariant() },
+    );
+  }, []);
+
+  const hide = useCallback(() => {
+    try {
+      sessionStorage.setItem(SESSION_KEY, "1");
+    } catch {
+      // Si no se puede guardar, como mucho se vuelve a ver: preferible a
+      // que reventara aquí y dejara el splash colgado para siempre.
+    }
+    startTransition(() => setState((prev) => ({ ...prev, visible: false })));
   }, []);
 
   useEffect(() => {
     if (!visible) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const timer = setTimeout(
-      () => {
-        try {
-          sessionStorage.setItem(SESSION_KEY, "1");
-        } catch {
-          // Si no se puede guardar, como mucho se vuelve a ver: preferible a
-          // que reventara aquí y dejara el splash colgado para siempre.
-        }
-        startTransition(() => setVisible(false));
-      },
-      reduce ? VISIBLE_MS_REDUCED : VISIBLE_MS,
+      hide,
+      reduce ? VISIBLE_MS_REDUCED : variant === "full" ? VISIBLE_MS : VISIBLE_MS_SHORT,
     );
     return () => clearTimeout(timer);
-  }, [visible]);
+  }, [visible, variant, hide]);
 
   return (
     <SplashDoneContext value={!visible}>
       {children}
       {visible && (
         <ViewTransition exit="splash-dissolve" default="none">
-          <Splash />
+          <Splash variant={variant} onSkip={hide} />
         </ViewTransition>
       )}
     </SplashDoneContext>

@@ -900,6 +900,7 @@
     "resume": "Fortsetzen",
     "pause": "Pausieren",
     "finishPhaseNow": "Phase jetzt beenden",
+    "holdToFinish": "Gedrückt halten, um die Phase zu beenden",
     "metronome": "Metronom",
     "backHome": "Zurück zum Start",
     "practicingWith": "Übt gerade mit @{name}",
@@ -971,6 +972,7 @@
     }
   },
   "TimerDisplay": {
+    "extraAdded": "+{minutes} Min. hinzugefügt",
     "paused": "Pausiert",
     "next": "Nächste: {name}",
     "lastBlock": "Letzter Block"
@@ -1010,6 +1012,7 @@
     "saved": "Gespeichert"
   },
   "SessionSummaryScreen": {
+    "phaseCount": "{count, plural, =0 {Keine Phasen erfasst} one {# Phase} other {# Phasen}}",
     "title": "Sitzung abgeschlossen",
     "practiced": "Du hast {duration} in {count, plural, one {# Block} other {# Blöcken}} geübt.",
     "summaryTitle": "Zusammenfassung",

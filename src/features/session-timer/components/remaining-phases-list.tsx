@@ -126,13 +126,20 @@ function SortablePhaseItem({
       </button>
 
       <div className="relative min-w-0 flex-1">
-        <div
-          aria-hidden
-          className="bg-destructive text-destructive-foreground absolute inset-0 flex items-center justify-center gap-2 font-medium"
-        >
-          <Trash2 className="size-4" />
-          {t("deleteLabel")}
-        </div>
+        {/* La capa roja de "eliminar" solo existe mientras se desliza: así
+            la fila puede ser de vidrio translúcido como el resto de la
+            sesión sin que se transparente el rojo por debajo. Se va
+            encendiendo según se acerca al umbral de borrado. */}
+        {offsetX !== 0 && (
+          <div
+            aria-hidden
+            className="bg-destructive text-destructive-foreground absolute inset-0 flex items-center justify-center gap-2 font-medium"
+            style={{ opacity: Math.min(1, Math.abs(offsetX) / DELETE_THRESHOLD_PX) }}
+          >
+            <Trash2 className="size-4" />
+            {t("deleteLabel")}
+          </div>
+        )}
 
         <div
           onPointerDown={handlePointerDown}
@@ -143,7 +150,11 @@ function SortablePhaseItem({
             transform: `translateX(${offsetX}px)`,
             transition: isSwiping ? "none" : "transform 200ms ease-out",
           }}
-          className="relative flex touch-pan-y items-center gap-2 bg-[oklch(0.4_0.075_184)] py-3 pr-2.5 pl-2"
+          className={cn(
+            "relative flex touch-pan-y items-center gap-2 py-3 pr-2.5 pl-2 select-none",
+            // Solo mientras se desliza, para tapar la capa roja de debajo.
+            offsetX !== 0 && "bg-[oklch(0.4_0.075_184)]",
+          )}
         >
           <span
             className="size-2.5 shrink-0 rounded-full"
