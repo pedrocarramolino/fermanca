@@ -1147,5 +1147,25 @@
     "removeContent": "Remove the post",
     "suspendHint": "To suspend an account, delete it in Supabase → Authentication → Users.",
     "error": "Couldn't complete that. Please try again."
+  },
+  "Welcome": {
+    "journeyTitle": "Thanks for practicing with us, {username}",
+    "since": "You've been on Fermança since {date}.",
+    "hours": "hours practiced",
+    "sessions": "sessions",
+    "bestStreak": "days best streak",
+    "thanks": "You did all of this. To celebrate, Fermança has a new look.",
+    "seeNew": "See what's new",
+    "newTitle": "The new Fermança",
+    "newDescription": "Everything you know, with a new face.",
+    "newGlassTitle": "Glass",
+    "newGlassText": "Glass cards over soft light, in light and dark mode.",
+    "newSlideTitle": "Slide to start",
+    "newSlideText": "Drag the button to start a session, with no accidental taps.",
+    "newDockTitle": "Liquid dock",
+    "newDockText": "The active tab flows from one to the next, with its name.",
+    "newSessionTitle": "Refreshed session",
+    "newSessionText": "A glass timer with a ring that empties as you go.",
+    "start": "Get started"
   }
 }

@@ -1147,5 +1147,25 @@
     "removeContent": "Beitrag entfernen",
     "suspendHint": "Um ein Konto zu sperren, lösche es in Supabase → Authentication → Users.",
     "error": "Das hat nicht geklappt. Versuche es noch einmal."
+  },
+  "Welcome": {
+    "journeyTitle": "Danke, dass du mit uns übst, {username}",
+    "since": "Du bist seit {date} bei Fermança.",
+    "hours": "Stunden geübt",
+    "sessions": "Sitzungen",
+    "bestStreak": "Tage beste Serie",
+    "thanks": "Das alles hast du geschafft. Zur Feier hat Fermança einen neuen Look.",
+    "seeNew": "Neuigkeiten ansehen",
+    "newTitle": "Das neue Fermança",
+    "newDescription": "Alles wie gewohnt, mit neuem Gesicht.",
+    "newGlassTitle": "Glas",
+    "newGlassText": "Glaskarten auf weichem Licht, hell und dunkel.",
+    "newSlideTitle": "Zum Starten wischen",
+    "newSlideText": "Zieh den Knopf, um eine Sitzung zu starten – ohne versehentliches Tippen.",
+    "newDockTitle": "Flüssiges Dock",
+    "newDockText": "Der aktive Tab fließt mit seinem Namen von einem zum nächsten.",
+    "newSessionTitle": "Neue Sitzung",
+    "newSessionText": "Eine Glasuhr mit einem Ring, der sich leert.",
+    "start": "Los geht's"
   }
 }

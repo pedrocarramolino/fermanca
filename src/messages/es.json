@@ -1147,5 +1147,25 @@
     "removeContent": "Quitar la publicación",
     "suspendHint": "Para suspender una cuenta, bórrala en Supabase → Authentication → Users.",
     "error": "No se ha podido completar. Inténtalo de nuevo."
+  },
+  "Welcome": {
+    "journeyTitle": "Gracias por practicar con nosotros, {username}",
+    "since": "Estás en Fermança desde {date}.",
+    "hours": "horas practicadas",
+    "sessions": "sesiones",
+    "bestStreak": "días de mejor racha",
+    "thanks": "Todo esto lo has hecho tú. Para celebrarlo, Fermança estrena look.",
+    "seeNew": "Ver lo nuevo",
+    "newTitle": "La nueva Fermança",
+    "newDescription": "Lo mismo de siempre, con otra cara.",
+    "newGlassTitle": "Cristal",
+    "newGlassText": "Tarjetas de vidrio sobre una luz suave, en claro y en oscuro.",
+    "newSlideTitle": "Desliza para comenzar",
+    "newSlideText": "Arrastra el botón para empezar la sesión, sin toques sin querer.",
+    "newDockTitle": "Dock líquido",
+    "newDockText": "La pestaña activa fluye de una a otra con su nombre.",
+    "newSessionTitle": "Sesión renovada",
+    "newSessionText": "Un reloj de cristal con un anillo que se va vaciando.",
+    "start": "Empezar"
   }
 }
