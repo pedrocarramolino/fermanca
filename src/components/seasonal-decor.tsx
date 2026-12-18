@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { SEASONS, seasonFor, type Season } from "@/lib/season";
+import type { Season } from "@/lib/season";
+import { useSeason } from "@/hooks/use-season";
 
-/** Para previsualizar otra temporada en este dispositivo:
- * localStorage.setItem("fermanca:season-preview", "halloween"). */
-const PREVIEW_KEY = "fermanca:season-preview";
-const PARTICLES = 14;
+const PARTICLES = 12;
+/** La nieve, más discreta que el resto: pocos copos y pequeños. */
+const SNOWFLAKES = 8;
 
 interface Particle {
   left: number;
@@ -76,7 +76,7 @@ function Shape({ season }: { season: Season }) {
 /**
  * Decoración de temporada, automática según la fecha: un tinte suave en la
  * luz ambiental (html[data-season], ver globals.css) y unas pocas
- * partículas que no se pueden tocar — copos en Navidad, destellos dorados
+ * partículas que no se pueden tocar y van por detrás de las tarjetas — copos en Navidad, destellos dorados
  * en Nochevieja, corazones en San Valentín, pétalos en primavera, motas de
  * luz en verano, hojas en otoño y murciélagos en Halloween. Nada durante
  * una sesión (allí manda la concentración) ni con "reducir movimiento"
@@ -84,33 +84,25 @@ function Shape({ season }: { season: Season }) {
  */
 export function SeasonalDecor() {
   const pathname = usePathname();
-  const [state, setState] = useState<{
-    season: Season | null;
-    particles: Particle[];
-    reduceMotion: boolean;
-  }>({ season: null, particles: [], reduceMotion: false });
-  const { season, particles, reduceMotion } = state;
+  const season = useSeason();
+  const [state, setState] = useState<{ particles: Particle[]; reduceMotion: boolean }>({
+    particles: [],
+    reduceMotion: false,
+  });
+  const { particles, reduceMotion } = state;
 
   useEffect(() => {
-    let next = seasonFor(new Date());
-    try {
-      const preview = localStorage.getItem(PREVIEW_KEY);
-      if (preview && (SEASONS as readonly string[]).includes(preview)) next = preview as Season;
-    } catch {
-      // Sin almacenamiento: la de la fecha.
-    }
-    // La fecha, la preferencia y el azar solo existen en el cliente: en el
-    // servidor no se pinta nada (y así no hay desajuste de hidratación).
+    // El azar y la preferencia solo existen en el cliente: en el servidor
+    // no se pinta nada (y así no hay desajuste de hidratación).
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setState({
-      season: next,
       reduceMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
       particles: Array.from({ length: PARTICLES }, () => ({
         left: Math.random() * 100,
         delay: -Math.random() * 20,
-        duration: 14 + Math.random() * 12,
-        size: 0.8 + Math.random() * 0.7,
-        opacity: 0.45 + Math.random() * 0.4,
+        duration: 16 + Math.random() * 12,
+        size: 0.8 + Math.random() * 0.6,
+        opacity: 0.4 + Math.random() * 0.35,
         sway: (Math.random() - 0.5) * 60,
       })),
     });
@@ -132,32 +124,41 @@ export function SeasonalDecor() {
   if (!motion) return null;
 
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 z-30 overflow-hidden">
-      {particles.slice(0, season === "halloween" ? 5 : PARTICLES).map((p, index) => {
-        const base = season === "christmas" ? 8 : season === "halloween" ? 16 : 11;
-        const size = base * p.size;
-        return (
-          <span
-            key={index}
-            className={`fm-season-${motion} absolute`}
-            style={
-              {
-                left: motion === "drift" ? undefined : `${p.left}%`,
-                top: motion === "drift" ? `${8 + p.left * 0.6}%` : undefined,
-                width: size,
-                height: season === "halloween" ? size / 2 : size,
-                opacity: season === "halloween" ? p.opacity * 0.7 : p.opacity,
-                animationDelay: `${motion === "drift" ? p.delay * 2 : p.delay}s`,
-                animationDuration: `${motion === "drift" ? p.duration * 1.6 : p.duration}s`,
-                "--fm-sway": `${p.sway}px`,
-                "--fm-o": p.opacity,
-              } as React.CSSProperties
-            }
-          >
-            <Shape season={season} />
-          </span>
-        );
-      })}
+    <div
+      aria-hidden
+      className="pointer-events-none fixed inset-0 overflow-hidden"
+      // Mismo nivel que la luz ambiental (body::before, -1) y después en el
+      // árbol: encima del fondo, debajo de cualquier contenido.
+      style={{ zIndex: -1 }}
+    >
+      {particles
+        .slice(0, season === "halloween" ? 5 : season === "christmas" ? SNOWFLAKES : PARTICLES)
+        .map((p, index) => {
+          const base = season === "christmas" ? 5 : season === "halloween" ? 16 : 11;
+          const size = base * p.size;
+          return (
+            <span
+              key={index}
+              className={`fm-season-${motion} absolute`}
+              style={
+                {
+                  left: motion === "drift" ? undefined : `${p.left}%`,
+                  top: motion === "drift" ? `${8 + p.left * 0.6}%` : undefined,
+                  width: size,
+                  height: season === "halloween" ? size / 2 : size,
+                  opacity:
+                    season === "halloween" || season === "christmas" ? p.opacity * 0.7 : p.opacity,
+                  animationDelay: `${motion === "drift" ? p.delay * 2 : p.delay}s`,
+                  animationDuration: `${motion === "drift" ? p.duration * 1.6 : p.duration}s`,
+                  "--fm-sway": `${p.sway}px`,
+                  "--fm-o": p.opacity,
+                } as React.CSSProperties
+              }
+            >
+              <Shape season={season} />
+            </span>
+          );
+        })}
     </div>
   );
 }

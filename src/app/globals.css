@@ -442,7 +442,9 @@ body::before {
 .fm-ring-draw {
   animation: fm-ring-draw 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
-/* Fondos de pantalla completa: no deben "subir" con el resto. */
+/* La cabecera y los fondos de pantalla completa no "suben" con el resto:
+   la cabecera está en todas las pestañas y moverla en cada cambio se notaba. */
+.fm-page > main > header,
 .fm-page > main > .fm-static {
   animation: none;
 }
