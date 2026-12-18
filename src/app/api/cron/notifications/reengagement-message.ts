@@ -1,4 +1,6 @@
 import { formatDurationShort } from "@/core/domain/duration";
+import type { Locale } from "@/core/domain/user-settings";
+import { serverTranslator } from "@/core/infrastructure/i18n/server-translator";
 
 export interface ReengagementCandidate {
   stage: number;
@@ -9,37 +11,36 @@ export interface ReengagementCandidate {
 }
 
 /**
- * El texto de cada aviso para volver a practicar. Cada etapa cambia de
- * argumento (el ritmo, lo que ya lleva hecho, que le echamos de menos) en
- * vez de repetir lo mismo más fuerte, y siempre con algo suyo: sus días,
- * sus horas, lo que practicaba. En español: el idioma de la app vive en una
- * cookie del navegador y aquí no se conoce (como los recordatorios).
+ * El texto de cada aviso para volver a practicar, en el idioma de quien lo
+ * recibe. Cada etapa cambia de argumento (el ritmo, lo que ya lleva hecho,
+ * que le echamos de menos) en vez de repetir lo mismo más fuerte, y siempre
+ * con algo suyo: sus días, sus horas, lo que practicaba. Sirve igual para
+ * el push y para el correo.
  */
-export function reengagementMessage(item: ReengagementCandidate): {
-  title: string;
-  body: string;
-} {
-  const what = item.top_category ? ` de ${item.top_category}` : "";
+export function reengagementMessage(
+  item: ReengagementCandidate,
+  locale: Locale,
+): { title: string; body: string } {
+  const t = serverTranslator(locale, "Push");
   switch (item.stage) {
     case 0:
-      return {
-        title: "Tu primera sesión te espera 🎵",
-        body: "Con 10 minutos basta para empezar. Elige qué practicar, dale al play y Fermança lleva el tiempo por ti.",
-      };
+      return { title: t("comeback0Title"), body: t("comeback0Body") };
     case 1:
       return {
-        title: "¿Seguimos donde lo dejaste?",
-        body: `Hace ${item.days_away} días de tu última sesión${what}. Diez minutos hoy y no pierdes el ritmo.`,
+        title: t("comeback1Title"),
+        body: item.top_category
+          ? t("comeback1BodyWith", { days: item.days_away, category: item.top_category })
+          : t("comeback1Body", { days: item.days_away }),
       };
     case 2:
       return {
-        title: `Ya llevas ${formatDurationShort(Number(item.total_seconds))} practicadas`,
-        body: "No dejes que se enfríe: una sesión corta hoy cuenta más de lo que parece. Te la dejamos preparada.",
+        title: t("comeback2Title", { duration: formatDurationShort(Number(item.total_seconds)) }),
+        body: t("comeback2Body"),
       };
     default:
       return {
-        title: "Te echamos de menos 💚",
-        body: `Tus ${item.session_count} sesiones siguen en Fermança. Vuelve cuando quieras: te hemos preparado una sesión rápida para retomarlo.`,
+        title: t("comeback3Title"),
+        body: t("comeback3Body", { count: item.session_count }),
       };
   }
 }

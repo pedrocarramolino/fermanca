@@ -1057,15 +1057,9 @@
     "install": "Install",
     "dismiss": "Dismiss"
   },
-  "NotificationPrompt": {
-    "title": "Turn on notifications",
-    "description": "We'll let you know when each phase of your session ends, and at the time you choose for your reminders. You can turn them on in Reminders, further down the menu.",
-    "dismiss": "Not now",
-    "goToReminders": "Go to Alerts"
-  },
   "Terms": {
     "title": "Terms of Service",
-    "lastUpdated": "Last updated: September 27, 2026",
+    "lastUpdated": "Last updated: December 19, 2026",
     "about": {
       "heading": "About Fermança",
       "body": "Fermança is a personal project developed by Pedro Carramolino González to help you organize your music practice sessions. It is not a service provided by a registered company."
@@ -1125,6 +1119,8 @@
       "item3": "For the Community feature: showing your aggregate progress (not your session details) to the people you accept as friends, and vice versa.",
       "item4": "To send you the push notifications and reminders you enable yourself.",
       "item5": "To keep the service running securely.",
+      "item6": "If you stop practicing for a while or never get started, to send you a few notices (at most one per stage: after a week, three weeks and six weeks) encouraging you to come back: by push notification if you have them turned on or, if not, by email. Every email includes a one-click unsubscribe link, and you can turn notifications off at any time.",
+      "item7": "To know whether those notices are useful, we record when you open the app from one of them.",
       "outro": "We don't sell or transfer your data to third parties for commercial or advertising purposes."
     },
     "dataSharing": {
@@ -1137,6 +1133,8 @@
       "item3Strong": "Upstash (QStash)",
       "item3Rest": " — scheduled delivery of push notifications at the exact configured time.",
       "item4": "The browser you use (Chrome, Firefox, Safari…) handles the technical delivery of push notifications through its own push service, as a standard part of that web technology.",
+      "item5Strong": "Resend",
+      "item5Rest": " — sending emails.",
       "outro": "None of these providers may use your data for their own purposes."
     },
     "retention": {
@@ -1342,7 +1340,7 @@
   "Comeback": {
     "eyebrow": "{days} days later",
     "title": "So good to see you, {username}!",
-    "intro": "Everything you practised is still here, waiting for you:",
+    "intro": "Everything you practiced is still here, waiting for you:",
     "practiced": "of practice in Fermança",
     "sessions": "sessions",
     "bestStreak": "days in your best streak",
@@ -1351,5 +1349,82 @@
     "starting": "Getting ready…",
     "letsGo": "Let's go!",
     "notNow": "Not now"
+  },
+  "FirstSession": {
+    "eyebrow": "Step {step} of 2",
+    "whatTitle": "Let's start your first session",
+    "whatText": "What do you want to work on today? Pick one or more.",
+    "timeTitle": "How much time do you have?",
+    "timeText": "We'll split it into phases. Fermança keeps the clock and lets you know when to switch.",
+    "planLabel": "Your session",
+    "next": "Next",
+    "start": "Start {minutes} min",
+    "starting": "Getting ready…",
+    "myself": "I'll set it up myself",
+    "back": "Back"
+  },
+  "PushAsk": {
+    "title": "Shall I remind you tomorrow at {time}?",
+    "text": "A daily reminder at this time to keep your rhythm. You can change it anytime in Alerts.",
+    "accept": "Yes, remind me",
+    "enabling": "Turning on…",
+    "notNow": "Not now",
+    "doneReminder": "Done: we'll remind you every day at {time}.",
+    "doneEnabled": "Notifications turned on for this device."
+  },
+  "Push": {
+    "reminderTitle": "Time to practice!",
+    "reminderBody": "It's the time you set for today's session.",
+    "calendarBody": "The event you marked is coming up.",
+    "streakTitle": "🔥 Your {days}-day streak is on the line",
+    "streakBody": "There's still time: a short session today keeps it alive.",
+    "streakTitleShort": "Don't let the fire go out! 🔥",
+    "streakBodyShort": "It's been almost a day since you practiced. Ten minutes today keeps the fire burning.",
+    "comeback0Title": "Your first session is waiting 🎵",
+    "comeback0Body": "10 minutes is enough to start. Pick what to practice, press play and Fermança keeps time for you.",
+    "comeback1Title": "Pick up where you left off?",
+    "comeback1Body": "It's been {days} days since your last session. Ten minutes today and you keep your rhythm.",
+    "comeback1BodyWith": "It's been {days} days since your last {category} session. Ten minutes today and you keep your rhythm.",
+    "comeback2Title": "You've already practiced {duration}",
+    "comeback2Body": "Don't let it cool down: a short session today counts more than you think. We've got one ready for you.",
+    "comeback3Title": "We miss you 💚",
+    "comeback3Body": "Your {count, plural, one {# session is} other {# sessions are}} still in Fermança. Come back whenever you like: we've prepared a quick session to get you going."
+  },
+  "ComebackEmail": {
+    "hello": "Hi {username},",
+    "helloNoName": "Hi,",
+    "cta": "Open Fermança",
+    "signature": "Pedro and Alejandro, the Fermança team",
+    "footer": "We're writing because you have a Fermança account. If you don't want more emails like this, unsubscribe here: {url}",
+    "unsubscribe": "Unsubscribe"
+  },
+  "Retention": {
+    "title": "Comeback notices",
+    "back": "Back",
+    "settingsLink": "Comeback notices: how they're doing",
+    "intro": "Last 90 days. Each row is a notice to come back to practicing: how many went out, how many opened the app from it (within 3 days) and how many practiced again (within 7 days).",
+    "notice": "Notice",
+    "sent": "Sent",
+    "opened": "Opened",
+    "returned": "Came back",
+    "total": "Total",
+    "empty": "No notice has gone out yet.",
+    "push": "push",
+    "email": "email",
+    "stage0": "Never started",
+    "stage1": "7 days without practicing",
+    "stage2": "21 days without practicing",
+    "stage3": "45 days without practicing",
+    "streakOpens": "{count, plural, one {# open} other {# opens}} from the streak-at-risk notice in the last 90 days.",
+    "footnote": "“Opened” only counts people who tapped the notice or the email button; “came back” counts any session, wherever it came from."
+  },
+  "Unsubscribe": {
+    "title": "Unsubscribe from emails",
+    "text": "You'll stop receiving Fermança emails encouraging you to practice again. In-app notifications don't change.",
+    "confirm": "Unsubscribe",
+    "doneTitle": "Done",
+    "doneText": "We won't send you any more emails like this. If you ever want to come back, your music will still be here.",
+    "error": "This link isn't valid or has expired. If you keep getting emails, write to us and we'll unsubscribe you by hand.",
+    "goHome": "Go to Fermança"
   }
 }

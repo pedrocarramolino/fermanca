@@ -23,6 +23,7 @@ const PUBLIC_ROUTES = [
   "/community/join",
   "/delete-account",
   "/guias",
+  "/baja",
 ];
 const PUBLIC_ROUTES_ALWAYS_ACCESSIBLE = [
   "/terms",
@@ -35,6 +36,8 @@ const PUBLIC_ROUTES_ALWAYS_ACCESSIBLE = [
   // Contenido para Google y para quien llega desde un buscador; con sesión
   // también se puede leer.
   "/guias",
+  // La baja de los correos: se llega desde el correo, con o sin sesión.
+  "/baja",
 ];
 
 // "/" es pública (sin sesión, page.tsx ya renderiza la landing en vez del
@@ -72,7 +75,8 @@ export async function proxy(request: NextRequest) {
   const claims = data?.claims ?? null;
 
   const pathname = request.nextUrl.pathname;
-  const isPublicRoute = isRoot(pathname) || PUBLIC_ROUTES.some((route) => pathname.startsWith(route));
+  const isPublicRoute =
+    isRoot(pathname) || PUBLIC_ROUTES.some((route) => pathname.startsWith(route));
 
   if (!claims && !isPublicRoute) {
     const redirectUrl = new URL("/login", request.url);

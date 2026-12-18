@@ -4,6 +4,13 @@ import { SupabasePushSubscriptionRepository } from "@/core/infrastructure/supaba
 import { sendPush } from "@/core/infrastructure/push/send-push";
 import { sendPushToMany } from "@/core/infrastructure/push/send-push-to-many";
 import { reengagementMessage } from "./reengagement-message";
+import { reengagementEmail } from "./reengagement-email";
+import { sendUserEmail, userEmailDailyLimit } from "@/core/infrastructure/email/send-user-email";
+import {
+  asLocale,
+  localesFor,
+  serverTranslator,
+} from "@/core/infrastructure/i18n/server-translator";
 import type { UserId } from "@/core/domain/ids";
 
 /**
@@ -63,18 +70,43 @@ export async function POST(request: Request) {
   }
 
   // Avisos para volver a practicar (7, 21 y 45 días sin sesión, o nunca
-  // empezó). Solo devuelve algo por la tarde y una vez por persona y etapa.
+  // empezó): por push, o por correo a quien no tiene push si hay remitente
+  // configurado. Solo devuelve a quien está por la tarde en su zona horaria,
+  // y una vez por persona y etapa.
   const comebacks = await withRetry("claim_reengagement_pushes", () =>
-    supabase.rpc("claim_reengagement_pushes", {}),
+    supabase.rpc("claim_reengagement_pushes", { p_email_limit: userEmailDailyLimit() }),
   );
   let comebackSent = 0;
+  let comebackEmailed = 0;
   for (const item of comebacks) {
+    const locale = asLocale(item.locale);
+    const message = reengagementMessage(item, locale);
+    if (item.channel === "email") {
+      if (!item.email || !item.unsubscribe_token) continue;
+      try {
+        await sendUserEmail({
+          to: item.email,
+          ...reengagementEmail({
+            locale,
+            stage: item.stage,
+            username: item.username,
+            ...message,
+            unsubscribeToken: item.unsubscribe_token,
+          }),
+        });
+        comebackEmailed += 1;
+      } catch (error) {
+        // Uno que falle no puede dejar sin enviar a los demás.
+        console.error("No se pudo mandar el correo de vuelta", error);
+      }
+      continue;
+    }
     const result = await sendPushToMany(
       supabase,
       { ownerIds: [item.owner_id as UserId] },
       // A Inicio: allí le espera la pantalla de "¡has vuelto!" con la
-      // sesión rápida preparada.
-      { kind: "reminder", ...reengagementMessage(item), url: "/" },
+      // sesión rápida preparada. ?desde= sirve para medir si funcionan.
+      { kind: "reminder", ...message, url: `/?desde=comeback-${item.stage}` },
     );
     comebackSent += result.sent;
   }
@@ -82,7 +114,8 @@ export async function POST(request: Request) {
   const due = await withRetry("claim_due_notifications", () =>
     supabase.rpc("claim_due_notifications", {}),
   );
-  if (due.length === 0) return NextResponse.json({ sent: 0, broadcastSent, comebackSent });
+  if (due.length === 0)
+    return NextResponse.json({ sent: 0, broadcastSent, comebackSent, comebackEmailed });
 
   const ownerIds = [...new Set(due.map((item) => item.owner_id))];
   const subscriptions = await withRetry("push_subscriptions", () =>
@@ -90,6 +123,7 @@ export async function POST(request: Request) {
   );
 
   const pushRepo = new SupabasePushSubscriptionRepository(supabase);
+  const locales = await localesFor(supabase, ownerIds);
   let sent = 0;
 
   await Promise.all(
@@ -97,19 +131,20 @@ export async function POST(request: Request) {
       subscriptions
         .filter((sub) => sub.owner_id === item.owner_id)
         .map(async (sub) => {
+          const t = serverTranslator(locales.get(item.owner_id) ?? "es", "Push");
           const result = await sendPush(
             { endpoint: sub.endpoint, p256dh: sub.p256dh, auth: sub.auth },
             item.kind === "calendar_event"
               ? {
                   kind: "reminder",
                   title: item.title ?? "Fermança",
-                  body: "El evento que marcaste se acerca.",
+                  body: t("calendarBody"),
                   url: "/reminders",
                 }
               : {
                   kind: "reminder",
-                  title: "¡A practicar!",
-                  body: "Es la hora que marcaste para tu sesión de hoy.",
+                  title: t("reminderTitle"),
+                  body: t("reminderBody"),
                   url: "/",
                 },
           );
@@ -119,5 +154,5 @@ export async function POST(request: Request) {
     ),
   );
 
-  return NextResponse.json({ due: due.length, sent, broadcastSent, comebackSent });
+  return NextResponse.json({ due: due.length, sent, broadcastSent, comebackSent, comebackEmailed });
 }

@@ -1,4 +1,6 @@
 import { HomeMoments } from "@/features/welcome/components/home-moments";
+import { PushOpenTracker } from "@/features/retention/components/push-open-tracker";
+import { TimeZoneSync } from "@/features/reminders/components/time-zone-sync";
 import { getTranslations } from "next-intl/server";
 import { AppHeader } from "@/components/app-header";
 import { HomeGreeting } from "@/components/home-greeting";
@@ -88,7 +90,9 @@ export default async function Home() {
         {tCommon("footerCredit", { year: new Date().getFullYear() })}
       </p>
 
-      <HomeMoments />
+      <PushOpenTracker />
+      <TimeZoneSync />
+      <HomeMoments isNewcomer={recentSessions.length === 0} categories={categories} />
 
       <PulsoWidget
         categories={categories}

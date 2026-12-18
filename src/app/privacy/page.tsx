@@ -62,6 +62,8 @@ export default async function PrivacyPage() {
             <li>{t("dataUse.item3")}</li>
             <li>{t("dataUse.item4")}</li>
             <li>{t("dataUse.item5")}</li>
+            <li>{t("dataUse.item6")}</li>
+            <li>{t("dataUse.item7")}</li>
           </ul>
           <p>{t("dataUse.outro")}</p>
         </section>
@@ -83,6 +85,10 @@ export default async function PrivacyPage() {
               {t("dataSharing.item3Rest")}
             </li>
             <li>{t("dataSharing.item4")}</li>
+            <li>
+              <strong className="font-medium">{t("dataSharing.item5Strong")}</strong>
+              {t("dataSharing.item5Rest")}
+            </li>
           </ul>
           <p>{t("dataSharing.outro")}</p>
         </section>

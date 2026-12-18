@@ -1057,15 +1057,9 @@
     "install": "Installieren",
     "dismiss": "Verwerfen"
   },
-  "NotificationPrompt": {
-    "title": "Benachrichtigungen aktivieren",
-    "description": "So erfährst du, wenn jede Phase deiner Sitzung endet, und erhältst Erinnerungen zur gewählten Uhrzeit. Du kannst sie unter Erinnerungen weiter unten im Menü aktivieren.",
-    "dismiss": "Jetzt nicht",
-    "goToReminders": "Zu den Hinweisen"
-  },
   "Terms": {
     "title": "Nutzungsbedingungen",
-    "lastUpdated": "Zuletzt aktualisiert: 27. September 2026",
+    "lastUpdated": "Zuletzt aktualisiert: 19. Dezember 2026",
     "about": {
       "heading": "Über Fermança",
       "body": "Fermança ist ein persönliches Projekt von Pedro Carramolino González, das dir hilft, deine musikalischen Übungssitzungen zu organisieren. Es ist kein Dienst eines eingetragenen Unternehmens."
@@ -1125,6 +1119,8 @@
       "item3": "Für die Community-Funktion: um deinen aggregierten Fortschritt (nicht die Details deiner Sitzungen) den Personen zu zeigen, die du als Freunde akzeptierst, und umgekehrt.",
       "item4": "Um dir die Push-Benachrichtigungen und Erinnerungen zu senden, die du selbst aktivierst.",
       "item5": "Um den Dienst sicher am Laufen zu halten.",
+      "item6": "Wenn du eine Weile nicht übst oder gar nicht erst anfängst, um dir ein paar Hinweise zu schicken (höchstens einen pro Stufe: nach einer Woche, nach drei Wochen und nach sechs Wochen), die dich zur Rückkehr ermutigen: per Push-Benachrichtigung, wenn du sie aktiviert hast, sonst per E-Mail. Jede E-Mail enthält einen Link zur Abmeldung mit einem Klick, und Benachrichtigungen kannst du jederzeit deaktivieren.",
+      "item7": "Um zu wissen, ob diese Hinweise nützlich sind, speichern wir, wann du die App über einen davon öffnest.",
       "outro": "Wir verkaufen oder übertragen deine Daten nicht an Dritte zu kommerziellen oder werblichen Zwecken."
     },
     "dataSharing": {
@@ -1137,6 +1133,8 @@
       "item3Strong": "Upstash (QStash)",
       "item3Rest": " — geplanter Versand von Push-Benachrichtigungen zum genau konfigurierten Zeitpunkt.",
       "item4": "Der von dir genutzte Browser (Chrome, Firefox, Safari…) übernimmt die technische Zustellung der Push-Benachrichtigungen über seinen eigenen Push-Dienst, als Standardteil dieser Webtechnologie.",
+      "item5Strong": "Resend",
+      "item5Rest": " — Versand von E-Mails.",
       "outro": "Keiner dieser Anbieter darf deine Daten für eigene Zwecke nutzen."
     },
     "retention": {
@@ -1351,5 +1349,82 @@
     "starting": "Wird vorbereitet…",
     "letsGo": "Los geht's!",
     "notNow": "Jetzt nicht"
+  },
+  "FirstSession": {
+    "eyebrow": "Schritt {step} von 2",
+    "whatTitle": "Los geht's mit deiner ersten Session",
+    "whatText": "Woran möchtest du heute arbeiten? Wähle eins oder mehrere.",
+    "timeTitle": "Wie viel Zeit hast du?",
+    "timeText": "Wir teilen sie in Phasen auf. Fermança behält die Uhr im Blick und sagt dir, wann du wechselst.",
+    "planLabel": "Deine Session",
+    "next": "Weiter",
+    "start": "{minutes} Min. starten",
+    "starting": "Wird vorbereitet…",
+    "myself": "Ich stelle sie selbst zusammen",
+    "back": "Zurück"
+  },
+  "PushAsk": {
+    "title": "Soll ich dich morgen um {time} erinnern?",
+    "text": "Eine tägliche Erinnerung zu dieser Uhrzeit, damit du im Rhythmus bleibst. Du kannst sie jederzeit unter Hinweise ändern.",
+    "accept": "Ja, erinnere mich",
+    "enabling": "Wird aktiviert…",
+    "notNow": "Jetzt nicht",
+    "doneReminder": "Erledigt: Wir erinnern dich jeden Tag um {time}.",
+    "doneEnabled": "Benachrichtigungen auf diesem Gerät aktiviert."
+  },
+  "Push": {
+    "reminderTitle": "Zeit zum Üben!",
+    "reminderBody": "Es ist die Uhrzeit, die du für deine heutige Session eingestellt hast.",
+    "calendarBody": "Der Termin, den du markiert hast, rückt näher.",
+    "streakTitle": "🔥 Deine Serie von {days} Tagen steht auf dem Spiel",
+    "streakBody": "Noch ist Zeit: Eine kurze Session heute hält sie am Leben.",
+    "streakTitleShort": "Lass das Feuer nicht ausgehen! 🔥",
+    "streakBodyShort": "Du hast fast einen Tag nicht geübt. Zehn Minuten heute und das Feuer brennt weiter.",
+    "comeback0Title": "Deine erste Session wartet 🎵",
+    "comeback0Body": "10 Minuten reichen für den Anfang. Wähle, was du üben willst, drück auf Play und Fermança behält die Zeit für dich im Blick.",
+    "comeback1Title": "Machen wir da weiter, wo du aufgehört hast?",
+    "comeback1Body": "Deine letzte Session ist {days} Tage her. Zehn Minuten heute und du bleibst im Rhythmus.",
+    "comeback1BodyWith": "Deine letzte Session {category} ist {days} Tage her. Zehn Minuten heute und du bleibst im Rhythmus.",
+    "comeback2Title": "Du hast schon {duration} geübt",
+    "comeback2Body": "Lass es nicht abkühlen: Eine kurze Session heute zählt mehr, als du denkst. Wir haben eine für dich vorbereitet.",
+    "comeback3Title": "Wir vermissen dich 💚",
+    "comeback3Body": "{count, plural, one {Deine # Session ist} other {Deine # Sessions sind}} noch in Fermança. Komm zurück, wann du willst: Wir haben eine kurze Session vorbereitet, um wieder einzusteigen."
+  },
+  "ComebackEmail": {
+    "hello": "Hallo {username},",
+    "helloNoName": "Hallo,",
+    "cta": "Fermança öffnen",
+    "signature": "Pedro und Alejandro vom Fermança-Team",
+    "footer": "Wir schreiben dir, weil du ein Fermança-Konto hast. Wenn du keine solchen E-Mails mehr möchtest, melde dich hier ab: {url}",
+    "unsubscribe": "Abmelden"
+  },
+  "Retention": {
+    "title": "Rückkehr-Hinweise",
+    "back": "Zurück",
+    "settingsLink": "Rückkehr-Hinweise: wie sie wirken",
+    "intro": "Letzte 90 Tage. Jede Zeile ist ein Hinweis, wieder zu üben: wie viele verschickt wurden, wie viele die App darüber geöffnet haben (innerhalb von 3 Tagen) und wie viele wieder geübt haben (innerhalb von 7 Tagen).",
+    "notice": "Hinweis",
+    "sent": "Gesendet",
+    "opened": "Geöffnet",
+    "returned": "Zurückgekehrt",
+    "total": "Gesamt",
+    "empty": "Bisher wurde noch kein Hinweis verschickt.",
+    "push": "Push",
+    "email": "E-Mail",
+    "stage0": "Nie angefangen",
+    "stage1": "7 Tage ohne Üben",
+    "stage2": "21 Tage ohne Üben",
+    "stage3": "45 Tage ohne Üben",
+    "streakOpens": "{count, plural, one {# Öffnung} other {# Öffnungen}} über den Serie-in-Gefahr-Hinweis in den letzten 90 Tagen.",
+    "footnote": "„Geöffnet“ zählt nur, wer auf den Hinweis oder den E-Mail-Button getippt hat; „zurückgekehrt“ zählt jede Session, egal woher."
+  },
+  "Unsubscribe": {
+    "title": "Von E-Mails abmelden",
+    "text": "Du erhältst keine E-Mails mehr von Fermança, die dich ermutigen, wieder zu üben. Die Hinweise in der App ändern sich nicht.",
+    "confirm": "Abmelden",
+    "doneTitle": "Erledigt",
+    "doneText": "Wir schicken dir keine solchen E-Mails mehr. Wenn du irgendwann zurückkommen möchtest, ist deine Musik noch hier.",
+    "error": "Dieser Link ist ungültig oder abgelaufen. Wenn du weiterhin E-Mails bekommst, schreib uns und wir melden dich von Hand ab.",
+    "goHome": "Zu Fermança"
   }
 }

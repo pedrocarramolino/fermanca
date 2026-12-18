@@ -29,6 +29,7 @@ import { startSession } from "@/features/session-builder/application/actions";
 import { deleteSession } from "@/features/history/application/actions";
 import { ShareSessionButton } from "@/features/session-timer/components/share-session-button";
 import { ShareToFeedButton } from "@/features/session-timer/components/share-to-feed-button";
+import { PushAskCard } from "@/features/session-timer/components/push-ask-card";
 import { CreateStoryOverlay } from "@/features/session-timer/components/create-story-overlay";
 import type { RuntimeBlockInput } from "@/features/session-timer/hooks/use-session-runtime";
 
@@ -191,6 +192,8 @@ export function SessionSummary({
           </ul>
         </div>
       )}
+
+      <PushAskCard />
 
       {/* Los botones de compartir son componentes compartidos con otras
           pantallas; aquí se visten de vidrio desde fuera. */}
