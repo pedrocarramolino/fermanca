@@ -85,3 +85,26 @@ export async function syncTimezone(timezone: string) {
     await repo.upsert(userId, { timezone });
   }
 }
+
+/**
+ * Lo que pide la tarjeta de "¿te aviso mañana a esta hora?" al terminar una
+ * sesión: guarda la zona horaria del navegador (los recordatorios se
+ * disparan en hora local) y crea un recordatorio diario a esa hora, salvo
+ * que ya tenga alguno — entonces solo faltaba activar las notificaciones en
+ * este dispositivo y no se toca lo que ya configuró.
+ */
+export async function enableDailyReminder(timeOfDay: string, timezone: string) {
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(timeOfDay)) throw new Error("Hora no válida.");
+  const { userId, client } = await requireUserId();
+  const settingsRepo = new SupabaseUserSettingsRepository(client);
+  const current = await settingsRepo.get(userId);
+  if (timezone && current.timezone !== timezone) {
+    await settingsRepo.upsert(userId, { timezone });
+  }
+  const repo = new SupabaseReminderRepository(client);
+  const existing = await repo.listByOwner(userId);
+  if (existing.length > 0) return { created: false };
+  await repo.create(userId, { timeOfDay, daysOfWeek: [0, 1, 2, 3, 4, 5, 6], enabled: true });
+  revalidatePath("/reminders");
+  return { created: true };
+}

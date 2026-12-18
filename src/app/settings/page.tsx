@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, ChevronRight, Flag } from "lucide-react";
+import { ArrowLeft, BellRing, ChevronRight, Flag } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/button";
 import { getCurrentUserSettings } from "@/core/infrastructure/supabase/current-user";
@@ -21,10 +21,11 @@ export default async function SettingsPage() {
     getMyProfile(),
     listBlockedUsers(),
   ]);
-  const [t, tCommon, tReports, openReports] = await Promise.all([
+  const [t, tCommon, tReports, tRetention, openReports] = await Promise.all([
     getTranslations("Settings"),
     getTranslations("Common"),
     getTranslations("Reports"),
+    getTranslations("Retention"),
     profile.isAdmin ? countOpenReports() : Promise.resolve(null),
   ]);
 
@@ -57,6 +58,17 @@ export default async function SettingsPage() {
           <span className="text-muted-foreground">
             {tReports("openCount", { count: openReports })}
           </span>
+          <ChevronRight className="text-muted-foreground size-4" aria-hidden />
+        </Link>
+      )}
+
+      {profile.isAdmin && (
+        <Link
+          href="/community/retention"
+          className="border-border hover:bg-muted flex items-center gap-3 rounded-xl border p-4 text-sm transition-colors"
+        >
+          <BellRing className="size-4 shrink-0" aria-hidden />
+          <span className="flex-1 font-medium">{tRetention("settingsLink")}</span>
           <ChevronRight className="text-muted-foreground size-4" aria-hidden />
         </Link>
       )}

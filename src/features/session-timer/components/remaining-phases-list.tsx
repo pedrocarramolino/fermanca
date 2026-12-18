@@ -48,9 +48,12 @@ function SortablePhaseItem({
   const [offsetX, setOffsetX] = useState(0);
   const [isSwiping, setIsSwiping] = useState(false);
   const offsetXRef = useRef(0);
-  const dragRef = useRef<{ startX: number; startY: number; pointerId: number; locked: boolean } | null>(
-    null,
-  );
+  const dragRef = useRef<{
+    startX: number;
+    startY: number;
+    pointerId: number;
+    locked: boolean;
+  } | null>(null);
 
   function handlePointerDown(event: ReactPointerEvent<HTMLDivElement>) {
     dragRef.current = {
@@ -109,13 +112,13 @@ function SortablePhaseItem({
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className="border-border bg-card relative flex items-stretch overflow-hidden rounded-lg border text-sm"
+      className="relative flex items-stretch overflow-hidden rounded-2xl bg-white/10 text-sm text-white ring-1 ring-white/15 backdrop-blur-md"
       data-dragging={isDragging || undefined}
     >
       <button
         type="button"
         aria-label={t("reorder", { name: block.name })}
-        className="text-muted-foreground hover:text-foreground flex shrink-0 cursor-grab items-center pl-2.5 touch-none active:cursor-grabbing"
+        className="flex shrink-0 cursor-grab touch-none items-center pl-2.5 text-white/60 hover:text-white active:cursor-grabbing"
         {...attributes}
         {...listeners}
       >
@@ -123,13 +126,20 @@ function SortablePhaseItem({
       </button>
 
       <div className="relative min-w-0 flex-1">
-        <div
-          aria-hidden
-          className="bg-destructive text-destructive-foreground absolute inset-0 flex items-center justify-center gap-2 font-medium"
-        >
-          <Trash2 className="size-4" />
-          {t("deleteLabel")}
-        </div>
+        {/* La capa roja de "eliminar" solo existe mientras se desliza: así
+            la fila puede ser de vidrio translúcido como el resto de la
+            sesión sin que se transparente el rojo por debajo. Se va
+            encendiendo según se acerca al umbral de borrado. */}
+        {offsetX !== 0 && (
+          <div
+            aria-hidden
+            className="bg-destructive text-destructive-foreground absolute inset-0 flex items-center justify-center gap-2 font-medium"
+            style={{ opacity: Math.min(1, Math.abs(offsetX) / DELETE_THRESHOLD_PX) }}
+          >
+            <Trash2 className="size-4" />
+            {t("deleteLabel")}
+          </div>
+        )}
 
         <div
           onPointerDown={handlePointerDown}
@@ -140,7 +150,11 @@ function SortablePhaseItem({
             transform: `translateX(${offsetX}px)`,
             transition: isSwiping ? "none" : "transform 200ms ease-out",
           }}
-          className="bg-card relative flex touch-pan-y items-center gap-2 py-2.5 pr-2.5 pl-2"
+          className={cn(
+            "relative flex touch-pan-y items-center gap-2 py-3 pr-2.5 pl-2 select-none",
+            // Solo mientras se desliza, para tapar la capa roja de debajo.
+            offsetX !== 0 && "bg-[oklch(0.4_0.075_184)]",
+          )}
         >
           <span
             className="size-2.5 shrink-0 rounded-full"
@@ -150,7 +164,7 @@ function SortablePhaseItem({
 
           <span className="min-w-0 flex-1 truncate font-medium">{block.name}</span>
 
-          <span className="text-muted-foreground shrink-0 font-mono text-xs tabular-nums">
+          <span className="shrink-0 font-mono text-xs text-white/70 tabular-nums">
             {formatDurationShort(block.plannedDurationSeconds)}
           </span>
 
@@ -210,12 +224,12 @@ export function RemainingPhasesList({
   if (blocks.length === 0) return null;
 
   return (
-    <div className="flex w-full flex-col gap-2">
+    <div className="flex w-full flex-col gap-2 text-left">
       <button
         type="button"
         onClick={() => setExpanded((prev) => !prev)}
         aria-expanded={expanded}
-        className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 flex w-full items-center justify-center gap-1 rounded p-1 text-xs focus-visible:ring-3 focus-visible:outline-none"
+        className="flex w-full items-center justify-center gap-1 rounded-full p-1.5 text-xs font-semibold text-white/75 hover:text-white focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none"
       >
         {t("title")}
         <ChevronDown

@@ -4,18 +4,52 @@ import {
   createContext,
   startTransition,
   use,
+  useCallback,
   useEffect,
   useLayoutEffect,
+  useId,
   useState,
   ViewTransition,
   type ReactNode,
 } from "react";
+import { useTranslations } from "next-intl";
 import { siteConfig } from "@/config/site";
-import { LogoMark } from "@/components/logo-mark";
 
 const SESSION_KEY = "pf-launch-shown";
-/** Cuánto se ve el splash antes de empezar a irse. */
-const VISIBLE_MS = 750;
+/** Cuánto se ve el splash antes de empezar a irse: lo que tarda en
+ * construirse el icono y en entrar el nombre y el lema (ver las
+ * animaciones pf-a-* en globals.css). Con "reducir movimiento" no hay nada
+ * que esperar. */
+const VISIBLE_MS = 2700;
+const VISIBLE_MS_REDUCED = 700;
+/** La animación entera solo se ve en la primera apertura de cada día; el
+ * resto de veces sale la versión corta (el icono ya montado, un brillo y al
+ * vuelo hacia la cabecera), que no hace esperar a quien entra varias veces. */
+const VISIBLE_MS_SHORT = 900;
+const FULL_DAY_KEY = "fermanca:launch-full-day";
+
+type SplashVariant = "full" | "short";
+
+function localDayKey() {
+  const now = new Date();
+  return `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+}
+
+/** Decide qué versión toca y deja apuntado que hoy ya se vio la entera. Se
+ * apunta al decidir (no al terminar) a propósito: si una recarga del
+ * service worker corta la animación, la segunda vez basta con la corta. */
+function pickVariant(): SplashVariant {
+  try {
+    const today = localDayKey();
+    if (localStorage.getItem(FULL_DAY_KEY) === today) return "short";
+    localStorage.setItem(FULL_DAY_KEY, today);
+  } catch {
+    // Sin almacenamiento no se puede saber: mejor la corta que hacer
+    // esperar 2,7 s en cada apertura.
+    return "short";
+  }
+  return "full";
+}
 
 /**
  * Nombre del elemento compartido que hace que el icono del splash se
@@ -36,21 +70,106 @@ export function useSplashDone() {
   return use(SplashDoneContext);
 }
 
-function Splash() {
+/**
+ * El icono original de la app dibujado pieza a pieza (la tesela, la pista
+ * del anillo, el arco, la nota y un brillo) para que se pueda construir en
+ * el splash, al estilo de Brote: la tesela entra con un rebote, el anillo se
+ * dibuja, la nota cae en su sitio y pasa un brillo.
+ */
+function LaunchIcon() {
+  const id = useId();
+  const tile = `${id}-tile`;
+  const clip = `${id}-clip`;
   return (
+    <svg
+      viewBox="0 0 96 96"
+      aria-hidden
+      className="relative size-24 overflow-visible drop-shadow-[0_16px_26px_rgba(8,32,26,0.35)]"
+    >
+      <defs>
+        <linearGradient id={tile} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#123f33" />
+          <stop offset="1" stopColor="#08201a" />
+        </linearGradient>
+        <clipPath id={clip}>
+          <rect width="96" height="96" rx="22" />
+        </clipPath>
+      </defs>
+      <rect className="pf-a-tile" width="96" height="96" rx="22" fill={`url(#${tile})`} />
+      <circle
+        className="pf-a-track"
+        cx="48"
+        cy="48"
+        r="28"
+        fill="none"
+        stroke="#ffffff"
+        strokeOpacity="0.13"
+        strokeWidth="5"
+      />
+      <circle
+        className="pf-a-arc"
+        cx="48"
+        cy="48"
+        r="28"
+        fill="none"
+        stroke="#45d6a8"
+        strokeWidth="5"
+        strokeLinecap="round"
+        strokeDasharray="57 200"
+        transform="rotate(-90 48 48)"
+      />
+      <g className="pf-a-note">
+        <path
+          d="M50.5 34v20.5a6 4.8 -20 1 1 -3.6 -4.4V34h3.6Zm0 0c3.2 1 6.8 3.4 6.8 7.6 -1.4-2-3.6-3.2-6.8-3.4"
+          fill="#ffffff"
+        />
+      </g>
+      <g clipPath={`url(#${clip})`}>
+        <rect
+          className="pf-a-glint"
+          x="-60"
+          y="-10"
+          width="40"
+          height="116"
+          fill="#ffffff"
+          fillOpacity="0.16"
+          transform="skewX(-18)"
+        />
+      </g>
+    </svg>
+  );
+}
+
+function Splash({ variant, onSkip }: { variant: SplashVariant; onSkip: () => void }) {
+  const t = useTranslations("Launch");
+  return (
+    // Tocar en cualquier parte del splash lo salta (con el mismo vuelo del
+    // icono a la cabecera). Es un atajo para el dedo, no un control: el
+    // splash está oculto a lectores de pantalla y se va solo.
     <div
       aria-hidden
-      className="bg-background fixed inset-0 z-[100] flex flex-col items-center justify-center gap-3"
+      data-launch={variant}
+      onClick={onSkip}
+      className="bg-background fixed inset-0 z-[100] flex flex-col items-center justify-center"
     >
-      <div className="relative flex items-center justify-center">
-        <span className="pf-launch-ring bg-primary/50 absolute size-20 rounded-2xl" aria-hidden />
-        <ViewTransition name={APP_LOGO_VT_NAME} share="morph" default="none">
-          <LogoMark className="pf-launch-icon relative size-20 rounded-[22px]" />
-        </ViewTransition>
-      </div>
-      <span className="pf-launch-text text-foreground text-lg font-semibold tracking-tight">
-        {siteConfig.name}
-      </span>
+      <ViewTransition name={APP_LOGO_VT_NAME} share="morph" default="none">
+        <LaunchIcon />
+      </ViewTransition>
+      <p className="text-foreground mt-6 flex text-[2rem] font-extrabold tracking-tight">
+        {[...siteConfig.name].map((letter, index) => (
+          <span
+            key={index}
+            className="pf-a-letter inline-block"
+            style={{
+              animationDelay:
+                variant === "full" ? `${1500 + index * 60}ms` : `${150 + index * 25}ms`,
+            }}
+          >
+            {letter}
+          </span>
+        ))}
+      </p>
+      <p className="pf-a-tagline text-muted-foreground mt-1.5 text-[15px]">{t("tagline")}</p>
     </div>
   );
 }
@@ -84,7 +203,11 @@ function Splash() {
  * sin recorrido del icono.
  */
 export function LaunchProvider({ children }: { children: ReactNode }) {
-  const [visible, setVisible] = useState(true);
+  const [state, setState] = useState<{ visible: boolean; variant: SplashVariant }>({
+    visible: true,
+    variant: "full",
+  });
+  const { visible, variant } = state;
 
   useLayoutEffect(() => {
     // En ventana privada o con el almacenamiento bloqueado, sessionStorage
@@ -96,31 +219,43 @@ export function LaunchProvider({ children }: { children: ReactNode }) {
       // Sin almacenamiento, se comporta como si nunca se hubiera visto.
     }
     // Ya se vio en esta pestaña: se quita sin transición, no hay nada que
-    // contar al usuario.
+    // contar al usuario. Si no, se decide aquí (antes de pintar) si toca la
+    // entrada entera o la corta, para que no se vea empezar una y saltar a
+    // la otra.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (alreadySeen) setVisible(false);
+    setState(
+      alreadySeen
+        ? { visible: false, variant: "short" }
+        : { visible: true, variant: pickVariant() },
+    );
+  }, []);
+
+  const hide = useCallback(() => {
+    try {
+      sessionStorage.setItem(SESSION_KEY, "1");
+    } catch {
+      // Si no se puede guardar, como mucho se vuelve a ver: preferible a
+      // que reventara aquí y dejara el splash colgado para siempre.
+    }
+    startTransition(() => setState((prev) => ({ ...prev, visible: false })));
   }, []);
 
   useEffect(() => {
     if (!visible) return;
-    const timer = setTimeout(() => {
-      try {
-        sessionStorage.setItem(SESSION_KEY, "1");
-      } catch {
-        // Si no se puede guardar, como mucho se vuelve a ver: preferible a
-        // que reventara aquí y dejara el splash colgado para siempre.
-      }
-      startTransition(() => setVisible(false));
-    }, VISIBLE_MS);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const timer = setTimeout(
+      hide,
+      reduce ? VISIBLE_MS_REDUCED : variant === "full" ? VISIBLE_MS : VISIBLE_MS_SHORT,
+    );
     return () => clearTimeout(timer);
-  }, [visible]);
+  }, [visible, variant, hide]);
 
   return (
     <SplashDoneContext value={!visible}>
       {children}
       {visible && (
         <ViewTransition exit="splash-dissolve" default="none">
-          <Splash />
+          <Splash variant={variant} onSkip={hide} />
         </ViewTransition>
       )}
     </SplashDoneContext>

@@ -7,7 +7,6 @@ import { cn } from "@/lib/utils";
 import { siteConfig } from "@/config/site";
 import { RegisterServiceWorker } from "@/components/register-service-worker";
 import { InstallPromptBanner } from "@/components/install-prompt-banner";
-import { NotificationPromptDialog } from "@/components/notification-prompt-dialog";
 import { LaunchProvider } from "@/components/launch-animation";
 import { LiquidGlassFilter } from "@/components/liquid-glass-filter";
 import { BottomNav } from "@/components/bottom-nav";
@@ -210,7 +209,6 @@ export default async function RootLayout({
               {children}
               <SeasonalDecor />
               {userId && <BottomNav />}
-              {userId && <NotificationPromptDialog />}
               <RegisterServiceWorker />
               <InstallPromptBanner />
             </LaunchProvider>

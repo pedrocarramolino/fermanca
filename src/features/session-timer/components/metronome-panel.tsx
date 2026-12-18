@@ -7,6 +7,11 @@ import { Play, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { useMetronome } from "@/features/session-timer/hooks/use-metronome";
+import { cn } from "@/lib/utils";
+import {
+  SESSION_GLASS_PANEL,
+  SESSION_PRIMARY_PILL,
+} from "@/features/session-timer/components/session-glass";
 
 /** iPadOS 13+ se identifica como "MacIntel" (mismo user agent que un Mac de
  * verdad) — solo `maxTouchPoints > 1` lo distingue de un Mac real, que no
@@ -46,7 +51,7 @@ export function MetronomePanel({ volumePercent }: { volumePercent: number }) {
   }
 
   return (
-    <div className="border-border flex w-full flex-col items-center gap-3 rounded-lg border p-4">
+    <div className={cn(SESSION_GLASS_PANEL, "flex w-full flex-col items-center gap-3 p-5")}>
       <span className="text-sm font-medium">{t("title")}</span>
       {showIOSHint && (
         <p className="text-muted-foreground text-center text-xs">{t("iosSilentHint")}</p>
@@ -56,7 +61,7 @@ export function MetronomePanel({ volumePercent }: { volumePercent: number }) {
         {isPlaying && (
           <motion.span
             key={beat}
-            className="bg-primary block size-3.5 rounded-full"
+            className="block size-3.5 rounded-full bg-white shadow-[0_0_12px_2px_rgba(255,255,255,0.6)]"
             initial={reduceMotion ? { scale: 1, opacity: 0.7 } : { scale: 1.6, opacity: 1 }}
             animate={{ scale: 1, opacity: 0.6 }}
             transition={{ duration: Math.min(0.5, 60 / bpm), ease: "easeOut" }}
@@ -65,12 +70,12 @@ export function MetronomePanel({ volumePercent }: { volumePercent: number }) {
       </div>
 
       <div className="flex flex-col items-center">
-        <span className="text-2xl font-semibold tabular-nums">{bpm}</span>
+        <span className="text-3xl font-extrabold tabular-nums">{bpm}</span>
         <span className="text-muted-foreground text-xs">{t("bpm")}</span>
       </div>
 
       <Slider
-        className="w-full"
+        className="w-full [&_[data-slot=slider-range]]:bg-white [&_[data-slot=slider-thumb]]:border-white [&_[data-slot=slider-track]]:bg-white/20"
         aria-label={t("bpm")}
         value={[bpm]}
         min={minBpm}
@@ -79,7 +84,11 @@ export function MetronomePanel({ volumePercent }: { volumePercent: number }) {
         onValueChange={(value) => setBpm(Array.isArray(value) ? value[0]! : value)}
       />
 
-      <Button type="button" size="sm" className="w-full" onClick={handleToggle}>
+      <Button
+        type="button"
+        className={cn(SESSION_PRIMARY_PILL, "h-11 w-full gap-1.5 text-sm")}
+        onClick={handleToggle}
+      >
         {isPlaying ? <Square className="size-4" /> : <Play className="size-4" />}
         {isPlaying ? t("stop") : t("start")}
       </Button>

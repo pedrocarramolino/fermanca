@@ -312,6 +312,27 @@ export type Database = {
         }
         Relationships: []
       }
+      push_opens: {
+        Row: {
+          id: number
+          owner_id: string
+          source: string
+          opened_at: string
+        }
+        Insert: {
+          id?: never
+          owner_id: string
+          source: string
+          opened_at?: string
+        }
+        Update: {
+          id?: never
+          owner_id?: string
+          source?: string
+          opened_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -999,6 +1020,40 @@ export type Database = {
           title: string
           body: string
           url: string
+        }[]
+      }
+      claim_reengagement_pushes: {
+        Args: { p_now?: string; p_email_limit?: number }
+        Returns: {
+          owner_id: string
+          stage: number
+          channel: string
+          days_away: number
+          total_seconds: number
+          session_count: number
+          top_category: string | null
+          locale: string
+          username: string | null
+          email: string | null
+          unsubscribe_token: string | null
+        }[]
+      }
+      record_push_open: {
+        Args: { p_source: string }
+        Returns: undefined
+      }
+      unsubscribe_emails: {
+        Args: { p_token: string }
+        Returns: boolean
+      }
+      reengagement_stats: {
+        Args: { p_days?: number }
+        Returns: {
+          stage: number
+          channel: string
+          sent: number
+          opened: number
+          returned: number
         }[]
       }
       claim_due_notifications: {
