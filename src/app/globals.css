@@ -446,3 +446,6 @@ body::before {
 .fm-page > main > .fm-static {
   animation: none;
 }
+.fm-pop-soft {
+  animation: fm-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}

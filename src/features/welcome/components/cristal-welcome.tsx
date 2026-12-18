@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useCountUp } from "@/hooks/use-count-up";
 import { useLocale, useTranslations } from "next-intl";
 import { ChevronRight, Layers, Timer, Waves } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -19,35 +20,18 @@ function markSeen() {
   }
 }
 
-/** Cuenta de 0 a `target` con frenada al final; sin animación con
- * "reducir movimiento". */
-function useCountUp(target: number, run: boolean, delayMs = 0): number {
-  const [value, setValue] = useState(0);
-  useEffect(() => {
-    if (!run) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const duration = reduce ? 0 : 1400;
-    let frame = 0;
-    const startAt = performance.now() + (reduce ? 0 : delayMs);
-    const step = (now: number) => {
-      const t = duration === 0 ? 1 : Math.min(1, Math.max(0, (now - startAt) / duration));
-      const eased = 1 - (1 - t) ** 4;
-      setValue(Math.round(target * eased));
-      if (t < 1) frame = requestAnimationFrame(step);
-    };
-    frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
-  }, [target, run, delayMs]);
-  return value;
-}
-
 /**
  * Bienvenida al rediseño "Cristal" para quien ya usaba Fermança antes: una
  * vez por dispositivo, celebra su recorrido (desde cuándo, horas, sesiones
  * y mejor racha, con los números contando) y enseña lo nuevo. Quien llegó
  * después del rediseño no la ve (ver getVeteranSummary).
  */
-export function CristalWelcome() {
+export function CristalWelcome({
+  onResolved,
+}: {
+  /** Se llama una vez: `true` si se enseñó (y ya se cerró), `false` si no tocaba. */
+  onResolved: (shown: boolean) => void;
+}) {
   const t = useTranslations("Welcome");
   const locale = useLocale();
   const [summary, setSummary] = useState<VeteranSummary | null>(null);
@@ -61,13 +45,17 @@ export function CristalWelcome() {
     } catch {
       seen = true;
     }
-    if (seen) return;
+    if (seen) {
+      onResolved(false);
+      return;
+    }
     let cancelled = false;
     getVeteranSummary()
       .then((result) => {
         if (cancelled) return;
         if (!result) {
           markSeen();
+          onResolved(false);
           return;
         }
         setSummary(result);
@@ -75,10 +63,13 @@ export function CristalWelcome() {
       })
       .catch(() => {
         // Sin conexión o con la sesión caducada: ya saldrá la próxima vez.
+        if (!cancelled) onResolved(false);
       });
     return () => {
       cancelled = true;
     };
+    // Solo al montar: onResolved puede cambiar de identidad sin que importe.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const hours = useCountUp(summary ? Math.floor(summary.totalSeconds / 3600) : 0, open, 350);
@@ -94,6 +85,7 @@ export function CristalWelcome() {
   function close() {
     markSeen();
     setOpen(false);
+    onResolved(true);
   }
 
   const stats = [

@@ -1,4 +1,4 @@
-import { CristalWelcome } from "@/features/welcome/components/cristal-welcome";
+import { HomeMoments } from "@/features/welcome/components/home-moments";
 import { getTranslations } from "next-intl/server";
 import { AppHeader } from "@/components/app-header";
 import { HomeGreeting } from "@/components/home-greeting";
@@ -88,7 +88,7 @@ export default async function Home() {
         {tCommon("footerCredit", { year: new Date().getFullYear() })}
       </p>
 
-      <CristalWelcome />
+      <HomeMoments />
 
       <PulsoWidget
         categories={categories}

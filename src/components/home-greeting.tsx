@@ -2,14 +2,19 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { cn } from "@/lib/utils";
+
+/** Última frase enseñada en esta pestaña, para no repetirla al volver. */
+const LAST_PHRASE_KEY = "fermanca:last-home-phrase";
 
 type TimeOfDay = "morning" | "afternoon" | "evening";
 
-const GREETING_KEY: Record<TimeOfDay, "greetingMorning" | "greetingAfternoon" | "greetingEvening"> = {
-  morning: "greetingMorning",
-  afternoon: "greetingAfternoon",
-  evening: "greetingEvening",
-};
+const GREETING_KEY: Record<TimeOfDay, "greetingMorning" | "greetingAfternoon" | "greetingEvening"> =
+  {
+    morning: "greetingMorning",
+    afternoon: "greetingAfternoon",
+    evening: "greetingEvening",
+  };
 
 function timeOfDayForHour(hour: number): TimeOfDay {
   if (hour < 6) return "evening";
@@ -29,14 +34,32 @@ function timeOfDayForHour(hour: number): TimeOfDay {
 export function HomeGreeting({ username }: { username: string | null }) {
   const t = useTranslations("Home");
   const [timeOfDay, setTimeOfDay] = useState<TimeOfDay | null>(null);
+  const phrases = t.raw("phrases") as string[];
+  const [phraseIndex, setPhraseIndex] = useState<number | null>(null);
 
   useEffect(() => {
     // La hora del dispositivo no se conoce durante el renderizado inicial
     // (tiene que coincidir con el del servidor para no romper la
-    // hidratación) — solo se puede leer aquí, ya en el cliente.
+    // hidratación) — solo se puede leer aquí, ya en el cliente. Lo mismo
+    // con la frase de debajo: una distinta cada vez que se abre Inicio,
+    // nunca la misma dos veces seguidas en esta pestaña.
+    let last = -1;
+    try {
+      last = Number(sessionStorage.getItem(LAST_PHRASE_KEY) ?? -1);
+    } catch {
+      // Sin almacenamiento: puede repetirse, sin más.
+    }
+    let next = Math.floor(Math.random() * phrases.length);
+    if (phrases.length > 1 && next === last) next = (next + 1) % phrases.length;
+    try {
+      sessionStorage.setItem(LAST_PHRASE_KEY, String(next));
+    } catch {
+      // Igual que arriba.
+    }
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setTimeOfDay(timeOfDayForHour(new Date().getHours()));
-  }, []);
+    setPhraseIndex(next);
+  }, [phrases.length]);
 
   const key = timeOfDay ? GREETING_KEY[timeOfDay] : "greetingNeutral";
 
@@ -45,7 +68,17 @@ export function HomeGreeting({ username }: { username: string | null }) {
       <h1 className="text-3xl leading-tight font-extrabold tracking-tight text-balance">
         {username ? t(key, { username }) : t("greetingFallback")}
       </h1>
-      <p className="text-muted-foreground">{t("greetingQuestion")}</p>
+      {/* Hasta elegir la frase se reserva su hueco (sin texto) para que nada
+          salte; luego entra con un fundido. */}
+      <p
+        key={phraseIndex ?? "pending"}
+        className={cn(
+          "text-muted-foreground min-h-[1.5em] text-balance",
+          phraseIndex !== null && "fm-pop-soft",
+        )}
+      >
+        {phraseIndex !== null ? phrases[phraseIndex] : "\u00a0"}
+      </p>
     </div>
   );
 }

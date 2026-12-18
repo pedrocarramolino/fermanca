@@ -4,9 +4,12 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } f
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
 import { Flame, Home, LineChart, Newspaper, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+/** Link de Next animable por Motion (anchos con `layout`). */
+const MotionLink = motion.create(Link);
 
 const NAV_ITEMS = [
   { href: "/", key: "home", icon: Home },
@@ -135,86 +138,114 @@ export function BottomNav() {
     if (shouldNavigate && target) router.push(target.href);
   }
 
-  // Muelle con un pelín de rebote: es lo que hace que la píldora parezca
-  // líquida al llegar. Sin rebote con "reducir movimiento".
-  const pillTransition = reduceMotion
+  // Un único muelle para todo (anchos de las pestañas, la píldora, el icono
+  // y el nombre): antes el ancho cambiaba con una transición CSS y la
+  // píldora con Motion, cada uno a su ritmo, y se notaba a saltos. Con el
+  // mismo muelle todo llega a la vez. Algo de masa y poca amortiguación
+  // dan el punto "líquido" sin que rebote de más. Sin animar con "reducir
+  // movimiento".
+  const spring = reduceMotion
     ? { duration: 0 }
-    : { type: "spring" as const, bounce: 0.22, duration: 0.5 };
+    : { type: "spring" as const, stiffness: 380, damping: 34, mass: 0.9 };
 
   return (
     <nav
       className="fixed inset-x-0 z-40 flex justify-center px-4"
       style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 1rem)" }}
     >
-      <div
-        className={cn(
-          "relative flex w-full max-w-sm touch-pan-y items-center rounded-full transition-[padding] duration-300 ease-out",
-          compact ? "p-1" : "p-1.5",
-          "bg-background ring-border shadow-sm ring-1",
-          "glass:bg-[color-mix(in_oklch,var(--background)_var(--glass-alpha-light,70%),transparent)] glass:dark:bg-[color-mix(in_oklch,var(--background)_var(--glass-alpha-dark,50%),transparent)]",
-          "glass:ring-white/70 glass:dark:ring-white/10 glass:shadow-[0_18px_36px_-18px_rgba(14,60,55,0.55),inset_0_1px_0_rgba(255,255,255,0.9)]",
-          "glass:[backdrop-filter:blur(var(--glass-blur,40px))_saturate(1.7)_url(#liquid-glass-distortion)] glass:[-webkit-backdrop-filter:blur(var(--glass-blur,40px))_saturate(1.7)] glass:dark:shadow-[0_18px_36px_-18px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)]",
-        )}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={(event) => endDrag(event, true)}
-        onPointerCancel={(event) => endDrag(event, false)}
-      >
-        {NAV_ITEMS.map(({ href, key, icon: Icon }, index) => {
-          const active = index === activeIndex;
-          const highlighted = index === highlightIndex;
-          const label = t(key);
-          return (
-            <Link
-              key={href}
-              ref={(el) => {
-                itemRefs.current[index] = el;
-              }}
-              href={href}
-              aria-label={label}
-              aria-current={active ? "page" : undefined}
-              // Sin esto, con ratón el navegador arrastra el enlace como un
-              // archivo y corta el gesto de recorrer las pestañas.
-              draggable={false}
-              onClick={(event) => {
-                if (suppressNextClick.current) {
-                  event.preventDefault();
-                  suppressNextClick.current = false;
-                }
-              }}
-              className={cn(
-                "relative flex items-center justify-center gap-1.5 rounded-full transition-[flex-grow,color] duration-300 ease-out",
-                compact ? "h-10" : "h-12",
-                highlighted && !compact ? "grow-[2.6]" : "grow",
-                "basis-0",
-                highlighted ? "text-background" : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {highlighted && (
-                <motion.span
-                  aria-hidden
-                  layoutId="bottom-nav-pill"
-                  transition={pillTransition}
-                  className="bg-foreground absolute inset-0 rounded-full"
-                />
-              )}
-              <Icon
-                className="relative size-5 shrink-0"
-                strokeWidth={highlighted ? 2.4 : 2}
-                aria-hidden
-              />
-              <span
+      <LayoutGroup id="bottom-nav">
+        <motion.div
+          layout
+          transition={spring}
+          style={{ borderRadius: 9999 }}
+          className={cn(
+            "relative flex w-full max-w-sm touch-pan-y items-center",
+            compact ? "p-1" : "p-1.5",
+            "bg-background ring-border shadow-sm ring-1",
+            "glass:bg-[color-mix(in_oklch,var(--background)_var(--glass-alpha-light,70%),transparent)] glass:dark:bg-[color-mix(in_oklch,var(--background)_var(--glass-alpha-dark,50%),transparent)]",
+            "glass:ring-white/70 glass:dark:ring-white/10 glass:shadow-[0_18px_36px_-18px_rgba(14,60,55,0.55),inset_0_1px_0_rgba(255,255,255,0.9)]",
+            "glass:[backdrop-filter:blur(var(--glass-blur,40px))_saturate(1.7)_url(#liquid-glass-distortion)] glass:[-webkit-backdrop-filter:blur(var(--glass-blur,40px))_saturate(1.7)] glass:dark:shadow-[0_18px_36px_-18px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)]",
+          )}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={(event) => endDrag(event, true)}
+          onPointerCancel={(event) => endDrag(event, false)}
+        >
+          {NAV_ITEMS.map(({ href, key, icon: Icon }, index) => {
+            const active = index === activeIndex;
+            const highlighted = index === highlightIndex;
+            const showLabel = highlighted && !compact;
+            const label = t(key);
+            return (
+              <MotionLink
+                key={href}
+                ref={(el: HTMLAnchorElement | null) => {
+                  itemRefs.current[index] = el;
+                }}
+                href={href}
+                aria-label={label}
+                aria-current={active ? "page" : undefined}
+                // Sin esto, con ratón el navegador arrastra el enlace como un
+                // archivo y corta el gesto de recorrer las pestañas.
+                draggable={false}
+                onClick={(event: React.MouseEvent<HTMLAnchorElement>) => {
+                  if (suppressNextClick.current) {
+                    event.preventDefault();
+                    suppressNextClick.current = false;
+                  }
+                }}
+                layout
+                transition={spring}
+                // El radio va en `style` (no en clase) para que Motion lo
+                // corrija mientras escala la pestaña y no se deforme.
+                style={{ borderRadius: 9999 }}
                 className={cn(
-                  "relative overflow-hidden text-[13px] font-bold whitespace-nowrap transition-[max-width,opacity] duration-300",
-                  highlighted && !compact ? "max-w-28 opacity-100" : "max-w-0 opacity-0",
+                  "relative flex basis-0 items-center justify-center gap-1.5 transition-colors duration-200",
+                  compact ? "h-10" : "h-12",
+                  showLabel ? "grow-[2.6]" : "grow",
+                  highlighted ? "text-background" : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                {label}
-              </span>
-            </Link>
-          );
-        })}
-      </div>
+                {highlighted && (
+                  <motion.span
+                    aria-hidden
+                    layoutId="bottom-nav-pill"
+                    transition={spring}
+                    style={{ borderRadius: 9999 }}
+                    className="bg-foreground absolute inset-0"
+                  />
+                )}
+                <motion.span layout="position" transition={spring} className="relative flex">
+                  <Icon
+                    className="size-5 shrink-0"
+                    strokeWidth={highlighted ? 2.4 : 2}
+                    aria-hidden
+                  />
+                </motion.span>
+                <AnimatePresence initial={false} mode="popLayout">
+                  {showLabel && (
+                    <motion.span
+                      key="label"
+                      layout="position"
+                      initial={{ opacity: 0, x: -6 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, transition: { duration: 0.08 } }}
+                      transition={
+                        reduceMotion
+                          ? { duration: 0 }
+                          : { ...spring, opacity: { duration: 0.2, delay: 0.05 } }
+                      }
+                      className="relative text-[13px] font-bold whitespace-nowrap"
+                    >
+                      {label}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+              </MotionLink>
+            );
+          })}
+        </motion.div>
+      </LayoutGroup>
     </nav>
   );
 }
