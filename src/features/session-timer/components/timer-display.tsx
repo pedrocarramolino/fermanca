@@ -65,7 +65,9 @@ export function TimerDisplay({
             strokeLinecap="round"
             strokeDasharray={CIRCUMFERENCE}
             strokeDashoffset={CIRCUMFERENCE * (1 - fraction)}
-            className="transition-[stroke-dashoffset] duration-1000 ease-linear"
+            // Al entrar en la sesión el anillo se dibuja desde cero.
+            style={{ "--ring-len": CIRCUMFERENCE } as React.CSSProperties}
+            className="fm-ring-draw transition-[stroke-dashoffset] duration-1000 ease-linear"
           />
         </svg>
         <div className="flex flex-col items-center gap-2">

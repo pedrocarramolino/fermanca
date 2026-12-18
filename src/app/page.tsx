@@ -1,3 +1,4 @@
+import { HomeMoments } from "@/features/welcome/components/home-moments";
 import { getTranslations } from "next-intl/server";
 import { AppHeader } from "@/components/app-header";
 import { HomeGreeting } from "@/components/home-greeting";
@@ -86,6 +87,8 @@ export default async function Home() {
       <p className="text-muted-foreground text-center text-xs">
         {tCommon("footerCredit", { year: new Date().getFullYear() })}
       </p>
+
+      <HomeMoments />
 
       <PulsoWidget
         categories={categories}

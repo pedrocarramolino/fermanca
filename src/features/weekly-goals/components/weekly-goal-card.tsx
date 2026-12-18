@@ -129,7 +129,7 @@ export function WeeklyGoalCard({
           </div>
           <div className="bg-muted h-2 overflow-hidden rounded-full">
             <div
-              className="bg-primary h-full rounded-full transition-[width]"
+              className="fm-grow-x bg-primary h-full rounded-full transition-[width]"
               style={{ width: `${progress.secondsPercentage}%` }}
             />
           </div>
@@ -151,9 +151,15 @@ export function WeeklyGoalCard({
                 key={index}
                 className={`h-7 flex-1 rounded-lg transition-colors ${
                   index < progress.practicedDays
-                    ? "from-primary/80 to-primary bg-linear-to-b shadow-[inset_0_1px_0_rgba(255,255,255,0.45)]"
+                    ? "fm-pop-in from-primary/80 to-primary bg-linear-to-b shadow-[inset_0_1px_0_rgba(255,255,255,0.45)]"
                     : "bg-foreground/8"
                 }`}
+                // Las fichas llenas aparecen una detrás de otra, con rebote.
+                style={
+                  index < progress.practicedDays
+                    ? { animationDelay: `${250 + index * 90}ms` }
+                    : undefined
+                }
               />
             ))}
           </div>

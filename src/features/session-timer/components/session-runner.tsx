@@ -92,7 +92,7 @@ export function SessionRunner({
     <main className="dark text-foreground mx-auto flex min-h-svh [--muted-foreground:rgb(255_255_255/0.8)] max-w-md flex-col items-center justify-center gap-8 p-8 lg:max-w-lg xl:max-w-xl">
       <div
         aria-hidden
-        className="pointer-events-none fixed inset-0 z-[-1] bg-[radial-gradient(120%_80%_at_50%_0%,oklch(0.72_0.12_180)_0%,oklch(0.47_0.09_183)_45%,oklch(0.27_0.05_185)_100%)]"
+        className="fm-static pointer-events-none fixed inset-0 z-[-1] bg-[radial-gradient(120%_80%_at_50%_0%,oklch(0.72_0.12_180)_0%,oklch(0.47_0.09_183)_45%,oklch(0.27_0.05_185)_100%)]"
       />
       {/* Fija arriba a la izquierda, no dentro del bloque centrado: así
           siempre está en el mismo sitio sin importar cuánto contenido haya

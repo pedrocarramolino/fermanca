@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createServiceClient } from "@/core/infrastructure/supabase/service-client";
 import { SupabasePushSubscriptionRepository } from "@/core/infrastructure/supabase/repositories/push-subscription-repository";
 import { sendPush } from "@/core/infrastructure/push/send-push";
+import { sendPushToMany } from "@/core/infrastructure/push/send-push-to-many";
 
 /**
  * pg_cron llama aquí cada minuto (ver la migración
@@ -42,10 +43,27 @@ export async function POST(request: Request) {
   );
   if (!valid) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
+  // Avisos del equipo para todo el mundo (la felicitación de Año Nuevo,
+  // por ejemplo). Ya van marcados como enviados al reclamarlos.
+  const broadcasts = await withRetry("claim_due_broadcasts", () =>
+    supabase.rpc("claim_due_broadcasts", {}),
+  );
+  let broadcastSent = 0;
+  for (const broadcast of broadcasts) {
+    // "reminder" con url: lo entiende cualquier versión del service worker,
+    // también la de quien no ha abierto la app desde hace semanas.
+    const result = await sendPushToMany(
+      supabase,
+      { everyone: true },
+      { kind: "reminder", title: broadcast.title, body: broadcast.body, url: broadcast.url },
+    );
+    broadcastSent += result.sent;
+  }
+
   const due = await withRetry("claim_due_notifications", () =>
     supabase.rpc("claim_due_notifications", {}),
   );
-  if (due.length === 0) return NextResponse.json({ sent: 0 });
+  if (due.length === 0) return NextResponse.json({ sent: 0, broadcastSent });
 
   const ownerIds = [...new Set(due.map((item) => item.owner_id))];
   const subscriptions = await withRetry("push_subscriptions", () =>
@@ -82,5 +100,5 @@ export async function POST(request: Request) {
     ),
   );
 
-  return NextResponse.json({ due: due.length, sent });
+  return NextResponse.json({ due: due.length, sent, broadcastSent });
 }

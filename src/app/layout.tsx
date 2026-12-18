@@ -11,6 +11,7 @@ import { NotificationPromptDialog } from "@/components/notification-prompt-dialo
 import { LaunchProvider } from "@/components/launch-animation";
 import { LiquidGlassFilter } from "@/components/liquid-glass-filter";
 import { BottomNav } from "@/components/bottom-nav";
+import { SeasonalDecor } from "@/components/seasonal-decor";
 import { ClientErrorListener } from "@/components/client-error-listener";
 import { StaleVersionGuard } from "@/components/stale-version-guard";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -207,6 +208,7 @@ export default async function RootLayout({
                 (ver APP_LOGO_VT_NAME en launch-animation.tsx). */}
             <LaunchProvider>
               {children}
+              <SeasonalDecor />
               {userId && <BottomNav />}
               {userId && <NotificationPromptDialog />}
               <RegisterServiceWorker />

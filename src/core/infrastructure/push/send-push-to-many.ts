@@ -21,7 +21,9 @@ export type PushAudience =
   /** Todos los dispositivos de estos usuarios. */
   | { ownerIds: UserId[] }
   /** Todos los dispositivos de la app menos los de este usuario (anuncios). */
-  | { everyoneExcept: UserId };
+  | { everyoneExcept: UserId }
+  /** Todos los dispositivos de la app (avisos programados del equipo). */
+  | { everyone: true };
 
 /**
  * Manda el mismo aviso a muchos dispositivos: pagina las suscripciones, las
@@ -64,13 +66,12 @@ async function loadSubscriptions(
   serviceClient: SupabaseClient<Database>,
   audience: PushAudience,
 ): Promise<SubscriptionRow[]> {
-  if ("everyoneExcept" in audience) {
+  if ("everyoneExcept" in audience || "everyone" in audience) {
     const rows: SubscriptionRow[] = [];
     for (let from = 0; ; from += PAGE_SIZE) {
-      const { data, error } = await serviceClient
-        .from("push_subscriptions")
-        .select("endpoint, p256dh, auth")
-        .neq("owner_id", audience.everyoneExcept)
+      let query = serviceClient.from("push_subscriptions").select("endpoint, p256dh, auth");
+      if ("everyoneExcept" in audience) query = query.neq("owner_id", audience.everyoneExcept);
+      const { data, error } = await query
         // Orden estable: sin él, las páginas pueden solaparse o saltarse filas.
         .order("id")
         .range(from, from + PAGE_SIZE - 1);
