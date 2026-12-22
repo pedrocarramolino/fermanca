@@ -4,6 +4,9 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { EmptyState } from "@/components/ui/empty-state";
+import { LIST_ROW, LIST_ROW_PRESSABLE } from "@/components/ui/list-row";
+import { cn } from "@/lib/utils";
 import { ChevronRight, GraduationCap, Plus, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CreateGroupDialog } from "@/features/groups/components/create-group-dialog";
@@ -30,26 +33,36 @@ export function GroupsList({ initialGroups }: { initialGroups: MyGroup[] }) {
       </div>
 
       {groups.length === 0 ? (
-        <p className="border-border text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm">
-          {t("empty")}
-        </p>
+        <EmptyState icon={Users} text={t("empty")} />
       ) : (
         <ul className="flex flex-col gap-2">
-          {groups.map((group) => (
-            <li key={group.id}>
+          {groups.map((group, index) => (
+            <li
+              key={group.id}
+              className="fm-stagger"
+              style={{ "--i": index } as React.CSSProperties}
+            >
               <Link
                 href={`/community/groups/${group.id}`}
-                className="border-border hover:bg-muted focus-visible:ring-ring/50 flex items-center justify-between gap-3 rounded-lg border p-3 transition-colors focus-visible:ring-3 focus-visible:outline-none"
+                className={cn(
+                  LIST_ROW,
+                  LIST_ROW_PRESSABLE,
+                  "flex items-center justify-between gap-3",
+                )}
               >
-                <div className="flex min-w-0 items-center gap-2">
-                  {group.kind === "admin" ? (
-                    <GraduationCap className="text-muted-foreground size-4 shrink-0" aria-hidden />
-                  ) : (
-                    <Users className="text-muted-foreground size-4 shrink-0" aria-hidden />
-                  )}
-                  <span className="truncate font-medium">{group.name}</span>
-                  <span className="text-muted-foreground shrink-0 text-xs">
-                    {t("memberCount", { count: group.memberCount })}
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="bg-primary/12 text-primary grid size-11 shrink-0 place-items-center rounded-xl">
+                    {group.kind === "admin" ? (
+                      <GraduationCap className="size-5" aria-hidden />
+                    ) : (
+                      <Users className="size-5" aria-hidden />
+                    )}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate font-bold">{group.name}</span>
+                    <span className="text-muted-foreground block text-xs font-semibold">
+                      {t("memberCount", { count: group.memberCount })}
+                    </span>
                   </span>
                 </div>
                 <ChevronRight className="text-muted-foreground size-5 shrink-0" aria-hidden />

@@ -36,7 +36,7 @@ export function CalendarEventsManager({ initialEvents }: { initialEvents: Calend
     <div className="flex flex-col gap-4">
       <CalendarEventForm onCreated={handleCreated} />
       <div className="flex flex-col gap-2">
-        <h2 className="text-foreground text-base font-semibold">{t("yourEvents")}</h2>
+        <h2 className="text-lg font-extrabold tracking-tight">{t("yourEvents")}</h2>
         <CalendarEventList events={events} onSelect={setSelectedEvent} onDeleted={handleDeleted} />
       </div>
 

@@ -28,13 +28,21 @@ export function MonthlyTrendChart({ buckets }: { buckets: TimeBucket[] }) {
   }));
 
   return (
-    <Card>
+    <Card className="rounded-3xl">
       <CardHeader>
-        <CardTitle className="text-base">{t("monthlyChartTitle")}</CardTitle>
+        <CardTitle as="h2" className="text-base">
+          {t("monthlyChartTitle")}
+        </CardTitle>
       </CardHeader>
       <CardContent className="h-64">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+            <defs>
+              <linearGradient id="fm-monthly-fill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="var(--primary)" stopOpacity={0.4} />
+                <stop offset="100%" stopColor="var(--primary)" stopOpacity={0} />
+              </linearGradient>
+            </defs>
             <CartesianGrid vertical={false} stroke="var(--border)" />
             <XAxis
               dataKey="label"
@@ -47,7 +55,7 @@ export function MonthlyTrendChart({ buckets }: { buckets: TimeBucket[] }) {
               tickLine={false}
               axisLine={false}
               tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
-              width={32}
+              width={28}
               allowDecimals={false}
             />
             <Tooltip
@@ -56,7 +64,7 @@ export function MonthlyTrendChart({ buckets }: { buckets: TimeBucket[] }) {
                 background: "var(--popover)",
                 color: "var(--popover-foreground)",
                 border: "1px solid var(--border)",
-                borderRadius: "var(--radius-md)",
+                borderRadius: 14,
                 fontSize: 13,
               }}
               formatter={(value) => [`${value} h`, t("tooltipPracticed")]}
@@ -65,9 +73,10 @@ export function MonthlyTrendChart({ buckets }: { buckets: TimeBucket[] }) {
               type="monotone"
               dataKey="hours"
               stroke="var(--primary)"
-              strokeWidth={2}
-              fill="var(--primary)"
-              fillOpacity={0.1}
+              strokeWidth={3}
+              strokeLinecap="round"
+              fill="url(#fm-monthly-fill)"
+              animationDuration={1100}
             />
           </AreaChart>
         </ResponsiveContainer>

@@ -13,9 +13,9 @@ export default function Loading() {
         <h1 className="text-lg font-medium">Ajustes</h1>
       </div>
       <div className="flex flex-col gap-4">
-        <Skeleton className="h-32 rounded-lg" />
-        <Skeleton className="h-32 rounded-lg" />
-        <Skeleton className="h-32 rounded-lg" />
+        <Skeleton className="h-32 rounded-2xl" />
+        <Skeleton className="h-32 rounded-2xl" />
+        <Skeleton className="h-32 rounded-2xl" />
       </div>
     </main>
   );

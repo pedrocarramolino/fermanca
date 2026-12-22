@@ -613,7 +613,8 @@
     "categoryOthers": "Other",
     "empty": "You haven't completed any sessions yet. Start one from Home to see your stats here.",
     "recentSessions": "Recent sessions",
-    "viewAll": "View all"
+    "viewAll": "View all",
+    "weekComparison": "This week {current} · last week {previous}"
   },
   "Streaks": {
     "title": "Streaks",
@@ -625,7 +626,11 @@
     "empty": "You haven't completed any sessions yet. Start one from Home to begin your streak.",
     "noPractice": "no practice",
     "less": "Less",
-    "more": "More"
+    "more": "More",
+    "practicedToday": "You've practiced today",
+    "practiceToKeep": "Practice today to keep it going",
+    "practiceToStart": "Practice today to start a new one",
+    "nextMilestone": "{count, plural, one {# day} other {# days}} to go to reach {target}"
   },
   "Reminders": {
     "title": "Alerts",
@@ -723,7 +728,7 @@
     "friends": {
       "title": "Friends",
       "back": "Back",
-      "empty": "You don't have any friends yet — ask someone for their invite code and add it above.",
+      "empty": "You don't have any friends yet — ask someone for their invite code and add it in Community.",
       "thisWeek": "this week",
       "remove": "Unfriend {name}",
       "removeConfirmTitle": "Unfriend {name}?",
@@ -1461,5 +1466,15 @@
     "doneText": "We won't send you any more emails like this. If you ever want to come back, your music will still be here.",
     "error": "This link isn't valid or has expired. If you keep getting emails, write to us and we'll unsubscribe you by hand.",
     "goHome": "Go to Fermança"
+  },
+  "EmptyState": {
+    "practice": "Start practicing",
+    "findFriends": "Find friends",
+    "addFriend": "Add friends"
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "description": "The page you're looking for doesn't exist or has moved.",
+    "cta": "Back to home"
   }
 }

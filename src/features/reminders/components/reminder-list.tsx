@@ -2,7 +2,11 @@
 
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { Trash2 } from "lucide-react";
+import { AnimatedItem, AnimatedList } from "@/components/ui/animated-list";
+import { EmptyState } from "@/components/ui/empty-state";
+import { LIST_ROW } from "@/components/ui/list-row";
+import { cn } from "@/lib/utils";
+import { AlarmClock, Trash2 } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -51,62 +55,67 @@ export function ReminderList({
   }
 
   if (reminders.length === 0) {
-    return (
-      <p className="border-border text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm">
-        {t("list.empty")}
-      </p>
-    );
+    return <EmptyState icon={AlarmClock} text={t("list.empty")} />;
   }
 
   return (
     <>
-      <ul className="flex flex-col gap-2">
-        {reminders.map((reminder) => (
-          <li
-            key={reminder.id}
-            className="border-border hover:bg-muted flex items-center justify-between gap-3 rounded-lg border p-3 transition-colors"
-          >
-            <div className="flex items-center gap-3">
-              <span className="font-mono text-lg tabular-nums">{reminder.timeOfDay}</span>
-              <div className="flex gap-1">
+      <AnimatedList>
+        {reminders.map((reminder, index) => (
+          <AnimatedItem key={reminder.id} index={index}>
+            <div className={cn(LIST_ROW, "flex flex-col gap-2.5")}>
+              <div className="flex items-center justify-between gap-3">
+                <span
+                  data-off={!reminder.enabled || undefined}
+                  className="text-3xl leading-none font-extrabold tracking-tight tabular-nums transition-opacity duration-300 data-[off]:opacity-40"
+                >
+                  {reminder.timeOfDay}
+                </span>
+                <div className="flex items-center gap-2">
+                  <Switch
+                    checked={reminder.enabled}
+                    aria-label={reminder.timeOfDay}
+                    disabled={isPending}
+                    onCheckedChange={(checked: boolean) => {
+                      onToggled(reminder.id, checked);
+                      startTransition(() => setReminderEnabled(reminder.id, checked));
+                    }}
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    className="text-muted-foreground"
+                    aria-label={t("list.delete")}
+                    disabled={isPending}
+                    onClick={() => setDeletingReminder(reminder)}
+                  >
+                    <Trash2 className="size-4" />
+                  </Button>
+                </div>
+              </div>
+              <div
+                data-off={!reminder.enabled || undefined}
+                className="flex gap-1.5 transition-opacity duration-300 data-[off]:opacity-40"
+              >
                 {ORDERED_DAYS.map((day) => (
                   <span
                     key={day}
-                    className={`flex size-5 items-center justify-center rounded-full text-[10px] ${
+                    className={cn(
+                      "grid size-7 place-items-center rounded-full text-xs font-bold",
                       reminder.daysOfWeek.includes(day)
                         ? "bg-primary text-primary-foreground"
-                        : "bg-muted text-muted-foreground"
-                    }`}
+                        : "bg-foreground/7 text-muted-foreground",
+                    )}
                   >
                     {t(`day.${DAY_KEYS[day]}`)}
                   </span>
                 ))}
               </div>
             </div>
-
-            <div className="flex items-center gap-2">
-              <Switch
-                checked={reminder.enabled}
-                disabled={isPending}
-                onCheckedChange={(checked: boolean) => {
-                  onToggled(reminder.id, checked);
-                  startTransition(() => setReminderEnabled(reminder.id, checked));
-                }}
-              />
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                aria-label={t("list.delete")}
-                disabled={isPending}
-                onClick={() => setDeletingReminder(reminder)}
-              >
-                <Trash2 className="size-4" />
-              </Button>
-            </div>
-          </li>
+          </AnimatedItem>
         ))}
-      </ul>
+      </AnimatedList>
 
       <Dialog
         open={deletingReminder !== null}

@@ -2,7 +2,11 @@
 
 import { useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Bell, Trash2 } from "lucide-react";
+import { AnimatedItem, AnimatedList } from "@/components/ui/animated-list";
+import { EmptyState } from "@/components/ui/empty-state";
+import { LIST_ROW } from "@/components/ui/list-row";
+import { cn } from "@/lib/utils";
+import { CalendarDays, Bell, Trash2 } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -22,7 +26,11 @@ function CountdownBadge({ days }: { days: number }) {
   const t = useTranslations("CalendarEvents");
 
   if (days === 0) {
-    return <span className="text-primary text-sm font-semibold">{t("list.today")}</span>;
+    return (
+      <span className="bg-primary/12 text-primary rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap">
+        {t("list.today")}
+      </span>
+    );
   }
   if (days < 0) {
     return (
@@ -32,7 +40,7 @@ function CountdownBadge({ days }: { days: number }) {
     );
   }
   return (
-    <span className="text-primary text-sm font-semibold">
+    <span className="bg-primary/12 text-primary rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap">
       {t("list.daysLeft", { count: days })}
     </span>
   );
@@ -64,63 +72,65 @@ export function CalendarEventList({
   }
 
   if (events.length === 0) {
-    return (
-      <p className="border-border text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm">
-        {t("list.empty")}
-      </p>
-    );
+    return <EmptyState icon={CalendarDays} text={t("list.empty")} />;
   }
 
   return (
     <>
-      <ul className="flex flex-col gap-2">
-        {events.map((event) => {
+      <AnimatedList>
+        {events.map((event, index) => {
           const days = daysUntil(event.date, now);
           return (
-            <li
-              key={event.id}
-              // Un evento que ya pasó se distingue de un lejano nada más que
-              // por el texto pequeño del contador ("Hace 3 días" vs "Quedan
-              // 3 días") si no se atenúa también la fila entera.
-              className="border-border hover:bg-muted flex items-center justify-between gap-3 rounded-lg border p-3 transition-colors data-[past]:opacity-60"
-              data-past={days < 0 || undefined}
-            >
-              <button
-                type="button"
-                className="focus-visible:ring-ring/50 flex min-w-0 flex-1 flex-col items-start gap-0.5 rounded-lg text-left focus-visible:ring-3 focus-visible:outline-none"
-                onClick={() => onSelect(event)}
+            <AnimatedItem key={event.id} index={index}>
+              <div
+                // Un evento que ya pasó se distingue de un lejano nada más que
+                // por el texto pequeño del contador ("Hace 3 días" vs "Quedan
+                // 3 días") si no se atenúa también la fila entera.
+                className={cn(
+                  LIST_ROW,
+                  "flex items-center justify-between gap-3 data-[past]:opacity-60",
+                )}
+                data-past={days < 0 || undefined}
               >
-                <span className="flex items-center gap-1.5 truncate font-medium">
-                  {event.title}
-                  {event.notifyAt && (
-                    <Bell
-                      className="text-muted-foreground size-3.5 shrink-0"
-                      aria-label={t("list.notifyBadge")}
-                    />
-                  )}
-                </span>
-                <span className="text-muted-foreground text-xs">
-                  {formatCalendarDate(event.date, locale)}
-                </span>
-              </button>
-
-              <div className="flex shrink-0 items-center gap-2">
-                <CountdownBadge days={days} />
-                <Button
+                <button
                   type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={t("list.delete")}
-                  disabled={isPending}
-                  onClick={() => setDeletingEvent(event)}
+                  className="focus-visible:ring-ring/50 flex min-w-0 flex-1 flex-col items-start gap-0.5 rounded-lg text-left focus-visible:ring-3 focus-visible:outline-none"
+                  onClick={() => onSelect(event)}
                 >
-                  <Trash2 className="size-4" />
-                </Button>
+                  <span className="max-w-full leading-snug font-bold break-words">
+                    {event.title}
+                    {event.notifyAt && (
+                      <Bell
+                        className="text-muted-foreground ml-1.5 inline size-3.5 align-[-2px]"
+                        aria-label={t("list.notifyBadge")}
+                      />
+                    )}
+                  </span>
+                  <span className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                    <CountdownBadge days={days} />
+                    <span className="text-muted-foreground text-xs font-semibold">
+                      {formatCalendarDate(event.date, locale)}
+                    </span>
+                  </span>
+                </button>
+
+                <div className="shrink-0">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={t("list.delete")}
+                    disabled={isPending}
+                    onClick={() => setDeletingEvent(event)}
+                  >
+                    <Trash2 className="size-4" />
+                  </Button>
+                </div>
               </div>
-            </li>
+            </AnimatedItem>
           );
         })}
-      </ul>
+      </AnimatedList>
 
       <Dialog
         open={deletingEvent !== null}

@@ -3,7 +3,11 @@
 import { useEffect, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
-import { Flame, Trophy, UserMinus, X } from "lucide-react";
+import Link from "next/link";
+import { AnimatedItem, AnimatedList } from "@/components/ui/animated-list";
+import { EmptyState } from "@/components/ui/empty-state";
+import { LIST_ROW } from "@/components/ui/list-row";
+import { Flame, UserMinus, X, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -121,6 +125,13 @@ export function FriendAvatar({
   );
 }
 
+/** Oro, plata y bronce de la semana. */
+const MEDAL_CLASS = [
+  "fm-pop-in bg-amber-300 text-amber-950",
+  "fm-pop-in bg-slate-300 text-slate-900",
+  "fm-pop-in bg-orange-300 text-orange-950",
+];
+
 export function FriendsList({
   friends,
   onRemoved,
@@ -132,6 +143,7 @@ export function FriendsList({
 }) {
   const t = useTranslations("Community.friends");
   const tStreaks = useTranslations("Streaks");
+  const tEmpty = useTranslations("EmptyState");
   const [isPending, startTransition] = useTransition();
   const [removingFriend, setRemovingFriend] = useState<FriendWithProgress | null>(null);
   const [removeError, setRemoveError] = useState<string | null>(null);
@@ -153,9 +165,19 @@ export function FriendsList({
 
   if (friends.length === 0) {
     return (
-      <p className="border-border text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm">
-        {t("empty")}
-      </p>
+      <EmptyState
+        icon={Users}
+        text={t("empty")}
+        action={
+          <Button
+            render={<Link href="/community" />}
+            nativeButton={false}
+            className="h-10 rounded-full px-5"
+          >
+            {tEmpty("addFriend")}
+          </Button>
+        }
+      />
     );
   }
 
@@ -163,52 +185,75 @@ export function FriendsList({
 
   return (
     <>
-      <ul className="flex flex-col gap-2">
+      <AnimatedList>
         {sorted.map((friend, index) => (
-          <li
-            key={friend.friendshipId}
-            className="border-border hover:bg-muted flex items-center justify-between gap-3 rounded-lg border p-3 transition-colors"
-          >
-            <div className="flex min-w-0 flex-1 items-center gap-3">
-              <FriendAvatar username={friend.username} avatarUrl={friend.avatarUrl} />
-              <button
-                type="button"
-                className="focus-visible:ring-ring/50 flex min-w-0 flex-col items-start gap-1 rounded-lg text-left focus-visible:ring-3 focus-visible:outline-none"
-                onClick={() => onSelectFriend(friend)}
+          <AnimatedItem key={friend.friendshipId} index={index}>
+            <div className={cn(LIST_ROW, "flex items-center justify-between gap-3")}>
+              <span
+                className={cn(
+                  "grid size-7 shrink-0 place-items-center rounded-full text-xs font-extrabold tabular-nums",
+                  (friend.weeklySeconds > 0 && MEDAL_CLASS[index]) || "text-muted-foreground",
+                )}
               >
-                <span className="flex min-w-0 max-w-full items-center gap-1.5 font-medium">
-                  {index === 0 && friend.weeklySeconds > 0 && (
-                    <Trophy className="text-primary size-4 shrink-0" aria-hidden />
+                {index + 1}
+              </span>
+              <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
+                <FriendAvatar username={friend.username} avatarUrl={friend.avatarUrl} />
+                <button
+                  type="button"
+                  className="focus-visible:ring-ring/50 flex min-w-0 flex-1 flex-col items-start gap-1 rounded-lg text-left focus-visible:ring-3 focus-visible:outline-none"
+                  onClick={() => onSelectFriend(friend)}
+                >
+                  <span className="flex max-w-full min-w-0 items-center gap-1.5 font-medium">
+                    <span className="truncate">{friend.username}</span>
+                  </span>
+                  <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm">
+                    <span>
+                      {formatDurationShort(friend.weeklySeconds)} {t("thisWeek")}
+                    </span>
+                    <span className="flex items-center gap-1 whitespace-nowrap">
+                      <Flame
+                        className={cn(
+                          "size-3.5",
+                          friend.currentStreak > 0 && "fill-orange-400/60 text-orange-500",
+                        )}
+                      />
+                      {tStreaks("days", { count: friend.currentStreak })}
+                    </span>
+                  </div>
+                  {/* Lo suyo de esta semana, comparado con quien más lleva. */}
+                  {friend.weeklySeconds > 0 && (
+                    <span
+                      className="bg-foreground/7 h-1.5 w-full overflow-hidden rounded-full"
+                      aria-hidden
+                    >
+                      <span
+                        className="fm-grow-x bg-primary block h-full rounded-full"
+                        style={{
+                          width: `${(friend.weeklySeconds / sorted[0]!.weeklySeconds) * 100}%`,
+                        }}
+                      />
+                    </span>
                   )}
-                  <span className="truncate">{friend.username}</span>
-                </span>
-                <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm">
-                  <span className="whitespace-nowrap">
-                    {formatDurationShort(friend.weeklySeconds)} {t("thisWeek")}
-                  </span>
-                  <span className="flex items-center gap-1 whitespace-nowrap">
-                    <Flame className="size-3.5" />
-                    {tStreaks("days", { count: friend.currentStreak })}
-                  </span>
-                </div>
-              </button>
+                </button>
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-label={t("remove", { name: friend.username })}
+                disabled={isPending}
+                onClick={() => {
+                  setRemoveError(null);
+                  setRemovingFriend(friend);
+                }}
+              >
+                <UserMinus className="size-4" />
+              </Button>
             </div>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              aria-label={t("remove", { name: friend.username })}
-              disabled={isPending}
-              onClick={() => {
-                setRemoveError(null);
-                setRemovingFriend(friend);
-              }}
-            >
-              <UserMinus className="size-4" />
-            </Button>
-          </li>
+          </AnimatedItem>
         ))}
-      </ul>
+      </AnimatedList>
 
       <Dialog
         open={removingFriend !== null}

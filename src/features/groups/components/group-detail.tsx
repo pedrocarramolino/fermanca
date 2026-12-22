@@ -71,8 +71,10 @@ export function GroupDetail({ group, myOwnerId }: { group: GroupDetailData; myOw
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-2">
-          <h1 className="truncate text-lg font-medium">{group.name}</h1>
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
+          <h1 className="min-w-0 text-2xl leading-tight font-extrabold tracking-tight break-words">
+            {group.name}
+          </h1>
           <Badge variant="secondary">{t(`kind.${group.kind}`)}</Badge>
         </div>
         {isOwner ? (
@@ -108,7 +110,7 @@ export function GroupDetail({ group, myOwnerId }: { group: GroupDetailData; myOw
               {group.inviteCode}
             </span>
             <Button type="button" variant="outline" size="sm" onClick={handleCopy}>
-              {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
+              {copied ? <Check className="fm-pop-in size-4" /> : <Copy className="size-4" />}
               {copied ? t("copied") : t("copy")}
             </Button>
           </div>
@@ -118,14 +120,22 @@ export function GroupDetail({ group, myOwnerId }: { group: GroupDetailData; myOw
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{t("membersTitle", { count: group.members.length })}</CardTitle>
+          <CardTitle className="text-base">
+            {t("membersTitle", { count: group.members.length })}
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <ul className="flex flex-col gap-2">
             {group.members.map((member) => (
               <li key={member.ownerId} className="flex items-center justify-between gap-2 text-sm">
                 <div className="flex min-w-0 items-center gap-2">
-                  <span className="truncate">{member.username}</span>
+                  <span
+                    className="bg-primary/12 text-primary grid size-8 shrink-0 place-items-center rounded-full text-xs font-bold"
+                    aria-hidden
+                  >
+                    {member.username.slice(0, 2).toUpperCase()}
+                  </span>
+                  <span className="truncate font-semibold">{member.username}</span>
                   {member.ownerId === group.ownerId && (
                     <Badge variant="outline">{t(`ownerLabel.${group.kind}`)}</Badge>
                   )}
@@ -164,7 +174,7 @@ export function GroupDetail({ group, myOwnerId }: { group: GroupDetailData; myOw
       )}
 
       <div className="flex flex-col gap-3">
-        <h2 className="text-base font-medium">{t("activityTitle")}</h2>
+        <h2 className="text-lg font-extrabold tracking-tight">{t("activityTitle")}</h2>
         <GroupActivityFeed
           groupId={group.id}
           initialEvents={group.activity}
@@ -194,7 +204,12 @@ export function GroupDetail({ group, myOwnerId }: { group: GroupDetailData; myOw
             <DialogDescription>{t("deleteConfirmDescription")}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button type="button" variant="destructive" disabled={isDeleting} onClick={handleDelete}>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={isDeleting}
+              onClick={handleDelete}
+            >
               {isDeleting ? t("deleting") : t("deleteConfirmCta")}
             </Button>
           </DialogFooter>

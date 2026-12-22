@@ -1,90 +1,57 @@
-"use client";
-
-import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useTranslations } from "next-intl";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDurationShort } from "@/core/domain/duration";
 import type { CategoryStat } from "@/core/domain/session-statistics";
 
+/** Barras hechas con CSS, no con Recharts: el nombre va encima de su barra,
+ * entero, y no en un eje de ancho fijo que cortaba los largos. */
 export function CategoryBreakdownChart({ stats }: { stats: CategoryStat[] }) {
   const t = useTranslations("Statistics");
-
-  if (stats.length === 0) {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">{t("categoryChartTitle")}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="border-border text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm">
-            {t("categoryEmpty")}
-          </p>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  const data = stats.map((stat) => ({
-    name: stat.name,
-    seconds: stat.seconds,
-    color: stat.color,
-    label: formatDurationShort(stat.seconds),
-  }));
-  const rowHeight = 36;
+  const max = Math.max(1, ...stats.map((stat) => stat.seconds));
+  const total = Math.max(
+    1,
+    stats.reduce((sum, stat) => sum + stat.seconds, 0),
+  );
 
   return (
-    <Card>
+    <Card className="rounded-3xl">
       <CardHeader>
-        <CardTitle className="text-base">{t("categoryChartTitle")}</CardTitle>
+        <CardTitle as="h2" className="text-base">
+          {t("categoryChartTitle")}
+        </CardTitle>
       </CardHeader>
-      <CardContent style={{ height: data.length * rowHeight + 24 }}>
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart
-            data={data}
-            layout="vertical"
-            margin={{ top: 0, right: 48, left: 0, bottom: 0 }}
-            barCategoryGap={8}
-          >
-            <XAxis type="number" hide />
-            <YAxis
-              type="category"
-              dataKey="name"
-              tickLine={false}
-              axisLine={false}
-              width={110}
-              tick={{ fill: "var(--foreground)", fontSize: 13 }}
-            />
-            <Tooltip
-              cursor={{ fill: "var(--muted)" }}
-              contentStyle={{
-                background: "var(--popover)",
-                color: "var(--popover-foreground)",
-                border: "1px solid var(--border)",
-                borderRadius: "var(--radius-md)",
-                fontSize: 13,
-              }}
-              formatter={(_value, _key, item) => [
-                (item.payload as { label: string }).label,
-                t("tooltipTime"),
-              ]}
-            />
-            <Bar
-              dataKey="seconds"
-              radius={[0, 4, 4, 0]}
-              maxBarSize={20}
-              label={{
-                position: "right",
-                fill: "var(--muted-foreground)",
-                fontSize: 12,
-                formatter: (value: unknown) => formatDurationShort(Number(value)),
-              }}
-            >
-              {data.map((entry) => (
-                <Cell key={entry.name} fill={entry.color} />
-              ))}
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
+      <CardContent>
+        {stats.length === 0 ? (
+          <p className="text-muted-foreground py-6 text-center text-sm">{t("categoryEmpty")}</p>
+        ) : (
+          <ul className="flex flex-col gap-3.5">
+            {stats.map((stat, index) => (
+              <li
+                key={stat.categoryId}
+                className="fm-stagger flex flex-col gap-1.5"
+                style={{ "--i": index } as React.CSSProperties}
+              >
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="min-w-0 text-sm font-bold break-words">{stat.name}</span>
+                  <span className="text-muted-foreground shrink-0 text-xs font-semibold tabular-nums">
+                    {formatDurationShort(stat.seconds)} · {Math.round((stat.seconds / total) * 100)}
+                    %
+                  </span>
+                </div>
+                <div className="bg-foreground/7 h-2.5 overflow-hidden rounded-full">
+                  <div
+                    className="fm-grow-x h-full min-w-2.5 rounded-full"
+                    style={{
+                      width: `${(stat.seconds / max) * 100}%`,
+                      backgroundColor: stat.color,
+                      animationDelay: `${200 + index * 70}ms`,
+                    }}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
       </CardContent>
     </Card>
   );

@@ -68,7 +68,7 @@ export function AnnouncementsQuickView() {
           {isPending || announcements === null ? (
             <p className="text-muted-foreground py-6 text-center text-sm">{t("loading")}</p>
           ) : announcements.length === 0 ? (
-            <p className="border-border text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm">
+            <p className="border-border text-muted-foreground rounded-2xl border border-dashed p-6 text-center text-sm">
               {t("empty")}
             </p>
           ) : (

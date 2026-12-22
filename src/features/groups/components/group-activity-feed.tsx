@@ -2,16 +2,26 @@
 
 import { useState, useTransition } from "react";
 import { useLocale, useTimeZone, useTranslations } from "next-intl";
+import { EmptyState } from "@/components/ui/empty-state";
+import { LIST_ROW } from "@/components/ui/list-row";
+import { cn } from "@/lib/utils";
 import { CheckCircle2, MessageSquareOff, Timer } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { loadMoreGroupActivity, type GroupActivityEventInfo } from "@/features/groups/application/actions";
+import {
+  loadMoreGroupActivity,
+  type GroupActivityEventInfo,
+} from "@/features/groups/application/actions";
 import { formatSessionDate } from "@/lib/format-date";
 import { formatDurationShort } from "@/core/domain/duration";
 import type { Locale } from "@/core/domain/user-settings";
 
 const MAX_VISIBLE_BLOCKS = 4;
 
-function SessionSummary({ summary }: { summary: NonNullable<GroupActivityEventInfo["sessionSummary"]> }) {
+function SessionSummary({
+  summary,
+}: {
+  summary: NonNullable<GroupActivityEventInfo["sessionSummary"]>;
+}) {
   const t = useTranslations("Groups.activity");
   const [expanded, setExpanded] = useState(false);
   const visibleBlocks = expanded ? summary.blocks : summary.blocks.slice(0, MAX_VISIBLE_BLOCKS);
@@ -20,8 +30,12 @@ function SessionSummary({ summary }: { summary: NonNullable<GroupActivityEventIn
   return (
     <div className="mt-1 flex flex-col gap-1.5 pl-7">
       <div className="flex items-baseline gap-2">
-        <span className="text-sm font-medium">{formatDurationShort(summary.totalDurationSeconds)}</span>
-        <span className="text-muted-foreground text-xs">{t("blocksCount", { count: summary.blocks.length })}</span>
+        <span className="text-sm font-medium">
+          {formatDurationShort(summary.totalDurationSeconds)}
+        </span>
+        <span className="text-muted-foreground text-xs">
+          {t("blocksCount", { count: summary.blocks.length })}
+        </span>
       </div>
       {visibleBlocks.map((block) => (
         <div key={block.id} className="flex items-center gap-2 text-xs">
@@ -37,7 +51,13 @@ function SessionSummary({ summary }: { summary: NonNullable<GroupActivityEventIn
         </div>
       ))}
       {hiddenCount > 0 && (
-        <Button type="button" variant="ghost" size="xs" className="self-start" onClick={() => setExpanded(true)}>
+        <Button
+          type="button"
+          variant="ghost"
+          size="xs"
+          className="self-start"
+          onClick={() => setExpanded(true)}
+        >
           {t("viewMore", { count: hiddenCount })}
         </Button>
       )}
@@ -76,18 +96,20 @@ export function GroupActivityFeed({
   return (
     <div className="flex flex-col gap-3">
       <p className="text-muted-foreground flex items-center gap-1.5 text-xs">
-        <MessageSquareOff className="size-3.5" aria-hidden />
+        <MessageSquareOff className="size-3.5 shrink-0" aria-hidden />
         {t("noChatHint")}
       </p>
 
       {events.length === 0 ? (
-        <p className="border-border text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm">
-          {t("empty")}
-        </p>
+        <EmptyState icon={Timer} text={t("empty")} />
       ) : (
         <ul className="flex flex-col gap-2">
-          {events.map((event) => (
-            <li key={event.id} className="border-border rounded-lg border p-3 text-sm">
+          {events.map((event, index) => (
+            <li
+              key={event.id}
+              className={cn(LIST_ROW, "fm-stagger text-sm")}
+              style={{ "--i": Math.min(index, 8) } as React.CSSProperties}
+            >
               <div className="flex items-center gap-3">
                 {event.kind === "weekly_goal_completed" ? (
                   <CheckCircle2 className="text-primary size-4 shrink-0" aria-hidden />

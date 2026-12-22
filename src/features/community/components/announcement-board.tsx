@@ -162,7 +162,7 @@ export function AnnouncementBoard({
         )}
 
         {announcements.length === 0 ? (
-          <p className="border-border text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm">
+          <p className="border-border text-muted-foreground rounded-2xl border border-dashed p-6 text-center text-sm">
             {t("empty")}
           </p>
         ) : (

@@ -7,9 +7,9 @@ export default function Loading() {
       <AppHeader />
       <div className="flex flex-col gap-3">
         <Skeleton className="h-6 w-24 rounded-lg" />
-        <Skeleton className="h-40 rounded-lg" />
-        <Skeleton className="h-40 rounded-lg" />
-        <Skeleton className="h-40 rounded-lg" />
+        <Skeleton className="h-40 rounded-2xl" />
+        <Skeleton className="h-40 rounded-2xl" />
+        <Skeleton className="h-40 rounded-2xl" />
       </div>
     </main>
   );
