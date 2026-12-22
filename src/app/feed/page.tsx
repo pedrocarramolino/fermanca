@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** El Feed vivía dentro de Inicio, que se hacía larguísimo (saludo, objetivo
  * semanal, constructor de sesiones Y todas las publicaciones). Ahora tiene su
- * propia pestaña, en el hueco que dejó Avisos al subir a la cabecera. */
+ * propia página, a la que se llega desde la cabecera. */
 export default async function FeedPage() {
   const { userId } = await getAuthenticatedUser();
   const entries = await listFeed();

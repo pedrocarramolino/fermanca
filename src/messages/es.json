@@ -184,7 +184,8 @@
     "statistics": "Estadísticas",
     "community": "Comunidad",
     "streaks": "Rachas",
-    "feed": "Feed"
+    "feed": "Feed",
+    "probespiel": "Probespiel"
   },
   "Home": {
     "greetingMorning": "Buenos días, {username}",
@@ -1482,9 +1483,7 @@
     "cta": "Volver al inicio"
   },
   "Probespiel": {
-    "home": "Inicio",
     "subtitle": "Solos, pasajes orquestales y preparación de pruebas.",
-    "homeHint": "Prepara tus solos y pasajes para pruebas y audiciones.",
     "newEvent": "Crear evento",
     "newSolo": "Añadir solo",
     "logStudy": "Registrar estudio",
