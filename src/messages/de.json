@@ -358,11 +358,19 @@
       "saving": "Speichern…",
       "cancel": "Abbrechen",
       "saveError": "Das Ziel konnte nicht gespeichert werden. Bitte versuche es erneut."
-    }
+    },
+    "weekLabel": "Woche",
+    "hoursOf": "von {target}",
+    "remaining": "Noch {time}",
+    "reachedShort": "Stundenziel erreicht!",
+    "streakLabel": "Serie",
+    "streakDays": "{count, plural, one {Tag in Folge} other {Tage in Folge}}",
+    "daysLabelShort": "Tage",
+    "editGoal": "Ziel bearbeiten"
   },
   "SessionBuilder": {
     "title": "Übungssitzung",
-    "savedTemplates": "Gespeicherte Vorlagen",
+    "savedTemplates": "Deine Vorlagen",
     "totalDuration": "Gesamtdauer:",
     "saveAsTemplate": "Als Vorlage speichern",
     "saveChangesTo": "Änderungen in \"{name}\" speichern",
@@ -370,7 +378,9 @@
     "start": "Sitzung starten",
     "starting": "Wird gestartet…",
     "inviteFriend": "Einen Freund einladen",
-    "inviteGroup": "Eine Gruppe einladen"
+    "inviteGroup": "Eine Gruppe einladen",
+    "inviteFriendShort": "Freund",
+    "inviteGroupShort": "Gruppe"
   },
   "Categories": {
     "warmup": "Aufwärmen",
@@ -471,7 +481,11 @@
     "deleteError": "Die Kategorie konnte nicht gelöscht werden. Bitte versuche es erneut.",
     "deleteInUse": "Löschen nicht möglich: Diese Kategorie wird in einer gespeicherten Vorlage oder in deinem Sitzungsverlauf verwendet.",
     "minutes": "Minuten",
-    "add": "Hinzufügen"
+    "add": "Hinzufügen",
+    "addCategory": "{name}-Phase hinzufügen",
+    "newCategoryShort": "Neu",
+    "manage": "Bearbeiten",
+    "manageDone": "Fertig"
   },
   "CategoryDialog": {
     "createTitle": "Neue Kategorie",
@@ -490,7 +504,9 @@
   "BlockList": {
     "empty": "Du hast noch keine Blöcke hinzugefügt.",
     "reorder": "{name} neu anordnen",
-    "remove": "{name} entfernen"
+    "remove": "{name} entfernen",
+    "less": "5 Minuten weniger für {name}",
+    "more": "5 Minuten mehr für {name}"
   },
   "TemplateList": {
     "empty": "Du hast noch keine Vorlagen gespeichert.",

@@ -14,9 +14,14 @@ import {
 } from "react";
 import { useTranslations } from "next-intl";
 import { siteConfig } from "@/config/site";
+import {
+  LAUNCH_FULL_DAY_KEY,
+  LAUNCH_SESSION_KEY,
+  type SplashMode,
+} from "@/components/launch-script";
 
-const SESSION_KEY = "pf-launch-shown";
-/** Cuánto se ve el splash antes de empezar a irse: lo que tarda en
+/** Cuánto se ve el splash, contado desde que se empezó a cargar la página
+ * (no desde que hidrata React, que en frío puede llegar tarde): lo que tarda en
  * construirse el icono y en entrar el nombre y el lema (ver las
  * animaciones pf-a-* en globals.css). Con "reducir movimiento" no hay nada
  * que esperar. */
@@ -26,23 +31,27 @@ const VISIBLE_MS_REDUCED = 700;
  * resto de veces sale la versión corta (el icono se monta igual pero en la
  * mitad de tiempo), que no hace esperar tanto a quien entra varias veces. */
 const VISIBLE_MS_SHORT = 1500;
-const FULL_DAY_KEY = "fermanca:launch-full-day";
+/** Aunque el JS llegue tarde, el splash se deja un mínimo para que el
+ * icono no desaparezca a medio construir. */
+const MIN_REMAINING_MS = 250;
 
-type SplashVariant = "full" | "short";
+type SplashVariant = Exclude<SplashMode, "off">;
 
 function localDayKey() {
   const now = new Date();
   return `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
 }
 
-/** Decide qué versión toca y deja apuntado que hoy ya se vio la entera. Se
- * apunta al decidir (no al terminar) a propósito: si una recarga del
- * service worker corta la animación, la segunda vez basta con la corta. */
+/** Lo normal es que ya lo haya decidido LAUNCH_SCRIPT antes de pintar (ver
+ * launch-script.ts); esto solo cubre que ese script no llegara a correr.
+ * Deja apuntado que hoy ya se vio la entera al decidir (no al terminar) a
+ * propósito: si una recarga del service worker corta la animación, la
+ * segunda vez basta con la corta. */
 function pickVariant(): SplashVariant {
   try {
     const today = localDayKey();
-    if (localStorage.getItem(FULL_DAY_KEY) === today) return "short";
-    localStorage.setItem(FULL_DAY_KEY, today);
+    if (localStorage.getItem(LAUNCH_FULL_DAY_KEY) === today) return "short";
+    localStorage.setItem(LAUNCH_FULL_DAY_KEY, today);
   } catch {
     // Sin almacenamiento no se puede saber: mejor la corta que hacer
     // esperar 2,7 s en cada apertura.
@@ -160,10 +169,7 @@ function Splash({ variant, onSkip }: { variant: SplashVariant; onSkip: () => voi
           <span
             key={index}
             className="pf-a-letter inline-block"
-            style={{
-              animationDelay:
-                variant === "full" ? `${1500 + index * 60}ms` : `${700 + index * 30}ms`,
-            }}
+            style={{ "--i": index } as React.CSSProperties}
           >
             {letter}
           </span>
@@ -210,11 +216,21 @@ export function LaunchProvider({ children }: { children: ReactNode }) {
   const { visible, variant } = state;
 
   useLayoutEffect(() => {
+    const decided = document.documentElement.dataset.splash as SplashMode | undefined;
+    if (decided === "off" || decided === "full" || decided === "short") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setState(
+        decided === "off"
+          ? { visible: false, variant: "short" }
+          : { visible: true, variant: decided },
+      );
+      return;
+    }
     // En ventana privada o con el almacenamiento bloqueado, sessionStorage
     // lanza al leerlo; sin este try el layout raíz entero se caería.
     let alreadySeen = false;
     try {
-      alreadySeen = sessionStorage.getItem(SESSION_KEY) !== null;
+      alreadySeen = sessionStorage.getItem(LAUNCH_SESSION_KEY) !== null;
     } catch {
       // Sin almacenamiento, se comporta como si nunca se hubiera visto.
     }
@@ -222,7 +238,6 @@ export function LaunchProvider({ children }: { children: ReactNode }) {
     // contar al usuario. Si no, se decide aquí (antes de pintar) si toca la
     // entrada entera o la corta, para que no se vea empezar una y saltar a
     // la otra.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setState(
       alreadySeen
         ? { visible: false, variant: "short" }
@@ -232,7 +247,7 @@ export function LaunchProvider({ children }: { children: ReactNode }) {
 
   const hide = useCallback(() => {
     try {
-      sessionStorage.setItem(SESSION_KEY, "1");
+      sessionStorage.setItem(LAUNCH_SESSION_KEY, "1");
     } catch {
       // Si no se puede guardar, como mucho se vuelve a ver: preferible a
       // que reventara aquí y dejara el splash colgado para siempre.
@@ -243,10 +258,11 @@ export function LaunchProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!visible) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const timer = setTimeout(
-      hide,
-      reduce ? VISIBLE_MS_REDUCED : variant === "full" ? VISIBLE_MS : VISIBLE_MS_SHORT,
-    );
+    const total = reduce ? VISIBLE_MS_REDUCED : variant === "full" ? VISIBLE_MS : VISIBLE_MS_SHORT;
+    // performance.now() cuenta desde el inicio de la navegación: la
+    // animación CSS ya lleva ese tiempo corriendo, así que solo se espera lo
+    // que le falta.
+    const timer = setTimeout(hide, Math.max(MIN_REMAINING_MS, total - performance.now()));
     return () => clearTimeout(timer);
   }, [visible, variant, hide]);
 

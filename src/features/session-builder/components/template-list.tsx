@@ -22,8 +22,10 @@ export function TemplateList({
   onUse,
   onDeleted,
   onRenamed,
+  activeTemplateId,
 }: {
   templates: Template[];
+  activeTemplateId: string | null;
   onUse: (template: Template) => void;
   onDeleted: (templateId: string) => void;
   onRenamed: (template: Template) => void;
@@ -57,7 +59,7 @@ export function TemplateList({
 
   if (templates.length === 0) {
     return (
-      <p className="border-border text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm">
+      <p className="border-foreground/15 text-muted-foreground rounded-2xl border border-dashed p-5 text-center text-sm">
         {t("empty")}
       </p>
     );
@@ -65,45 +67,64 @@ export function TemplateList({
 
   return (
     <>
-      <ul className="flex flex-col gap-2">
-        {templates.map((template) => (
-          <li
-            key={template.id}
-            className="border-border hover:bg-muted flex items-center justify-between gap-3 rounded-lg border p-3 transition-colors"
-          >
-            <div className="flex min-w-0 flex-col">
-              <span className="truncate text-sm font-medium">{template.name}</span>
-              <span className="text-muted-foreground text-xs">
-                {t("blocksCount", { count: template.blocks.length })} ·{" "}
-                {formatDurationShort(templateTotalDurationSeconds(template))}
-              </span>
-            </div>
-            <div className="flex shrink-0 items-center gap-2">
-              <Button type="button" size="sm" variant="secondary" onClick={() => onUse(template)}>
-                {t("use")}
-              </Button>
-              <Button
+      {/* Tarjetas en fila que se deslizan de lado: tocar una la carga en la
+          sesión de arriba. La barrita de colores es la mezcla de sus fases. */}
+      <ul className="-mx-8 flex snap-x snap-mandatory scroll-px-8 [scrollbar-width:none] gap-3 overflow-x-auto px-8 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-1">
+        {templates.map((template, index) => {
+          const total = templateTotalDurationSeconds(template);
+          const active = template.id === activeTemplateId;
+          return (
+            <li
+              key={template.id}
+              data-active={active || undefined}
+              style={{ "--i": Math.min(index, 6) } as React.CSSProperties}
+              className="fm-stagger bg-card/70 ring-foreground/8 data-[active]:ring-primary relative flex w-44 shrink-0 snap-start flex-col rounded-3xl p-3.5 ring-1 backdrop-blur-xl transition-shadow data-[active]:ring-2 sm:w-auto"
+            >
+              <div className="flex h-1.5 gap-0.5 overflow-hidden rounded-full" aria-hidden>
+                {template.blocks.map((block, index) => (
+                  <span
+                    key={index}
+                    style={{ backgroundColor: block.color, flexGrow: block.durationSeconds }}
+                  />
+                ))}
+              </div>
+              <button
                 type="button"
-                size="icon-sm"
-                variant="ghost"
-                aria-label={t("rename", { name: template.name })}
-                onClick={() => setRenamingTemplate(template)}
+                onClick={() => onUse(template)}
+                className="focus-visible:ring-ring/50 mt-2.5 flex flex-col text-left after:absolute after:inset-0 after:rounded-3xl focus-visible:outline-none after:focus-visible:ring-3"
               >
-                <Pencil className="size-4" />
-              </Button>
-              <Button
-                type="button"
-                size="icon-sm"
-                variant="ghost"
-                aria-label={t("delete", { name: template.name })}
-                disabled={isPending}
-                onClick={() => setDeletingTemplate(template)}
-              >
-                <Trash2 className="size-4" />
-              </Button>
-            </div>
-          </li>
-        ))}
+                <span className="line-clamp-2 text-sm leading-snug font-extrabold">
+                  {template.name}
+                </span>
+                <span className="text-muted-foreground mt-0.5 text-xs font-semibold">
+                  {t("blocksCount", { count: template.blocks.length })} ·{" "}
+                  {formatDurationShort(total)}
+                </span>
+              </button>
+              <div className="relative mt-2 -mb-1 flex justify-end gap-0.5">
+                <Button
+                  type="button"
+                  size="icon-xs"
+                  variant="ghost"
+                  aria-label={t("rename", { name: template.name })}
+                  onClick={() => setRenamingTemplate(template)}
+                >
+                  <Pencil className="size-3.5" />
+                </Button>
+                <Button
+                  type="button"
+                  size="icon-xs"
+                  variant="ghost"
+                  aria-label={t("delete", { name: template.name })}
+                  disabled={isPending}
+                  onClick={() => setDeletingTemplate(template)}
+                >
+                  <Trash2 className="size-3.5" />
+                </Button>
+              </div>
+            </li>
+          );
+        })}
       </ul>
 
       <SaveTemplateDialog
@@ -130,7 +151,9 @@ export function TemplateList({
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{t("deleteConfirmTitle", { name: deletingTemplate?.name ?? "" })}</DialogTitle>
+            <DialogTitle>
+              {t("deleteConfirmTitle", { name: deletingTemplate?.name ?? "" })}
+            </DialogTitle>
             <DialogDescription>{deleteError ?? t("deleteConfirmDescription")}</DialogDescription>
           </DialogHeader>
           <DialogFooter>

@@ -87,7 +87,7 @@ export function CategoryDialog({
                 aria-label={option.label}
                 aria-pressed={color === option.value}
                 onClick={() => setColor(option.value)}
-                className="ring-offset-background data-[selected]:ring-foreground relative size-7 rounded-full ring-offset-2 outline-none before:absolute before:-inset-1 before:content-[''] focus-visible:ring-3 focus-visible:ring-ring/50 data-[selected]:ring-2"
+                className="ring-offset-background data-[selected]:ring-foreground focus-visible:ring-ring/50 relative size-7 rounded-full ring-offset-2 outline-none before:absolute before:-inset-1 before:content-[''] focus-visible:ring-3 data-[selected]:ring-2"
                 data-selected={color === option.value || undefined}
                 style={{ backgroundColor: option.value }}
               />
@@ -103,7 +103,7 @@ export function CategoryDialog({
               <div
                 aria-hidden
                 data-selected={!isPresetColor || undefined}
-                className="ring-offset-background data-[selected]:ring-foreground pointer-events-none flex size-7 items-center justify-center rounded-full ring-offset-2 outline-none peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50 data-[selected]:ring-2"
+                className="ring-offset-background data-[selected]:ring-foreground peer-focus-visible:ring-ring/50 pointer-events-none flex size-7 items-center justify-center rounded-full ring-offset-2 outline-none peer-focus-visible:ring-3 data-[selected]:ring-2"
                 style={{
                   background: isPresetColor
                     ? "conic-gradient(from 0deg, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000)"
@@ -125,7 +125,9 @@ export function CategoryDialog({
           />
           <Label htmlFor="category-ghost" className="flex flex-col items-start gap-0.5 font-normal">
             {t("ghostLabel")}
-            <span className="text-muted-foreground text-xs font-normal">{t("ghostDescription")}</span>
+            <span className="text-muted-foreground text-xs font-normal">
+              {t("ghostDescription")}
+            </span>
           </Label>
         </div>
 

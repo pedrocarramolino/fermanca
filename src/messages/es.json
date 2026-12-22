@@ -358,11 +358,19 @@
       "saving": "Guardando…",
       "cancel": "Cancelar",
       "saveError": "No se pudo guardar el objetivo. Inténtalo de nuevo."
-    }
+    },
+    "weekLabel": "Semana",
+    "hoursOf": "de {target}",
+    "remaining": "Te faltan {time}",
+    "reachedShort": "¡Objetivo de horas cumplido!",
+    "streakLabel": "Racha",
+    "streakDays": "{count, plural, one {día seguido} other {días seguidos}}",
+    "daysLabelShort": "Días",
+    "editGoal": "Editar objetivo"
   },
   "SessionBuilder": {
     "title": "Sesión de práctica",
-    "savedTemplates": "Plantillas guardadas",
+    "savedTemplates": "Tus plantillas",
     "totalDuration": "Duración total:",
     "saveAsTemplate": "Guardar como plantilla",
     "saveChangesTo": "Guardar cambios en \"{name}\"",
@@ -370,7 +378,9 @@
     "start": "Comenzar sesión",
     "starting": "Comenzando…",
     "inviteFriend": "Invitar a un amigo",
-    "inviteGroup": "Invitar a un grupo"
+    "inviteGroup": "Invitar a un grupo",
+    "inviteFriendShort": "Amigo",
+    "inviteGroupShort": "Grupo"
   },
   "Categories": {
     "warmup": "Calentamiento",
@@ -471,7 +481,11 @@
     "deleteError": "No se pudo borrar la categoría. Inténtalo de nuevo.",
     "deleteInUse": "No se puede borrar: esta categoría se usa en alguna plantilla guardada o en tu historial de sesiones.",
     "minutes": "Minutos",
-    "add": "Añadir"
+    "add": "Añadir",
+    "addCategory": "Añadir una fase de {name}",
+    "newCategoryShort": "Nueva",
+    "manage": "Editar",
+    "manageDone": "Listo"
   },
   "CategoryDialog": {
     "createTitle": "Nueva categoría",
@@ -490,7 +504,9 @@
   "BlockList": {
     "empty": "Todavía no has añadido ningún bloque.",
     "reorder": "Reordenar {name}",
-    "remove": "Eliminar {name}"
+    "remove": "Eliminar {name}",
+    "less": "Quitar 5 minutos a {name}",
+    "more": "Añadir 5 minutos a {name}"
   },
   "TemplateList": {
     "empty": "Todavía no has guardado ninguna plantilla.",

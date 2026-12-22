@@ -358,11 +358,19 @@
       "saving": "Saving…",
       "cancel": "Cancel",
       "saveError": "Couldn't save the goal. Please try again."
-    }
+    },
+    "weekLabel": "Week",
+    "hoursOf": "of {target}",
+    "remaining": "{time} to go",
+    "reachedShort": "Hours goal reached!",
+    "streakLabel": "Streak",
+    "streakDays": "{count, plural, one {day in a row} other {days in a row}}",
+    "daysLabelShort": "Days",
+    "editGoal": "Edit goal"
   },
   "SessionBuilder": {
     "title": "Practice session",
-    "savedTemplates": "Saved templates",
+    "savedTemplates": "Your templates",
     "totalDuration": "Total duration:",
     "saveAsTemplate": "Save as template",
     "saveChangesTo": "Save changes to \"{name}\"",
@@ -370,7 +378,9 @@
     "start": "Start session",
     "starting": "Starting…",
     "inviteFriend": "Invite a friend",
-    "inviteGroup": "Invite a group"
+    "inviteGroup": "Invite a group",
+    "inviteFriendShort": "Friend",
+    "inviteGroupShort": "Group"
   },
   "Categories": {
     "warmup": "Warm-up",
@@ -471,7 +481,11 @@
     "deleteError": "Couldn't delete the category. Please try again.",
     "deleteInUse": "Can't delete it: this category is used in a saved template or in your session history.",
     "minutes": "Minutes",
-    "add": "Add"
+    "add": "Add",
+    "addCategory": "Add a {name} phase",
+    "newCategoryShort": "New",
+    "manage": "Edit",
+    "manageDone": "Done"
   },
   "CategoryDialog": {
     "createTitle": "New category",
@@ -490,7 +504,9 @@
   "BlockList": {
     "empty": "You haven't added any blocks yet.",
     "reorder": "Reorder {name}",
-    "remove": "Remove {name}"
+    "remove": "Remove {name}",
+    "less": "Remove 5 minutes from {name}",
+    "more": "Add 5 minutes to {name}"
   },
   "TemplateList": {
     "empty": "You haven't saved any templates yet.",

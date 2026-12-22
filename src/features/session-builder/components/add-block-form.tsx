@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Check, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -12,22 +12,22 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Slider } from "@/components/ui/slider";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { CategoryDialog } from "@/features/session-builder/components/category-dialog";
 import { deleteCustomCategory } from "@/features/session-builder/application/actions";
 import { categoryDisplayName, type Category, type CustomCategory } from "@/core/domain/category";
+import { cn } from "@/lib/utils";
 
-const NEW_CATEGORY_VALUE = "__new__";
-const QUICK_MINUTE_PRESETS = [10, 15, 20, 30, 60];
+/** Una fase nueva entra con estos minutos; luego se ajusta con − / +. */
+const NEW_BLOCK_MINUTES = 10;
+
+/**
+ * Añadir fases con un toque: una ficha por categoría ("+ Escalas"). Antes
+ * era un desplegable, un deslizador de minutos y un botón Añadir; ahora los
+ * minutos se ajustan en la propia fase (ver SortableBlockItem). Las
+ * categorías propias se editan o borran con el modo "Editar".
+ */
+const CHIP =
+  "focus-visible:ring-ring/50 flex h-9 items-center gap-1.5 rounded-full border px-3 text-[13px] font-bold transition-[transform,background-color] focus-visible:ring-3 focus-visible:outline-none active:scale-95";
 
 export function AddBlockForm({
   categories,
@@ -49,28 +49,26 @@ export function AddBlockForm({
 }) {
   const t = useTranslations("AddBlockForm");
   const tCategories = useTranslations("Categories");
-  const [categoryId, setCategoryId] = useState<string>(categories[0]?.id ?? "");
-  const [minutes, setMinutes] = useState(10);
+  const [managing, setManaging] = useState(false);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<CustomCategory | null>(null);
   const [deletingCategory, setDeletingCategory] = useState<CustomCategory | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [isDeleting, startDeleting] = useTransition();
+  const hasCustom = categories.some((category) => category.kind === "custom");
 
-  const selectedCategory = categories.find((c) => c.id === categoryId) ?? null;
-
-  function handleCategoryChange(value: string | null) {
-    if (!value) return;
-    if (value === NEW_CATEGORY_VALUE) {
-      setCreateDialogOpen(true);
-      return;
-    }
-    setCategoryId(value);
+  function addBlockOf(category: Category) {
+    onAdd({
+      categoryId: category.id,
+      name: categoryDisplayName(category, tCategories),
+      durationSeconds: NEW_BLOCK_MINUTES * 60,
+      color: category.color,
+    });
   }
 
   function handleCategoryCreated(category: CustomCategory) {
     onCategoryCreated(category);
-    setCategoryId(category.id);
+    addBlockOf(category);
   }
 
   function handleCategoryUpdated(category: CustomCategory) {
@@ -90,133 +88,102 @@ export function AddBlockForm({
         }
         onCategoryDeleted(deletedId);
         setDeletingCategory(null);
-        if (categoryId === deletedId) {
-          const fallback = categories.find((c) => c.id !== deletedId) ?? null;
-          setCategoryId(fallback?.id ?? "");
-        }
       } catch {
         setDeleteError(t("deleteError"));
       }
     });
   }
-
-  function handleAdd() {
-    const category = categories.find((c) => c.id === categoryId);
-    if (!category || minutes <= 0) return;
-    onAdd({
-      categoryId: category.id,
-      name: categoryDisplayName(category, tCategories),
-      durationSeconds: Math.round(minutes * 60),
-      color: category.color,
-    });
-    setMinutes(10);
-  }
-
   return (
-    <div className="border-border flex flex-col gap-3 rounded-lg border p-3 sm:flex-row sm:flex-wrap sm:items-end">
-      <div className="flex flex-1 flex-col gap-2">
-        <Label>{t("category")}</Label>
-        <div className="flex gap-2">
-          <Select value={categoryId} onValueChange={handleCategoryChange}>
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder={t("categoryPlaceholder")}>
-                {(value: string | null) => {
-                  const category = categories.find((c) => c.id === value);
-                  return category
-                    ? categoryDisplayName(category, tCategories)
-                    : t("categoryPlaceholder");
-                }}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              {categories.map((category) => (
-                <SelectItem key={category.id} value={category.id}>
-                  <span
-                    className="size-2.5 shrink-0 rounded-full"
-                    style={{ backgroundColor: category.color }}
-                    aria-hidden
-                  />
-                  {categoryDisplayName(category, tCategories)}
-                </SelectItem>
-              ))}
-              <SelectItem value={NEW_CATEGORY_VALUE}>
-                <Plus className="size-3.5" />
-                {t("newCategory")}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-          {selectedCategory?.kind === "custom" && (
-            <>
+    <div className="flex flex-wrap gap-2">
+      {categories.map((category) => {
+        const name = categoryDisplayName(category, tCategories);
+        if (managing && category.kind === "custom") {
+          return (
+            <span
+              key={category.id}
+              className="fm-pop-in border-foreground/15 bg-card flex h-9 items-center gap-1 rounded-full border pr-1 pl-3 text-[13px] font-bold"
+            >
+              <span
+                className="size-2 shrink-0 rounded-full"
+                style={{ backgroundColor: category.color }}
+                aria-hidden
+              />
+              {name}
               <Button
                 type="button"
-                variant="outline"
-                size="icon"
+                variant="ghost"
+                size="icon-xs"
                 aria-label={t("editCategory")}
-                onClick={() => setEditingCategory(selectedCategory)}
+                onClick={() => setEditingCategory(category)}
               >
-                <Pencil className="size-4" />
+                <Pencil className="size-3.5" />
               </Button>
               <Button
                 type="button"
-                variant="outline"
-                size="icon"
+                variant="ghost"
+                size="icon-xs"
                 aria-label={t("deleteCategory")}
                 onClick={() => {
                   setDeleteError(null);
-                  setDeletingCategory(selectedCategory);
+                  setDeletingCategory(category);
                 }}
               >
-                <Trash2 className="size-4" />
+                <Trash2 className="size-3.5" />
               </Button>
-            </>
-          )}
-        </div>
-      </div>
-
-      <div className="flex flex-1 flex-col gap-2 sm:min-w-56">
-        <Label htmlFor="block-minutes">{t("minutes")}</Label>
-        <div className="flex items-center gap-3">
-          <Slider
-            className="flex-1"
-            aria-label={t("minutes")}
-            accentColor={selectedCategory?.color}
-            value={[Math.min(Math.max(minutes, 5), 120)]}
-            min={5}
-            max={120}
-            step={5}
-            onValueChange={(value) => setMinutes(Array.isArray(value) ? value[0]! : value)}
-          />
-          <div className="flex shrink-0 items-center gap-1.5">
-            <Input
-              id="block-minutes"
-              type="number"
-              min={1}
-              className="w-16 text-center"
-              value={minutes}
-              onChange={(event) => setMinutes(Number(event.target.value))}
+            </span>
+          );
+        }
+        return (
+          <button
+            key={category.id}
+            type="button"
+            disabled={managing}
+            aria-label={t("addCategory", { name })}
+            onClick={() => addBlockOf(category)}
+            className={cn(
+              CHIP,
+              "border-foreground/15 text-foreground/80 hover:bg-foreground/5 border-dashed disabled:opacity-40",
+            )}
+          >
+            <span
+              className="size-2 shrink-0 rounded-full"
+              style={{ backgroundColor: category.color }}
+              aria-hidden
             />
-            <span className="text-muted-foreground text-sm">min</span>
-          </div>
-        </div>
-        <div className="flex flex-wrap gap-1.5">
-          {QUICK_MINUTE_PRESETS.map((preset) => (
-            <Button
-              key={preset}
-              type="button"
-              size="xs"
-              variant={minutes === preset ? "default" : "outline"}
-              onClick={() => setMinutes(preset)}
-            >
-              {preset} min
-            </Button>
-          ))}
-        </div>
-      </div>
-
-      <Button type="button" onClick={handleAdd} disabled={!categoryId || minutes <= 0}>
-        <Plus className="size-4" />
-        {t("add")}
-      </Button>
+            + {name}
+          </button>
+        );
+      })}
+      {!managing && (
+        <button
+          type="button"
+          onClick={() => setCreateDialogOpen(true)}
+          className={cn(CHIP, "border-primary/40 text-primary hover:bg-primary/5 border-dashed")}
+        >
+          <Plus className="size-3.5" aria-hidden />
+          {t("newCategoryShort")}
+        </button>
+      )}
+      {hasCustom && (
+        <button
+          type="button"
+          aria-pressed={managing}
+          onClick={() => setManaging((value) => !value)}
+          className={cn(
+            CHIP,
+            managing
+              ? "bg-foreground text-background border-transparent"
+              : "text-muted-foreground hover:bg-foreground/5 border-transparent",
+          )}
+        >
+          {managing ? (
+            <Check className="size-3.5" aria-hidden />
+          ) : (
+            <Pencil className="size-3.5" aria-hidden />
+          )}
+          {managing ? t("manageDone") : t("manage")}
+        </button>
+      )}
 
       <CategoryDialog
         key={editingCategory?.id ?? "new"}
@@ -242,10 +209,10 @@ export function AddBlockForm({
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{t("deleteConfirmTitle", { name: deletingCategory?.name ?? "" })}</DialogTitle>
-            <DialogDescription>
-              {deleteError ?? t("deleteConfirmDescription")}
-            </DialogDescription>
+            <DialogTitle>
+              {t("deleteConfirmTitle", { name: deletingCategory?.name ?? "" })}
+            </DialogTitle>
+            <DialogDescription>{deleteError ?? t("deleteConfirmDescription")}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button

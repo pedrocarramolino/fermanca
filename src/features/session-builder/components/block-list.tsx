@@ -23,10 +23,12 @@ export function BlockList({
   blocks,
   onReorder,
   onRemove,
+  onDurationChange,
 }: {
   blocks: DraftBlock[];
   onReorder: (blocks: DraftBlock[]) => void;
   onRemove: (localId: string) => void;
+  onDurationChange: (localId: string, durationSeconds: number) => void;
 }) {
   const t = useTranslations("BlockList");
   const sensors = useSensors(
@@ -47,7 +49,7 @@ export function BlockList({
 
   if (blocks.length === 0) {
     return (
-      <p className="border-border text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm">
+      <p className="border-foreground/15 text-muted-foreground rounded-2xl border border-dashed p-5 text-center text-sm">
         {t("empty")}
       </p>
     );
@@ -59,9 +61,14 @@ export function BlockList({
         items={blocks.map((block) => block.localId)}
         strategy={verticalListSortingStrategy}
       >
-        <ul className="flex flex-col gap-2">
+        <ul className="flex flex-col">
           {blocks.map((block) => (
-            <SortableBlockItem key={block.localId} block={block} onRemove={onRemove} />
+            <SortableBlockItem
+              key={block.localId}
+              block={block}
+              onRemove={onRemove}
+              onDurationChange={onDurationChange}
+            />
           ))}
         </ul>
       </SortableContext>
