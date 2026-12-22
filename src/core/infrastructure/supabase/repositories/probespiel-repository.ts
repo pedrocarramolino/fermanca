@@ -39,6 +39,7 @@ function eventToDomain(row: EventRow): ProbespielEvent {
     place: row.place,
     notes: row.notes,
     finished: row.finished,
+    notify: row.notify,
     soloIds: [...row.probespiel_event_solos]
       .sort((a, b) => a.position - b.position)
       .map((link) => link.solo_id as SoloId),
@@ -54,6 +55,7 @@ function eventColumns(input: EventInput) {
     event_time: input.time,
     place: input.place,
     notes: input.notes,
+    notify: input.notify,
   };
 }
 
@@ -161,6 +163,7 @@ export class SupabaseProbespielRepository {
         at: new Date(row.studied_at),
         minutes: row.minutes,
         notes: row.notes,
+        mockOk: row.mock_ok,
       })),
     ];
     return entries.sort((a, b) => b.at.getTime() - a.at.getTime());
@@ -281,6 +284,33 @@ export class SupabaseProbespielRepository {
     const { error } = id
       ? await table.update(columns).eq("id", id).eq("owner_id", ownerId)
       : await table.insert({ owner_id: ownerId, ...columns });
+    if (error) throw error;
+  }
+
+  /** Apunta lo tocado en un simulacro y pasa a "repasar" lo que no salió. */
+  async saveMock(
+    ownerId: UserId,
+    results: { soloId: SoloId; minutes: number; ok: boolean }[],
+  ): Promise<void> {
+    const toReview = results.filter((result) => !result.ok).map((result) => result.soloId);
+    // Primero los estados: si lo siguiente falla y se reintenta, repetirlo
+    // no cambia nada, y el historial no queda por duplicado.
+    if (toReview.length > 0) {
+      const { error } = await this.client
+        .from("probespiel_solos")
+        .update({ status: "review", updated_at: new Date().toISOString() })
+        .in("id", toReview)
+        .eq("owner_id", ownerId);
+      if (error) throw error;
+    }
+    const { error } = await this.client.from("probespiel_study_sessions").insert(
+      results.map((result) => ({
+        owner_id: ownerId,
+        solo_id: result.soloId,
+        minutes: result.minutes,
+        mock_ok: result.ok,
+      })),
+    );
     if (error) throw error;
   }
 

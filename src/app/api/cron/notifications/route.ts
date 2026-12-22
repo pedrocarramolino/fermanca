@@ -3,6 +3,7 @@ import { createServiceClient } from "@/core/infrastructure/supabase/service-clie
 import { SupabasePushSubscriptionRepository } from "@/core/infrastructure/supabase/repositories/push-subscription-repository";
 import { sendPush } from "@/core/infrastructure/push/send-push";
 import { sendPushToMany } from "@/core/infrastructure/push/send-push-to-many";
+import { probespielMessage } from "./probespiel-message";
 import { reengagementMessage } from "./reengagement-message";
 import { reengagementEmail } from "./reengagement-email";
 import { sendUserEmail, userEmailDailyLimit } from "@/core/infrastructure/email/send-user-email";
@@ -117,11 +118,40 @@ export async function POST(request: Request) {
     console.error("Fallaron los avisos de vuelta", error);
   }
 
+  // Probespiel Room: a 14, 7 y 1 días de un evento, lo que falta. Igual que
+  // arriba: un fallo aquí no puede dejar sin salir los recordatorios.
+  let probespielSent = 0;
+  try {
+    const notices = await withRetry("claim_probespiel_notices", () =>
+      supabase.rpc("claim_probespiel_notices", {}),
+    );
+    for (const item of notices) {
+      const result = await sendPushToMany(
+        supabase,
+        { ownerIds: [item.owner_id as UserId] },
+        {
+          kind: "reminder",
+          ...probespielMessage(item, asLocale(item.locale)),
+          url: `/probespiel/evento/${item.event_id}`,
+        },
+      );
+      probespielSent += result.sent;
+    }
+  } catch (error) {
+    console.error("Fallaron los avisos de Probespiel Room", error);
+  }
+
   const due = await withRetry("claim_due_notifications", () =>
     supabase.rpc("claim_due_notifications", {}),
   );
   if (due.length === 0)
-    return NextResponse.json({ sent: 0, broadcastSent, comebackSent, comebackEmailed });
+    return NextResponse.json({
+      sent: 0,
+      broadcastSent,
+      comebackSent,
+      comebackEmailed,
+      probespielSent,
+    });
 
   const ownerIds = [...new Set(due.map((item) => item.owner_id))];
   const subscriptions = await withRetry("push_subscriptions", () =>
@@ -160,5 +190,12 @@ export async function POST(request: Request) {
     ),
   );
 
-  return NextResponse.json({ due: due.length, sent, broadcastSent, comebackSent, comebackEmailed });
+  return NextResponse.json({
+    due: due.length,
+    sent,
+    broadcastSent,
+    comebackSent,
+    comebackEmailed,
+    probespielSent,
+  });
 }

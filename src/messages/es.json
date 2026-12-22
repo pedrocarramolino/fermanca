@@ -1428,7 +1428,11 @@
     "comeback2Title": "Ya llevas {duration} practicadas",
     "comeback2Body": "No dejes que se enfríe: una sesión corta hoy cuenta más de lo que parece. Te la dejamos preparada.",
     "comeback3Title": "Te echamos de menos 💚",
-    "comeback3Body": "Tus {count, plural, one {# sesión sigue} other {# sesiones siguen}} en Fermança. Vuelve cuando quieras: te hemos preparado una sesión rápida para retomarlo."
+    "comeback3Body": "Tus {count, plural, one {# sesión sigue} other {# sesiones siguen}} en Fermança. Vuelve cuando quieras: te hemos preparado una sesión rápida para retomarlo.",
+    "probespielTitle": "{days, plural, one {{name} es mañana} other {Quedan # días para {name}}}",
+    "probespielBody": "{count, plural, one {Te falta # solo} other {Te faltan # solos}} por preparar. ¿Le dedicamos un rato hoy?",
+    "probespielBodyReady": "Lo tienes todo preparado. Un simulacro y a por ello.",
+    "probespielBodyEmpty": "Añade los solos que piden y empieza a prepararlos."
   },
   "ComebackEmail": {
     "hello": "Hola, {username}:",
@@ -1597,6 +1601,34 @@
     "howIsIt": "¿Cómo lo llevas?",
     "archiveTitle": "Archivo de eventos",
     "archiveSubtitle": "Eventos finalizados, con su contenido e historial intactos.",
-    "archiveEmpty": "Aún no has finalizado ningún evento."
+    "archiveEmpty": "Aún no has finalizado ningún evento.",
+    "mock": {
+      "title": "Simulacro",
+      "cta": "Hacer un simulacro",
+      "exit": "Salir del simulacro",
+      "intro": "{count, plural, one {Tocarás el solo de este evento} other {Tocarás los # solos en orden aleatorio}}, de una vez y sin repetir. Como detrás de la cortina.",
+      "pause": "Tiempo para prepararte entre solos",
+      "start": "Empezar",
+      "next": "Siguiente · {index} de {total}",
+      "playing": "Tocando",
+      "startNow": "Empezar ya",
+      "finished": "He terminado",
+      "finishedLast": "Terminar",
+      "reviewTitle": "¿Cómo han salido?",
+      "reviewHint": "Lo que marques para repasar cambiará de estado.",
+      "good": "Bien",
+      "toReview": "A repasar",
+      "allGood": "Todo ha salido bien. ¡Así se hace!",
+      "someGood": "Ya sabes por dónde seguir.",
+      "moved": "{count, plural, one {# solo ha pasado} other {# solos han pasado}} a Repasar.",
+      "back": "Volver al evento",
+      "again": "Repetir simulacro"
+    },
+    "notices": {
+      "toggle": "Avisarme 14, 7 y 1 días antes",
+      "hint": "Activa las notificaciones y te aviso 14, 7 y 1 días antes con lo que te falta.",
+      "enable": "Activar",
+      "blocked": "No se han podido activar. Permítelas en los ajustes del navegador."
+    }
   }
 }

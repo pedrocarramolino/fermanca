@@ -375,6 +375,7 @@ export type Database = {
           id: string
           name: string
           notes: string | null
+          notify: boolean
           owner_id: string
           place: string | null
           type: string | null
@@ -388,6 +389,7 @@ export type Database = {
           id?: string
           name: string
           notes?: string | null
+          notify?: boolean
           owner_id: string
           place?: string | null
           type?: string | null
@@ -401,6 +403,7 @@ export type Database = {
           id?: string
           name?: string
           notes?: string | null
+          notify?: boolean
           owner_id?: string
           place?: string | null
           type?: string | null
@@ -449,6 +452,7 @@ export type Database = {
           created_at: string
           id: string
           minutes: number | null
+          mock_ok: boolean | null
           notes: string | null
           owner_id: string
           solo_id: string
@@ -458,6 +462,7 @@ export type Database = {
           created_at?: string
           id?: string
           minutes?: number | null
+          mock_ok?: boolean | null
           notes?: string | null
           owner_id: string
           solo_id: string
@@ -467,6 +472,7 @@ export type Database = {
           created_at?: string
           id?: string
           minutes?: number | null
+          mock_ok?: boolean | null
           notes?: string | null
           owner_id?: string
           solo_id?: string
@@ -1189,6 +1195,18 @@ export type Database = {
           title: string
           body: string
           url: string
+        }[]
+      }
+      claim_probespiel_notices: {
+        Args: { p_now?: string }
+        Returns: {
+          owner_id: string
+          event_id: string
+          name: string
+          days_before: number
+          total: number
+          ready: number
+          locale: string
         }[]
       }
       claim_reengagement_pushes: {

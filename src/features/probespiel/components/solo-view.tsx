@@ -75,7 +75,11 @@ export function SoloView({
           <span className="text-muted-foreground text-xs font-semibold">
             {[
               entry.minutes ? formatDurationShort(entry.minutes * 60) : null,
-              entry.source === "manual" ? t("byHand") : null,
+              entry.source === "session"
+                ? null
+                : entry.mockOk === null
+                  ? t("byHand")
+                  : `${t("mock.title")}: ${entry.mockOk ? t("mock.good") : t("mock.toReview")}`,
             ]
               .filter(Boolean)
               .join(" · ")}

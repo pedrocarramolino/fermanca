@@ -13,6 +13,7 @@ import {
   Pencil,
   Play,
   Plus,
+  Shuffle,
   Trash2,
   X,
 } from "lucide-react";
@@ -20,7 +21,7 @@ import { AnimatedItem, AnimatedList } from "@/components/ui/animated-list";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import type { CalendarDay } from "@/core/domain/calendar-day";
+import { dayKey, type CalendarDay } from "@/core/domain/calendar-day";
 import {
   eventProgress,
   moveItem,
@@ -39,6 +40,7 @@ import {
 } from "@/features/probespiel/application/actions";
 import { eventDetails } from "@/features/probespiel/components/event-card";
 import { EventDialog } from "@/features/probespiel/components/event-dialog";
+import { EventNoticeHint } from "@/features/probespiel/components/event-notice-hint";
 import { EventProgressBar } from "@/features/probespiel/components/event-progress-bar";
 import { ConfirmDialog } from "@/features/probespiel/components/form-dialog";
 import { PageHeading } from "@/features/probespiel/components/page-heading";
@@ -129,7 +131,22 @@ export function EventView({
             ) : (
               <p className="text-primary text-center text-sm font-bold">{t("allReady")}</p>
             ))}
+          {!event.finished && (
+            <Button
+              variant="outline"
+              className="-mt-2 h-12 rounded-full text-base font-bold"
+              render={<Link href={`/probespiel/evento/${event.id}/simulacro`} />}
+              nativeButton={false}
+            >
+              <Shuffle className="size-4" aria-hidden />
+              {t("mock.cta")}
+            </Button>
+          )}
         </Card>
+      )}
+
+      {event.notify && !event.finished && event.date && event.date > dayKey(today) && (
+        <EventNoticeHint />
       )}
 
       {event.notes && (

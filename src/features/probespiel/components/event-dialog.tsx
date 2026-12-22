@@ -2,6 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import type { ProbespielEvent } from "@/core/domain/probespiel";
 import { saveEvent } from "@/features/probespiel/application/actions";
@@ -34,6 +36,7 @@ export function EventDialog({
             time: field(data, "time"),
             place: field(data, "place"),
             notes: field(data, "notes"),
+            notify: data.get("notify") === "on",
           },
           editing?.id,
         );
@@ -87,6 +90,12 @@ export function EventDialog({
             className="h-9"
           />
         </Field>
+      </div>
+      <div className="flex items-center justify-between gap-4">
+        <Label htmlFor="event-notify" className="leading-snug">
+          {t("notices.toggle")}
+        </Label>
+        <Switch id="event-notify" name="notify" defaultChecked={editing?.notify ?? true} />
       </div>
       <Field id="event-place" label={t("eventForm.place")}>
         <Input

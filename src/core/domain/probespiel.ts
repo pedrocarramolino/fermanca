@@ -38,6 +38,8 @@ export interface ProbespielEvent {
   place: string | null;
   notes: string | null;
   finished: boolean;
+  /** Avisar a 14, 7 y 1 días de la fecha. */
+  notify: boolean;
   /** En el orden del programa. */
   soloIds: SoloId[];
   updatedAt: Date;
@@ -52,7 +54,12 @@ export type StudyEntry = {
   notes: string | null;
 } & (
   | { source: "session"; id: SessionBlockId; sessionId: SessionId }
-  | { source: "manual"; id: StudySessionId }
+  | {
+      source: "manual";
+      id: StudySessionId;
+      /** Tocado en un simulacro: si salió bien. Null si no fue en uno. */
+      mockOk: boolean | null;
+    }
 );
 
 export interface SoloStudy {
@@ -168,6 +175,16 @@ const MAX_BLOCK_NAME = 80;
 export function soloBlockName(solo: Pick<Solo, "title" | "composer">): string {
   const name = solo.composer ? `${solo.title} · ${solo.composer}` : solo.title;
   return name.length > MAX_BLOCK_NAME ? `${name.slice(0, MAX_BLOCK_NAME - 1).trimEnd()}…` : name;
+}
+
+/** Fisher-Yates, sin tocar la lista original. */
+export function shuffle<T>(items: T[], random: () => number = Math.random): T[] {
+  const next = [...items];
+  for (let i = next.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [next[i], next[j]] = [next[j]!, next[i]!];
+  }
+  return next;
 }
 
 export function moveItem<T>(items: T[], from: number, to: number): T[] {

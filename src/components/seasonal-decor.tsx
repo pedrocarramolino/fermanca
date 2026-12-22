@@ -1,5 +1,6 @@
 "use client";
 
+import { isImmersiveRoute } from "@/lib/immersive-route";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import type { Season } from "@/lib/season";
@@ -108,7 +109,7 @@ export function SeasonalDecor() {
     });
   }, []);
 
-  const inSession = pathname.startsWith("/session/");
+  const inSession = isImmersiveRoute(pathname);
 
   useEffect(() => {
     const root = document.documentElement;

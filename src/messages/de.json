@@ -1428,7 +1428,11 @@
     "comeback2Title": "Du hast schon {duration} geübt",
     "comeback2Body": "Lass es nicht abkühlen: Eine kurze Session heute zählt mehr, als du denkst. Wir haben eine für dich vorbereitet.",
     "comeback3Title": "Wir vermissen dich 💚",
-    "comeback3Body": "{count, plural, one {Deine # Session ist} other {Deine # Sessions sind}} noch in Fermança. Komm zurück, wann du willst: Wir haben eine kurze Session vorbereitet, um wieder einzusteigen."
+    "comeback3Body": "{count, plural, one {Deine # Session ist} other {Deine # Sessions sind}} noch in Fermança. Komm zurück, wann du willst: Wir haben eine kurze Session vorbereitet, um wieder einzusteigen.",
+    "probespielTitle": "{days, plural, one {{name} ist morgen} other {Noch # Tage bis {name}}}",
+    "probespielBody": "{count, plural, one {# Solo ist} other {# Soli sind}} noch nicht bereit. Hast du heute etwas Zeit dafür?",
+    "probespielBodyReady": "Alles ist bereit. Noch ein Probedurchlauf und los.",
+    "probespielBodyEmpty": "Füge die verlangten Soli hinzu und fang an, sie vorzubereiten."
   },
   "ComebackEmail": {
     "hello": "Hallo {username},",
@@ -1597,6 +1601,34 @@
     "howIsIt": "Wie weit bist du?",
     "archiveTitle": "Terminarchiv",
     "archiveSubtitle": "Abgeschlossene Termine samt Inhalt und Verlauf.",
-    "archiveEmpty": "Noch kein Termin abgeschlossen."
+    "archiveEmpty": "Noch kein Termin abgeschlossen.",
+    "mock": {
+      "title": "Probedurchlauf",
+      "cta": "Probespiel simulieren",
+      "exit": "Simulation verlassen",
+      "intro": "{count, plural, one {Du spielst das Solo dieses Termins} other {Du spielst alle # Soli in zufälliger Reihenfolge}}, jeweils einmal und ohne Wiederholung. Wie hinter dem Vorhang.",
+      "pause": "Vorbereitungszeit zwischen den Soli",
+      "start": "Starten",
+      "next": "Nächstes · {index} von {total}",
+      "playing": "Du spielst",
+      "startNow": "Jetzt starten",
+      "finished": "Fertig gespielt",
+      "finishedLast": "Beenden",
+      "reviewTitle": "Wie lief es?",
+      "reviewHint": "Was du zum Auffrischen markierst, ändert seinen Status.",
+      "good": "Gut",
+      "toReview": "Auffrischen",
+      "allGood": "Alles hat geklappt. Stark!",
+      "someGood": "Jetzt weißt du, woran du arbeitest.",
+      "moved": "{count, plural, one {# Solo steht} other {# Soli stehen}} jetzt auf Auffrischen.",
+      "back": "Zurück zum Termin",
+      "again": "Noch einmal"
+    },
+    "notices": {
+      "toggle": "14, 7 und 1 Tag vorher erinnern",
+      "hint": "Aktiviere Mitteilungen, dann erfährst du 14, 7 und 1 Tag vorher, was noch fehlt.",
+      "enable": "Aktivieren",
+      "blocked": "Aktivieren nicht möglich. Erlaube Mitteilungen in den Browser-Einstellungen."
+    }
   }
 }

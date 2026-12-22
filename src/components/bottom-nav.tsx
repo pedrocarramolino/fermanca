@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
 import { Flame, Home, LineChart, Newspaper, Users } from "lucide-react";
+import { isImmersiveRoute } from "@/lib/immersive-route";
 import { cn } from "@/lib/utils";
 
 /** Link de Next animable por Motion (anchos con `layout`). */
@@ -116,7 +117,7 @@ export function BottomNav() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  if (pathname.startsWith("/session/")) return null;
+  if (isImmersiveRoute(pathname)) return null;
 
   function itemIndexAt(clientX: number): number | null {
     for (let i = 0; i < NAV_ITEMS.length; i++) {
