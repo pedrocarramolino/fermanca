@@ -18,6 +18,9 @@ export function ReactionBar({
   onToggle: (emoji: ReactionEmoji) => void;
 }) {
   const t = useTranslations("Feed");
+  // El emoji al que se acaba de reaccionar da un salto (ver .fm-react-pop);
+  // `tick` reinicia la animación si se vuelve a tocar.
+  const [burst, setBurst] = useState<{ emoji: ReactionEmoji; tick: number } | null>(null);
 
   return (
     <div className="flex flex-wrap gap-1.5">
@@ -29,7 +32,10 @@ export function ReactionBar({
           <button
             key={emoji}
             type="button"
-            onClick={() => onToggle(emoji)}
+            onClick={() => {
+              if (!reactedByMe) setBurst((prev) => ({ emoji, tick: (prev?.tick ?? 0) + 1 }));
+              onToggle(emoji);
+            }}
             aria-pressed={reactedByMe}
             aria-label={t("react", { emoji })}
             className={cn(
@@ -39,7 +45,13 @@ export function ReactionBar({
                 : "border-border text-muted-foreground hover:bg-muted",
             )}
           >
-            <span aria-hidden>{emoji}</span>
+            <span
+              key={burst?.emoji === emoji ? burst.tick : 0}
+              aria-hidden
+              className={cn("relative", burst?.emoji === emoji && reactedByMe && "fm-react-pop")}
+            >
+              {emoji}
+            </span>
             {count > 0 && <span className="tabular-nums">{count}</span>}
           </button>
         );
@@ -63,7 +75,9 @@ const MAX_REACTOR_NAMES = 3;
 export function ReactionDetails({ reactions }: { reactions: ReactionSummary[] }) {
   const t = useTranslations("Feed");
   const [expandedEmojis, setExpandedEmojis] = useState<Set<string>>(new Set());
-  const withNames = reactions.filter((r) => r.reactedByUsernames && r.reactedByUsernames.length > 0);
+  const withNames = reactions.filter(
+    (r) => r.reactedByUsernames && r.reactedByUsernames.length > 0,
+  );
   if (withNames.length === 0) return null;
 
   function expand(emoji: string) {

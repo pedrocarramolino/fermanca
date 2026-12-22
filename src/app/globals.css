@@ -284,8 +284,7 @@
 }
 
 /* Barra de abajo (bottom-nav.tsx): la píldora en modo "lente" de cristal
-   mientras viaja a otra pestaña, con el borde irisado de la Liquid Glass
-   de iOS, y una animación propia del icono al activarse. */
+   mientras viaja a otra pestaña, y una animación propia del icono al activarse. */
 .fm-nav-lens {
   background: rgb(255 255 255 / 0.32);
   box-shadow:
@@ -297,29 +296,6 @@
 }
 .dark .fm-nav-lens {
   background: rgb(255 255 255 / 0.12);
-}
-.fm-nav-lens::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1.5px;
-  background: conic-gradient(
-    from 200deg,
-    rgb(255 255 255 / 0.9),
-    oklch(0.8 0.17 25),
-    oklch(0.9 0.17 95),
-    oklch(0.85 0.16 160),
-    oklch(0.78 0.14 230),
-    oklch(0.72 0.18 300),
-    rgb(255 255 255 / 0.9)
-  );
-  mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  -webkit-mask-composite: xor;
-  opacity: 0.8;
 }
 @media (prefers-reduced-motion: no-preference) {
   .fm-nav-home svg {
@@ -340,6 +316,64 @@
   }
   .fm-nav-feed svg {
     animation: fm-nav-slide 520ms cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  .fm-ico-spin svg {
+    animation: fm-ico-spin 620ms cubic-bezier(0.3, 1.3, 0.5, 1);
+  }
+  .fm-ico-swing svg {
+    transform-origin: 70% 30%;
+    animation: fm-ico-swing 650ms ease-in-out;
+  }
+  .fm-ico-pop svg {
+    animation: fm-nav-hop 520ms cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+  /* Reacción del feed: el emoji salta y suelta un anillo. */
+  .fm-react-pop {
+    display: inline-block;
+    animation: fm-react-pop 520ms cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .fm-react-pop::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    border-radius: 9999px;
+    border: 2px solid var(--primary);
+    opacity: 0;
+    animation: fm-react-ring 520ms ease-out;
+  }
+}
+@keyframes fm-ico-spin {
+  from {
+    transform: rotate(-90deg) scale(0.7);
+  }
+}
+@keyframes fm-ico-swing {
+  25% {
+    transform: rotate(-22deg);
+  }
+  55% {
+    transform: rotate(12deg);
+  }
+  80% {
+    transform: rotate(-5deg);
+  }
+}
+@keyframes fm-react-pop {
+  0% {
+    transform: scale(0.6);
+  }
+  45% {
+    transform: scale(1.45) rotate(-8deg);
+  }
+}
+@keyframes fm-react-ring {
+  0% {
+    opacity: 0.8;
+    transform: scale(0.4);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
   }
 }
 @keyframes fm-nav-hop {
