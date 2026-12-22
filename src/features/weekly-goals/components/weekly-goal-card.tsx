@@ -81,7 +81,7 @@ export function WeeklyGoalCard({
 
   if (editing) {
     return (
-      <Card className="rounded-3xl">
+      <Card className="fm-pop-soft rounded-3xl">
         <CardHeader>
           <CardTitle as="h2" className="flex items-center gap-1.5 text-base">
             <Target className="size-4" aria-hidden />
@@ -126,9 +126,12 @@ export function WeeklyGoalCard({
 
   return (
     <section aria-labelledby="weekly-goal-title" className="flex flex-col gap-3">
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {/* Semana: el anillo de horas. */}
-        <Card className="relative row-span-2 gap-0 rounded-3xl p-4">
+        <Card
+          className="fm-stagger relative row-span-2 gap-0 rounded-3xl p-4 sm:row-span-1"
+          style={{ "--i": 0 } as React.CSSProperties}
+        >
           <div className="flex items-start justify-between">
             <h2
               id="weekly-goal-title"
@@ -147,7 +150,7 @@ export function WeeklyGoalCard({
               <Pencil className="size-3.5" aria-hidden />
             </Button>
           </div>
-          <div className="relative mx-auto mt-2 aspect-square w-full max-w-36">
+          <div className="relative mx-auto mt-2 aspect-square w-full max-w-36 sm:max-w-32">
             <svg viewBox="0 0 120 120" className="size-full -rotate-90" aria-hidden>
               <circle
                 cx="60"
@@ -170,7 +173,7 @@ export function WeeklyGoalCard({
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span className="text-2xl leading-none font-extrabold tracking-tight tabular-nums">
+              <span className="fm-pop-in text-2xl leading-none font-extrabold tracking-tight tabular-nums [animation-delay:500ms]">
                 {progress.secondsPercentage}%
               </span>
               <span className="mt-1 text-xs leading-tight font-bold tabular-nums">
@@ -189,7 +192,10 @@ export function WeeklyGoalCard({
         </Card>
 
         {/* Racha: lleva a su pestaña. */}
-        <Card className="gap-0 rounded-3xl p-0">
+        <Card
+          className="fm-stagger gap-0 rounded-3xl p-0 transition-transform active:scale-[0.98]"
+          style={{ "--i": 1 } as React.CSSProperties}
+        >
           <Link
             href="/streaks"
             className="focus-visible:ring-ring/50 flex h-full flex-col rounded-3xl p-4 focus-visible:ring-3 focus-visible:outline-none"
@@ -197,12 +203,12 @@ export function WeeklyGoalCard({
             <span className="text-muted-foreground text-xs font-bold tracking-wider uppercase">
               {t("streakLabel")}
             </span>
-            <span className="mt-1.5 flex items-center gap-1.5 text-3xl leading-none font-extrabold tracking-tight tabular-nums">
+            <span className="mt-1.5 flex items-center gap-1.5 text-3xl leading-none font-extrabold tracking-tight tabular-nums sm:my-auto sm:text-5xl">
               <Flame
                 className={
                   streakDays > 0
-                    ? "size-6 fill-orange-300 text-orange-500"
-                    : "text-muted-foreground size-6"
+                    ? "fm-flame size-6 fill-orange-300 text-orange-500 sm:size-9"
+                    : "text-muted-foreground size-6 sm:size-9"
                 }
                 aria-hidden
               />
@@ -215,15 +221,21 @@ export function WeeklyGoalCard({
         </Card>
 
         {/* Días: una ficha por día objetivo que se rellena al practicar. */}
-        <Card className="gap-0 rounded-3xl p-4">
+        <Card
+          className="fm-stagger gap-0 rounded-3xl p-4"
+          style={{ "--i": 2 } as React.CSSProperties}
+        >
           <span className="text-muted-foreground text-xs font-bold tracking-wider uppercase">
             {t("daysLabelShort")}
           </span>
-          <span className="mt-1.5 text-3xl leading-none font-extrabold tracking-tight tabular-nums">
+          <span className="mt-1.5 text-3xl leading-none font-extrabold tracking-tight tabular-nums sm:my-auto sm:text-5xl">
             {progress.practicedDays}
-            <span className="text-muted-foreground text-base font-bold"> / {goal.targetDays}</span>
+            <span className="text-muted-foreground text-base font-bold sm:text-xl">
+              {" "}
+              / {goal.targetDays}
+            </span>
           </span>
-          <div className="mt-3 flex gap-1">
+          <div className="flex gap-1 pt-3 sm:pt-0">
             {Array.from({ length: goal.targetDays }, (_, index) => (
               <div
                 key={index}
@@ -232,7 +244,7 @@ export function WeeklyGoalCard({
                 }`}
                 style={
                   index < progress.practicedDays
-                    ? { animationDelay: `${250 + index * 90}ms` }
+                    ? { animationDelay: `${450 + index * 90}ms` }
                     : undefined
                 }
               />
@@ -242,7 +254,7 @@ export function WeeklyGoalCard({
       </div>
 
       {goal.completed ? (
-        <Card className="flex-row flex-wrap items-center justify-between gap-2 rounded-3xl px-4 py-3">
+        <Card className="fm-pop-soft flex-row flex-wrap items-center justify-between gap-2 rounded-3xl px-4 py-3">
           <div className="text-primary flex items-center gap-1.5 text-sm font-semibold">
             <CheckCircle2 className="size-4" aria-hidden />
             {t("completed")}
@@ -251,7 +263,12 @@ export function WeeklyGoalCard({
         </Card>
       ) : (
         progress.reached && (
-          <Button type="button" onClick={handleMarkCompleted} disabled={isPending}>
+          <Button
+            type="button"
+            className="fm-pop-in"
+            onClick={handleMarkCompleted}
+            disabled={isPending}
+          >
             <CheckCircle2 className="size-4" aria-hidden />
             {t("markCompleted")}
           </Button>

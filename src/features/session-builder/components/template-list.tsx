@@ -69,15 +69,16 @@ export function TemplateList({
     <>
       {/* Tarjetas en fila que se deslizan de lado: tocar una la carga en la
           sesión de arriba. La barrita de colores es la mezcla de sus fases. */}
-      <ul className="-mx-8 flex snap-x snap-mandatory scroll-px-8 [scrollbar-width:none] gap-3 overflow-x-auto px-8 pb-2">
-        {templates.map((template) => {
+      <ul className="-mx-8 flex snap-x snap-mandatory scroll-px-8 [scrollbar-width:none] gap-3 overflow-x-auto px-8 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-1">
+        {templates.map((template, index) => {
           const total = templateTotalDurationSeconds(template);
           const active = template.id === activeTemplateId;
           return (
             <li
               key={template.id}
               data-active={active || undefined}
-              className="bg-card/70 ring-foreground/8 data-[active]:ring-primary relative flex w-44 shrink-0 snap-start flex-col rounded-3xl p-3.5 ring-1 backdrop-blur-xl transition-shadow data-[active]:ring-2"
+              style={{ "--i": Math.min(index, 6) } as React.CSSProperties}
+              className="fm-stagger bg-card/70 ring-foreground/8 data-[active]:ring-primary relative flex w-44 shrink-0 snap-start flex-col rounded-3xl p-3.5 ring-1 backdrop-blur-xl transition-shadow data-[active]:ring-2 sm:w-auto"
             >
               <div className="flex h-1.5 gap-0.5 overflow-hidden rounded-full" aria-hidden>
                 {template.blocks.map((block, index) => (

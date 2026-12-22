@@ -1,10 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useTranslations } from "next-intl";
-import { GripVertical, Minus, Plus, X } from "lucide-react";
+import { GripVertical, Minus, Plus, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import type { DraftBlock } from "@/features/session-builder/hooks/use-session-draft";
 
 /** Lo que suma o resta cada toque de − / +, y el mínimo de una fase. */
@@ -26,6 +28,16 @@ export function SortableBlockItem({
     id: block.localId,
   });
   const minutes = Math.round(block.durationSeconds / 60);
+  // Al quitarla, la fase sale deslizándose (fm-phase-out) y solo se borra
+  // del borrador cuando termina; el temporizador es por si la animación no
+  // llega a correr (pestaña en segundo plano).
+  const [leaving, setLeaving] = useState(false);
+
+  function handleRemove() {
+    if (leaving) return;
+    setLeaving(true);
+    setTimeout(() => onRemove(block.localId), 400);
+  }
 
   function step(direction: 1 | -1) {
     // Redondea al múltiplo de 5 más cercano en la dirección del toque: una
@@ -38,12 +50,24 @@ export function SortableBlockItem({
     onDurationChange(block.localId, Math.min(MAX_BLOCK_SECONDS, Math.max(MIN_BLOCK_SECONDS, next)));
   }
 
+  // En el mínimo, el "−" pasa a ser una papelera que quita la fase (como el
+  // carrito de una tienda): en un móvil estrecho no cabe una X aparte sin
+  // dejar el nombre en "T…", así que la X solo se ve en pantallas anchas.
+  const atMinimum = block.durationSeconds <= MIN_BLOCK_SECONDS;
+
   return (
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className="border-foreground/8 data-[dragging]:bg-card relative flex items-center gap-2 border-t py-2.5 first:border-t-0 data-[dragging]:z-10 data-[dragging]:rounded-2xl data-[dragging]:shadow-lg"
+      onAnimationEnd={(event) => {
+        if (leaving && event.animationName === "fm-phase-out") onRemove(block.localId);
+      }}
+      className={cn(
+        leaving ? "fm-phase-out" : "fm-phase-in",
+        "border-foreground/8 data-[dragging]:bg-card relative flex items-center gap-1.5 border-t py-2.5 first:border-t-0 data-[dragging]:z-10 data-[dragging]:rounded-2xl data-[dragging]:shadow-lg sm:gap-2",
+      )}
       data-dragging={isDragging || undefined}
+      data-leaving={leaving || undefined}
     >
       <Button
         type="button"
@@ -68,16 +92,22 @@ export function SortableBlockItem({
       <div className="bg-foreground/6 flex shrink-0 items-center gap-0.5 rounded-full p-0.5">
         <button
           type="button"
-          aria-label={t("less", { name: block.name })}
-          disabled={block.durationSeconds <= MIN_BLOCK_SECONDS}
-          onClick={() => step(-1)}
-          className="bg-card focus-visible:ring-ring/50 flex size-7 items-center justify-center rounded-full shadow-xs transition-transform focus-visible:ring-3 focus-visible:outline-none active:scale-90 disabled:opacity-40"
+          aria-label={
+            atMinimum ? t("remove", { name: block.name }) : t("less", { name: block.name })
+          }
+          onClick={() => (atMinimum ? handleRemove() : step(-1))}
+          data-trash={atMinimum || undefined}
+          className="bg-card data-[trash]:text-destructive focus-visible:ring-ring/50 flex size-7 items-center justify-center rounded-full shadow-xs transition-transform focus-visible:ring-3 focus-visible:outline-none active:scale-90 disabled:opacity-40"
         >
-          <Minus className="size-3.5" aria-hidden />
+          {atMinimum ? (
+            <Trash2 key="trash" className="fm-pop-in size-3.5" aria-hidden />
+          ) : (
+            <Minus className="size-3.5" aria-hidden />
+          )}
         </button>
         <span
           key={minutes}
-          className="fm-pop-in min-w-10 text-center text-sm font-extrabold tabular-nums"
+          className="fm-pop-in min-w-9 text-center text-sm font-extrabold tabular-nums sm:min-w-10"
           aria-live="polite"
         >
           {minutes}′
@@ -97,9 +127,9 @@ export function SortableBlockItem({
         type="button"
         variant="ghost"
         size="icon-sm"
-        className="text-muted-foreground -mr-1.5"
+        className="text-muted-foreground -mr-1.5 hidden sm:inline-flex"
         aria-label={t("remove", { name: block.name })}
-        onClick={() => onRemove(block.localId)}
+        onClick={handleRemove}
       >
         <X className="size-4" />
       </Button>

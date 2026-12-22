@@ -101,7 +101,7 @@ export function AddBlockForm({
           return (
             <span
               key={category.id}
-              className="border-foreground/15 bg-card flex h-9 items-center gap-1 rounded-full border pr-1 pl-3 text-[13px] font-bold"
+              className="fm-pop-in border-foreground/15 bg-card flex h-9 items-center gap-1 rounded-full border pr-1 pl-3 text-[13px] font-bold"
             >
               <span
                 className="size-2 shrink-0 rounded-full"

@@ -100,8 +100,9 @@ export function SessionBuilder({
   );
 
   return (
-    <div className="flex flex-col gap-6">
-      <Card className="gap-0 rounded-3xl p-5">
+    // En pantallas anchas la sesión y las plantillas van lado a lado.
+    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start">
+      <Card className="gap-0 rounded-3xl p-4 sm:p-6">
         <div className="flex items-baseline justify-between gap-3">
           <h2 className="text-lg font-extrabold tracking-tight">{t("title")}</h2>
           <span
@@ -120,7 +121,7 @@ export function SessionBuilder({
               {draft.blocks.map((block) => (
                 <span
                   key={block.localId}
-                  className="rounded-full transition-[flex-grow] duration-300 ease-out"
+                  className="fm-seg-in rounded-full transition-[flex-grow] duration-300 ease-out"
                   style={{ backgroundColor: block.color, flexGrow: block.durationSeconds }}
                 />
               ))}
@@ -131,7 +132,7 @@ export function SessionBuilder({
                 return (
                   <span
                     key={index}
-                    className="absolute top-0"
+                    className="absolute top-0 transition-[left,transform] duration-300 ease-out"
                     style={{
                       left: `${left}%`,
                       transform:
@@ -179,12 +180,12 @@ export function SessionBuilder({
           />
         </div>
 
-        <div className="mt-3 grid grid-cols-2 gap-2">
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {loadedTemplate ? (
             <Button
               type="button"
               variant="outline"
-              className="col-span-2 rounded-full"
+              className="col-span-2 rounded-full sm:col-span-4"
               disabled={isSavingChanges || draft.blocks.length === 0}
               onClick={handleSaveChanges}
             >

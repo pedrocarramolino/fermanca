@@ -679,6 +679,58 @@ body::before {
   animation: fm-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
 
+/* Inicio (rediseño de diciembre de 2026). Fuera de la consulta de
+   movimiento como el resto de este bloque: la red de seguridad de "reducir
+   movimiento" las deja instantáneas, y así fm-phase-out sigue avisando de
+   que ha terminado (animationend) para quitar la fase. */
+/* Widgets de la semana y tarjetas de plantillas: llegan escalonados según
+   --i (su posición). */
+.fm-stagger {
+  animation: fm-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(120ms + var(--i, 0) * 70ms);
+}
+/* La llama de la racha se aviva al llegar, con un respiro de vez en cuando. */
+.fm-flame {
+  transform-origin: 50% 95%;
+  animation:
+    fm-nav-flicker 720ms ease-out 450ms backwards,
+    fm-flame-breathe 3.2s ease-in-out 1.4s infinite;
+}
+/* Una fase entra deslizándose desde la izquierda y sale hacia la derecha. */
+.fm-phase-in {
+  animation: fm-phase-in 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+.fm-phase-out {
+  pointer-events: none;
+  animation: fm-phase-out 0.22s ease-in forwards;
+}
+/* Cada tramo nuevo de la barra de la sesión crece desde su izquierda. */
+.fm-seg-in {
+  transform-origin: left center;
+  animation: fm-grow-x 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+@keyframes fm-flame-breathe {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: scale(1.06, 1.1) rotate(-2deg);
+  }
+}
+@keyframes fm-phase-in {
+  from {
+    opacity: 0;
+    transform: translateX(-12px) scale(0.98);
+  }
+}
+@keyframes fm-phase-out {
+  to {
+    opacity: 0;
+    transform: translateX(18px) scale(0.96);
+  }
+}
+
 /* Temporadas (ver SeasonalDecor): un tinte más sobre la luz ambiental y
    partículas que caen, suben o cruzan. Sutil a propósito. */
 body::after {
