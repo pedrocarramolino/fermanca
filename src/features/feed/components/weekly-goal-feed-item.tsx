@@ -58,7 +58,7 @@ export function WeeklyGoalFeedItem({
   }
 
   return (
-    <Card>
+    <Card className="rounded-3xl">
       <CardContent className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-3">
@@ -91,8 +91,10 @@ export function WeeklyGoalFeedItem({
           )}
         </div>
 
-        <div className="bg-primary/10 flex items-center gap-3 rounded-lg p-3">
-          <Target className="text-primary size-6 shrink-0" aria-hidden />
+        <div className="bg-primary/10 flex items-center gap-3 rounded-2xl p-3.5">
+          <span className="fm-pop-in bg-primary text-primary-foreground grid size-11 shrink-0 place-items-center rounded-xl">
+            <Target className="size-6" aria-hidden />
+          </span>
           <div className="flex min-w-0 flex-col">
             <span className="text-sm font-semibold">{t("weeklyGoalAchieved")}</span>
             <span className="text-muted-foreground text-xs">
@@ -107,7 +109,7 @@ export function WeeklyGoalFeedItem({
 
         {share.streakDays > 1 && (
           <span className="text-muted-foreground flex items-center gap-1 text-xs">
-            <Flame className="size-3.5" />
+            <Flame className="size-3.5 fill-orange-400/60 text-orange-500" />
             {tStreaks("days", { count: share.streakDays })}
           </span>
         )}

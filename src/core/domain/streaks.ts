@@ -64,6 +64,15 @@ export function bestStreakDays(byDay: Map<string, number>): number {
   return best;
 }
 
+const STREAK_MILESTONES = [3, 7, 14, 30, 50, 100, 150, 200, 365, 500, 730, 1000];
+
+/** El siguiente hito de la racha y cuánto se lleva de él — null si ya se han
+ * pasado todos. */
+export function streakMilestone(current: number): { target: number; percentage: number } | null {
+  const target = STREAK_MILESTONES.find((milestone) => milestone > current);
+  return target ? { target, percentage: Math.round((current / target) * 100) } : null;
+}
+
 export interface WeeklyCompliance {
   practicedDays: number;
   totalDays: number;

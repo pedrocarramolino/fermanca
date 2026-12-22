@@ -2,6 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { useLocale, useTimeZone, useTranslations } from "next-intl";
+import { SegmentBar } from "@/components/ui/segment-bar";
+import { cn } from "@/lib/utils";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -43,7 +45,11 @@ export function FeedItem({
   const [expanded, setExpanded] = useState(false);
   const [confirmingRemove, setConfirmingRemove] = useState(false);
   const [isPending, startTransition] = useTransition();
-  const { reactions, toggle: handleToggleReaction } = useReactions("session", share.id, share.reactions);
+  const { reactions, toggle: handleToggleReaction } = useReactions(
+    "session",
+    share.id,
+    share.reactions,
+  );
 
   const practicedBlocks = share.blocks.filter(hasPracticedTime);
   const visibleBlocks = expanded ? practicedBlocks : practicedBlocks.slice(0, MAX_VISIBLE_BLOCKS);
@@ -58,7 +64,7 @@ export function FeedItem({
   }
 
   return (
-    <Card>
+    <Card className="rounded-3xl">
       <CardContent className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-3">
@@ -94,22 +100,39 @@ export function FeedItem({
         {share.title && <p className="text-sm font-medium">{share.title}</p>}
 
         <div className="flex items-baseline gap-2">
-          <span className="text-2xl font-bold">{formatDurationShort(share.totalDurationSeconds)}</span>
+          <span className="text-3xl font-extrabold tracking-tight">
+            {formatDurationShort(share.totalDurationSeconds)}
+          </span>
           <span className="text-muted-foreground text-sm">
             {t("blocksCount", { count: practicedBlocks.length })}
           </span>
         </div>
 
+        <SegmentBar
+          segments={practicedBlocks.map((block) => ({
+            id: block.id,
+            color: block.color,
+            seconds: block.actualDurationSeconds,
+          }))}
+        />
+
         <div className="flex flex-col gap-1.5">
-          {visibleBlocks.map((block) => (
-            <div key={block.id} className="flex items-center gap-2 text-sm">
+          {visibleBlocks.map((block, index) => (
+            <div
+              key={block.id}
+              className={cn(
+                "flex items-center gap-2 text-sm",
+                // Solo las que se despliegan con "Ver más".
+                index >= MAX_VISIBLE_BLOCKS && "fm-phase-in",
+              )}
+            >
               <span
                 className="size-2.5 shrink-0 rounded-full"
                 style={{ backgroundColor: block.color }}
                 aria-hidden
               />
               <span className="min-w-0 flex-1 truncate">{block.name}</span>
-              <span className="text-muted-foreground font-mono tabular-nums">
+              <span className="text-muted-foreground font-semibold tabular-nums">
                 {formatDurationShort(block.actualDurationSeconds)}
               </span>
             </div>

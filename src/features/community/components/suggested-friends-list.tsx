@@ -2,6 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
+import { AnimatedItem, AnimatedList } from "@/components/ui/animated-list";
+import { LIST_ROW } from "@/components/ui/list-row";
+import { cn } from "@/lib/utils";
 import { UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { sendFriendRequestToUser } from "@/features/community/application/actions";
@@ -50,34 +53,33 @@ export function SuggestedFriendsList({ suggestions }: { suggestions: SuggestedFr
 
   return (
     <div className="flex flex-col gap-2">
-      <h2 className="text-foreground text-base font-semibold">{t("title")}</h2>
-      <ul className="flex flex-col gap-2">
-        {list.map((suggestion) => (
-          <li
-            key={suggestion.ownerId}
-            className="border-border hover:bg-muted flex items-center justify-between gap-3 rounded-lg border p-3 transition-colors"
-          >
-            <div className="flex min-w-0 items-center gap-3">
-              <SuggestedAvatar username={suggestion.username} avatarUrl={suggestion.avatarUrl} />
-              <div className="flex min-w-0 flex-col">
-                <span className="truncate font-medium">@{suggestion.username}</span>
-                <span className="text-muted-foreground text-xs">
-                  {t("mutualCount", { count: suggestion.mutualCount })}
-                </span>
+      <h2 className="text-lg font-extrabold tracking-tight">{t("title")}</h2>
+      <AnimatedList>
+        {list.map((suggestion, index) => (
+          <AnimatedItem key={suggestion.ownerId} index={index}>
+            <div className={cn(LIST_ROW, "flex items-center justify-between gap-3")}>
+              <div className="flex min-w-0 items-center gap-3">
+                <SuggestedAvatar username={suggestion.username} avatarUrl={suggestion.avatarUrl} />
+                <div className="flex min-w-0 flex-col">
+                  <span className="truncate font-medium">@{suggestion.username}</span>
+                  <span className="text-muted-foreground text-xs">
+                    {t("mutualCount", { count: suggestion.mutualCount })}
+                  </span>
+                </div>
               </div>
+              <Button
+                type="button"
+                size="icon-sm"
+                aria-label={t("add", { name: suggestion.username })}
+                disabled={isPending && sendingId === suggestion.ownerId}
+                onClick={() => handleAdd(suggestion.ownerId)}
+              >
+                <UserPlus className="size-4" />
+              </Button>
             </div>
-            <Button
-              type="button"
-              size="icon-sm"
-              aria-label={t("add", { name: suggestion.username })}
-              disabled={isPending && sendingId === suggestion.ownerId}
-              onClick={() => handleAdd(suggestion.ownerId)}
-            >
-              <UserPlus className="size-4" />
-            </Button>
-          </li>
+          </AnimatedItem>
         ))}
-      </ul>
+      </AnimatedList>
     </div>
   );
 }

@@ -613,7 +613,8 @@
     "categoryOthers": "Andere",
     "empty": "Du hast noch keine Sitzung abgeschlossen. Starte eine vom Start aus, um hier deine Statistik zu sehen.",
     "recentSessions": "Letzte Sitzungen",
-    "viewAll": "Alle anzeigen"
+    "viewAll": "Alle anzeigen",
+    "weekComparison": "Diese Woche {current} · letzte Woche {previous}"
   },
   "Streaks": {
     "title": "Serien",
@@ -625,7 +626,11 @@
     "empty": "Du hast noch keine Sitzung abgeschlossen. Starte eine vom Start aus, um deine Serie zu beginnen.",
     "noPractice": "keine Übung",
     "less": "Weniger",
-    "more": "Mehr"
+    "more": "Mehr",
+    "practicedToday": "Heute hast du schon geübt",
+    "practiceToKeep": "Übe heute, um sie zu halten",
+    "practiceToStart": "Übe heute und starte eine neue",
+    "nextMilestone": "Noch {count, plural, one {# Tag} other {# Tage}} bis {target}"
   },
   "Reminders": {
     "title": "Hinweise",
@@ -723,7 +728,7 @@
     "friends": {
       "title": "Freunde",
       "back": "Zurück",
-      "empty": "Du hast noch keine Freunde — frag jemanden nach seinem Einladungscode und füge ihn oben hinzu.",
+      "empty": "Du hast noch keine Freunde — frag jemanden nach seinem Einladungscode und füge ihn in der Community hinzu.",
       "thisWeek": "diese Woche",
       "remove": "{name} nicht mehr befreundet",
       "removeConfirmTitle": "{name} nicht mehr befreundet sein?",
@@ -1461,5 +1466,15 @@
     "doneText": "Wir schicken dir keine solchen E-Mails mehr. Wenn du irgendwann zurückkommen möchtest, ist deine Musik noch hier.",
     "error": "Dieser Link ist ungültig oder abgelaufen. Wenn du weiterhin E-Mails bekommst, schreib uns und wir melden dich von Hand ab.",
     "goHome": "Zu Fermança"
+  },
+  "EmptyState": {
+    "practice": "Jetzt üben",
+    "findFriends": "Freunde finden",
+    "addFriend": "Freunde hinzufügen"
+  },
+  "NotFound": {
+    "title": "Seite nicht gefunden",
+    "description": "Die gesuchte Seite existiert nicht oder wurde verschoben.",
+    "cta": "Zurück zur Startseite"
   }
 }

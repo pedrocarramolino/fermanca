@@ -1,9 +1,18 @@
 "use client";
 
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { useLocale, useTranslations } from "next-intl";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { secondsToHoursDecimal } from "@/core/domain/duration";
+import { formatDurationShort, secondsToHoursDecimal } from "@/core/domain/duration";
 import { INTL_TAG } from "@/lib/format-date";
 import type { Locale } from "@/core/domain/user-settings";
 import type { TimeBucket } from "@/core/domain/session-statistics";
@@ -23,10 +32,21 @@ export function WeeklyChart({ buckets }: { buckets: TimeBucket[] }) {
     hours: secondsToHoursDecimal(bucket.seconds),
   }));
 
+  const thisWeek = buckets[buckets.length - 1]?.seconds ?? 0;
+  const lastWeek = buckets[buckets.length - 2]?.seconds ?? 0;
+
   return (
-    <Card>
+    <Card className="rounded-3xl">
       <CardHeader>
-        <CardTitle className="text-base">{t("weeklyChartTitle")}</CardTitle>
+        <CardTitle as="h2" className="text-base">
+          {t("weeklyChartTitle")}
+        </CardTitle>
+        <p className="text-muted-foreground text-xs font-semibold">
+          {t("weekComparison", {
+            current: formatDurationShort(thisWeek),
+            previous: formatDurationShort(lastWeek),
+          })}
+        </p>
       </CardHeader>
       <CardContent className="h-64">
         <ResponsiveContainer width="100%" height="100%">
@@ -47,7 +67,7 @@ export function WeeklyChart({ buckets }: { buckets: TimeBucket[] }) {
               tickLine={false}
               axisLine={false}
               tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
-              width={32}
+              width={28}
               allowDecimals={false}
             />
             <Tooltip
@@ -56,12 +76,21 @@ export function WeeklyChart({ buckets }: { buckets: TimeBucket[] }) {
                 background: "var(--popover)",
                 color: "var(--popover-foreground)",
                 border: "1px solid var(--border)",
-                borderRadius: "var(--radius-md)",
+                borderRadius: 14,
                 fontSize: 13,
               }}
               formatter={(value) => [`${value} h`, t("tooltipPracticed")]}
             />
-            <Bar dataKey="hours" fill="var(--primary)" radius={[4, 4, 0, 0]} maxBarSize={24} />
+            {/* La semana en curso, a todo color; las demás, más suaves. */}
+            <Bar dataKey="hours" radius={[7, 7, 3, 3]} maxBarSize={26} animationDuration={900}>
+              {data.map((entry, index) => (
+                <Cell
+                  key={entry.label}
+                  fill="var(--primary)"
+                  fillOpacity={index === data.length - 1 ? 1 : 0.45}
+                />
+              ))}
+            </Bar>
           </BarChart>
         </ResponsiveContainer>
       </CardContent>

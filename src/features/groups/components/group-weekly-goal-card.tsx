@@ -101,13 +101,19 @@ export function GroupWeeklyGoalCard({
           />
           {error && <p className="text-destructive text-sm">{error}</p>}
           <div className="flex gap-2">
-            <Button type="button" onClick={handleSave} disabled={isPending || hours === null}>
+            <Button
+              type="button"
+              className="h-11 min-w-0 flex-1 rounded-full"
+              onClick={handleSave}
+              disabled={isPending || hours === null}
+            >
               {isPending ? t("saving") : t("save")}
             </Button>
             {initialGoal && (
               <Button
                 type="button"
                 variant="outline"
+                className="h-11 rounded-full px-5"
                 onClick={() => setEditing(false)}
                 disabled={isPending}
               >
@@ -161,7 +167,11 @@ export function GroupWeeklyGoalCard({
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {testResult && (
-          <p className={testResult === "error" ? "text-destructive text-xs" : "text-muted-foreground text-xs"}>
+          <p
+            className={
+              testResult === "error" ? "text-destructive text-xs" : "text-muted-foreground text-xs"
+            }
+          >
             {testResult === "sent" ? t("testSent") : t("testError")}
           </p>
         )}

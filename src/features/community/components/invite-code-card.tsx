@@ -28,7 +28,7 @@ export function InviteCodeCard({ inviteCode }: { inviteCode: string }) {
             {inviteCode}
           </span>
           <Button type="button" variant="outline" size="sm" onClick={handleCopy}>
-            {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
+            {copied ? <Check className="fm-pop-in size-4" /> : <Copy className="size-4" />}
             {copied ? t("copied") : t("copy")}
           </Button>
         </div>

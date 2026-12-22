@@ -12,10 +12,10 @@ export default function Loading() {
         </Button>
         <h1 className="text-lg font-medium">Avisos</h1>
       </div>
-      <Skeleton className="h-24 rounded-lg" />
+      <Skeleton className="h-24 rounded-2xl" />
       <div className="flex flex-col gap-3">
-        <Skeleton className="h-16 rounded-lg" />
-        <Skeleton className="h-16 rounded-lg" />
+        <Skeleton className="h-16 rounded-2xl" />
+        <Skeleton className="h-16 rounded-2xl" />
       </div>
     </main>
   );

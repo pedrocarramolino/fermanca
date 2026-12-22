@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { CheckCircle2, Flame, Pencil, Target } from "lucide-react";
+import { Burst } from "@/components/ui/burst";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDurationShort } from "@/core/domain/duration";
@@ -84,10 +85,14 @@ export function WeeklyGoalCard({
     setEditing(false);
   }
 
+  // Solo al marcarlo, no cada vez que se vuelve a Inicio.
+  const [celebrating, setCelebrating] = useState(false);
+
   function handleMarkCompleted() {
     if (!goal) return;
     startTransition(async () => {
       const updated = await setWeeklyGoalCompleted(goal.id, true);
+      setCelebrating(true);
       setGoal(updated);
       router.refresh();
     });
@@ -335,10 +340,11 @@ export function WeeklyGoalCard({
           </div>
         </Card>
       ) : goal.completed ? (
-        <Card className="fm-pop-soft flex-row flex-wrap items-center justify-between gap-2 rounded-3xl px-4 py-3">
+        <Card className="fm-pop-soft relative flex-row flex-wrap items-center justify-between gap-2 overflow-visible rounded-3xl px-4 py-3">
           <div className="text-primary flex items-center gap-1.5 text-sm font-semibold">
             <CheckCircle2 className="size-4" aria-hidden />
             {t("completed")}
+            {celebrating && <Burst colors={["#14b8a6", "#5eead4", "#fbbf24", "#fb923c"]} />}
           </div>
           <ShareWeeklyGoalButton goal={goal} progress={progress} />
         </Card>

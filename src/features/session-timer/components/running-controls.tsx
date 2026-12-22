@@ -43,9 +43,9 @@ export function RunningControls({
           onClick={onTogglePause}
         >
           {isPaused ? (
-            <Play className="size-6 fill-current" />
+            <Play key="play" className="fm-pop-in size-6 fill-current" />
           ) : (
-            <Pause className="size-6 fill-current" />
+            <Pause key="pause" className="fm-pop-in size-6 fill-current" />
           )}
         </Button>
         {/* Mantener pulsado, no tocar: está pegado a pausar y terminar una

@@ -33,11 +33,15 @@ export function TimerDisplay({
   extraAdded?: { id: number; minutes: number } | null;
 }) {
   const t = useTranslations("TimerDisplay");
+  const shownSeconds = Math.ceil(remainingSeconds);
+  // En la recta final el tiempo late una vez por segundo: se nota de reojo,
+  // sin tener que estar leyendo el reloj.
+  const finalStretch = !isPaused && shownSeconds > 0 && shownSeconds <= 10;
   const fraction = totalSeconds > 0 ? Math.min(1, Math.max(0, remainingSeconds / totalSeconds)) : 0;
 
   return (
     <div className="flex flex-col items-center gap-6 text-center">
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 px-2">
         <span
           className="size-3 shrink-0 rounded-full ring-2 ring-white/60"
           style={{ backgroundColor: color }}
@@ -52,6 +56,12 @@ export function TimerDisplay({
           "relative grid size-72 place-items-center rounded-full border border-white/35 bg-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_30px_60px_-30px_rgba(0,0,0,0.6)] backdrop-blur-md sm:size-80",
         )}
       >
+        {!isPaused && (
+          <span
+            aria-hidden
+            className="fm-halo absolute inset-0 -z-10 rounded-full bg-white/25 blur-2xl"
+          />
+        )}
         <svg
           viewBox="0 0 100 100"
           className="absolute -inset-2 size-[calc(100%+1rem)] -rotate-90"
@@ -90,10 +100,15 @@ export function TimerDisplay({
         )}
         <div className="flex flex-col items-center gap-2">
           <span
-            className="text-6xl font-extrabold tracking-tight tabular-nums sm:text-7xl"
+            key={finalStretch ? shownSeconds : "clock"}
+            className={cn(
+              "text-6xl font-extrabold tracking-tight tabular-nums sm:text-7xl",
+              finalStretch && "fm-tick",
+              isPaused && "fm-blink",
+            )}
             aria-live="off"
           >
-            {formatDurationClock(Math.ceil(remainingSeconds))}
+            {formatDurationClock(shownSeconds)}
           </span>
           <p className="min-h-5 px-6 text-sm text-white/80">
             {isPaused

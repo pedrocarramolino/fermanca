@@ -4,6 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { Burst } from "@/components/ui/burst";
 import { ArrowLeft, Camera, Check, Repeat, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -140,8 +141,11 @@ export function SessionSummary({
       </Button>
 
       <div className="flex flex-col items-center gap-3">
-        <span className="fm-pop-in grid size-20 place-items-center rounded-full bg-white text-[oklch(0.42_0.09_183)] shadow-[0_18px_40px_-16px_rgba(0,0,0,0.6)]">
-          <Check className="size-10" strokeWidth={3} aria-hidden />
+        <span className="relative">
+          <Burst colors={["#ffffff", ...new Set(visibleBlocks.map((block) => block.color))]} />
+          <span className="fm-pop-in grid size-20 place-items-center rounded-full bg-white text-[oklch(0.42_0.09_183)] shadow-[0_18px_40px_-16px_rgba(0,0,0,0.6)]">
+            <Check className="size-10" strokeWidth={3} aria-hidden />
+          </span>
         </span>
         <h1 className="text-sm font-semibold tracking-[0.14em] text-white/80 uppercase">
           {t("title")}
@@ -180,7 +184,7 @@ export function SessionSummary({
                     aria-hidden
                   />
                   <span className="flex-1 font-medium">{block.name}</span>
-                  <span className="font-mono text-white/75 tabular-nums">
+                  <span className="font-semibold text-white/75 tabular-nums">
                     {formatDurationShort(block.actualDurationSeconds)}
                   </span>
                 </div>

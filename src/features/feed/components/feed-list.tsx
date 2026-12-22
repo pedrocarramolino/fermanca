@@ -2,6 +2,11 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
+import { Newspaper } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { AnimatedItem, AnimatedList } from "@/components/ui/animated-list";
+import { EmptyState } from "@/components/ui/empty-state";
 import { FeedItem } from "@/features/feed/components/feed-item";
 import { WeeklyGoalFeedItem } from "@/features/feed/components/weekly-goal-feed-item";
 import type { FeedEntry } from "@/features/feed/application/actions";
@@ -14,6 +19,7 @@ export function FeedList({
   currentUserId: string;
 }) {
   const t = useTranslations("Feed");
+  const tEmpty = useTranslations("EmptyState");
   const [entries, setEntries] = useState(initialEntries);
 
   function handleRemoved(id: string) {
@@ -28,33 +34,43 @@ export function FeedList({
 
   return (
     <div className="flex flex-col gap-3">
-      <h2 className="text-foreground text-base font-semibold">{t("title")}</h2>
+      <h2 className="text-lg font-extrabold tracking-tight">{t("title")}</h2>
       {entries.length === 0 ? (
-        <p className="border-border text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm">
-          {t("empty")}
-        </p>
+        <EmptyState
+          icon={Newspaper}
+          text={t("empty")}
+          action={
+            <Button
+              render={<Link href="/community" />}
+              nativeButton={false}
+              className="h-10 rounded-full px-5"
+            >
+              {tEmpty("findFriends")}
+            </Button>
+          }
+        />
       ) : (
-        <div className="flex flex-col gap-3">
-          {entries.map((entry) =>
-            entry.kind === "session" ? (
-              <FeedItem
-                key={entry.share.id}
-                share={entry.share}
-                isOwn={entry.share.ownerId === currentUserId}
-                onRemoved={handleRemoved}
-                onAuthorBlocked={handleAuthorBlocked}
-              />
-            ) : (
-              <WeeklyGoalFeedItem
-                key={entry.share.id}
-                share={entry.share}
-                isOwn={entry.share.ownerId === currentUserId}
-                onRemoved={handleRemoved}
-                onAuthorBlocked={handleAuthorBlocked}
-              />
-            ),
-          )}
-        </div>
+        <AnimatedList>
+          {entries.map((entry, index) => (
+            <AnimatedItem key={entry.share.id} index={index}>
+              {entry.kind === "session" ? (
+                <FeedItem
+                  share={entry.share}
+                  isOwn={entry.share.ownerId === currentUserId}
+                  onRemoved={handleRemoved}
+                  onAuthorBlocked={handleAuthorBlocked}
+                />
+              ) : (
+                <WeeklyGoalFeedItem
+                  share={entry.share}
+                  isOwn={entry.share.ownerId === currentUserId}
+                  onRemoved={handleRemoved}
+                  onAuthorBlocked={handleAuthorBlocked}
+                />
+              )}
+            </AnimatedItem>
+          ))}
+        </AnimatedList>
       )}
     </div>
   );

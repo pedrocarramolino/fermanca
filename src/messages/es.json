@@ -613,7 +613,8 @@
     "categoryOthers": "Otras",
     "empty": "Todavía no has completado ninguna sesión. Empieza una desde el inicio para ver tus estadísticas aquí.",
     "recentSessions": "Últimas sesiones",
-    "viewAll": "Ver todo"
+    "viewAll": "Ver todo",
+    "weekComparison": "Esta semana {current} · la pasada {previous}"
   },
   "Streaks": {
     "title": "Rachas",
@@ -625,7 +626,11 @@
     "empty": "Todavía no has completado ninguna sesión. Empieza una desde el inicio para empezar tu racha.",
     "noPractice": "sin práctica",
     "less": "Menos",
-    "more": "Más"
+    "more": "Más",
+    "practicedToday": "Hoy ya has practicado",
+    "practiceToKeep": "Practica hoy para no perderla",
+    "practiceToStart": "Practica hoy y empieza una nueva",
+    "nextMilestone": "{count, plural, one {Te falta # día} other {Te faltan # días}} para llegar a {target}"
   },
   "Reminders": {
     "title": "Avisos",
@@ -680,7 +685,7 @@
       "empty": "Todavía no tienes eventos guardados.",
       "delete": "Eliminar evento",
       "today": "¡Es hoy!",
-      "daysLeft": "Queda {count, plural, one {# día} other {# días}}",
+      "daysLeft": "{count, plural, one {Queda # día} other {Quedan # días}}",
       "daysAgo": "Hace {count, plural, one {# día} other {# días}}",
       "notifyBadge": "Tiene un aviso programado",
       "deleteConfirmTitle": "¿Borrar \"{name}\"?",
@@ -723,7 +728,7 @@
     "friends": {
       "title": "Amigos",
       "back": "Volver",
-      "empty": "Todavía no tienes amigos — pide el código de invitación de alguien y añádelo arriba.",
+      "empty": "Todavía no tienes amigos — pide el código de invitación de alguien y añádelo en Comunidad.",
       "thisWeek": "esta semana",
       "remove": "Dejar de ser amigo de {name}",
       "removeConfirmTitle": "¿Dejar de ser amigo de {name}?",
@@ -1461,5 +1466,15 @@
     "doneText": "No te mandaremos más correos de este tipo. Si algún día quieres volver, aquí seguirá tu música.",
     "error": "Este enlace no es válido o ha caducado. Si sigues recibiendo correos, escríbenos y te damos de baja a mano.",
     "goHome": "Ir a Fermança"
+  },
+  "EmptyState": {
+    "practice": "Empezar a practicar",
+    "findFriends": "Buscar amigos",
+    "addFriend": "Añadir amigos"
+  },
+  "NotFound": {
+    "title": "Página no encontrada",
+    "description": "La página que buscas no existe o se ha movido.",
+    "cta": "Volver al inicio"
   }
 }

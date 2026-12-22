@@ -14,7 +14,7 @@ export function RemindersManager({ initialReminders }: { initialReminders: Remin
     <div className="flex flex-col gap-4">
       <ReminderForm onCreated={(reminder) => setReminders((prev) => [...prev, reminder])} />
       <div className="flex flex-col gap-2">
-        <h2 className="text-foreground text-base font-semibold">{t("yourReminders")}</h2>
+        <h2 className="text-lg font-extrabold tracking-tight">{t("yourReminders")}</h2>
         <ReminderList
           reminders={reminders}
           onDeleted={(id) => setReminders((prev) => prev.filter((r) => r.id !== id))}
