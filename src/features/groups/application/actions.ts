@@ -33,7 +33,11 @@ async function requireUserId() {
   return { userId: sub as UserId, client };
 }
 
-async function requireMembership(groupId: GroupId, userId: UserId, client: Awaited<ReturnType<typeof createClient>>) {
+async function requireMembership(
+  groupId: GroupId,
+  userId: UserId,
+  client: Awaited<ReturnType<typeof createClient>>,
+) {
   const repo = new SupabaseGroupRepository(client);
   const group = await repo.getById(groupId);
   if (!group) throw new Error("Grupo no encontrado.");
@@ -165,7 +169,7 @@ export async function removeGroupMember(groupId: string, memberUserId: string) {
   const { userId, client } = await requireUserId();
   const { repo, group } = await requireMembership(groupId as GroupId, userId, client);
   if (group.ownerId !== userId) throw new UnauthorizedError();
-  if (memberUserId === userId) throw new Error("Usa \"Salir del grupo\" para irte tú mismo.");
+  if (memberUserId === userId) throw new Error('Usa "Salir del grupo" para irte tú mismo.');
 
   await repo.removeMember(group.id, memberUserId as UserId);
   revalidatePath(`/community/groups/${groupId}`);

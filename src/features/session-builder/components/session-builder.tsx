@@ -22,6 +22,33 @@ import {
   updateTemplateBlocks,
 } from "@/features/session-builder/application/actions";
 
+/** Hueco mínimo entre dos marcas, en % de la barra: lo que ocupa "120′" en
+ * el móvil más estrecho (unos 220 px de barra) y algo de aire. El final
+ * pide más porque su marca se alinea a la derecha. */
+const TICK_GAP_PERCENT = 15;
+const TICK_GAP_END_PERCENT = 20;
+
+/** Minutos que se escriben bajo la barra: siempre el principio y el final, y
+ * entre medias los comienzos de fase que quepan. Con un descanso de 5 min
+ * dos marcas caían casi en el mismo sitio y se montaban. */
+function timelineTicks(durations: number[]): { seconds: number; percent: number }[] {
+  const total = durations.reduce((sum, seconds) => sum + seconds, 0);
+  if (total <= 0) return [];
+  const ticks = [{ seconds: 0, percent: 0 }];
+  let start = 0;
+  for (const duration of durations) {
+    const percent = (start / total) * 100;
+    if (
+      percent - ticks[ticks.length - 1]!.percent >= TICK_GAP_PERCENT &&
+      100 - percent >= TICK_GAP_END_PERCENT
+    ) {
+      ticks.push({ seconds: start, percent });
+    }
+    start += duration;
+  }
+  return [...ticks, { seconds: total, percent: 100 }];
+}
+
 export function SessionBuilder({
   initialCategories,
   initialTemplates,
@@ -93,21 +120,19 @@ export function SessionBuilder({
     });
   }
 
-  // Marcas bajo la barra: el minuto en que empieza cada fase, y el final.
-  const boundaries = draft.blocks.reduce<number[]>(
-    (acc, block) => [...acc, acc[acc.length - 1]! + block.durationSeconds],
-    [0],
-  );
+  const ticks = timelineTicks(draft.blocks.map((block) => block.durationSeconds));
 
   return (
     // En pantallas anchas la sesión y las plantillas van lado a lado.
     <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start">
       <Card className="gap-0 rounded-3xl p-4 sm:p-6">
         <div className="flex items-baseline justify-between gap-3">
-          <h2 className="text-lg font-extrabold tracking-tight">{t("title")}</h2>
+          <h2 className="text-lg font-extrabold tracking-tight max-[359px]:text-base">
+            {t("title")}
+          </h2>
           <span
             key={draft.totalDurationSeconds}
-            className="fm-pop-in text-[15px] font-extrabold tabular-nums"
+            className="fm-pop-in shrink-0 text-[15px] font-extrabold whitespace-nowrap tabular-nums"
             aria-label={`${t("totalDuration")} ${formatDurationShort(draft.totalDurationSeconds)}`}
           >
             {formatDurationShort(draft.totalDurationSeconds)}
@@ -117,36 +142,29 @@ export function SessionBuilder({
         {/* Cronograma: cada fase ocupa lo que dura. */}
         {draft.blocks.length > 0 && (
           <div className="mt-4" aria-hidden>
-            <div className="flex h-3.5 gap-1">
+            <div className="flex h-3.5 gap-0.5 overflow-hidden rounded-full">
               {draft.blocks.map((block) => (
                 <span
                   key={block.localId}
-                  className="fm-seg-in rounded-full transition-[flex-grow] duration-300 ease-out"
+                  className="fm-seg-in basis-0 rounded-[3px] transition-[flex-grow] duration-300 ease-out"
                   style={{ backgroundColor: block.color, flexGrow: block.durationSeconds }}
                 />
               ))}
             </div>
             <div className="text-muted-foreground relative mt-1.5 h-4 text-[11px] font-semibold tabular-nums">
-              {boundaries.map((seconds, index) => {
-                const left = (seconds / Math.max(1, draft.totalDurationSeconds)) * 100;
-                return (
-                  <span
-                    key={index}
-                    className="absolute top-0 transition-[left,transform] duration-300 ease-out"
-                    style={{
-                      left: `${left}%`,
-                      transform:
-                        index === 0
-                          ? undefined
-                          : index === boundaries.length - 1
-                            ? "translateX(-100%)"
-                            : "translateX(-50%)",
-                    }}
-                  >
-                    {Math.round(seconds / 60)}′
-                  </span>
-                );
-              })}
+              {ticks.map(({ seconds, percent }) => (
+                <span
+                  key={seconds}
+                  data-tick
+                  className="absolute top-0"
+                  style={{
+                    left: `${percent}%`,
+                    transform: `translateX(${percent === 0 ? 0 : percent === 100 ? -100 : -50}%)`,
+                  }}
+                >
+                  {Math.round(seconds / 60)}′
+                </span>
+              ))}
             </div>
           </div>
         )}

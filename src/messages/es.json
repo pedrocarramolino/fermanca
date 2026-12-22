@@ -495,7 +495,8 @@
     "addCategory": "Añadir una fase de {name}",
     "newCategoryShort": "Nueva",
     "manage": "Editar",
-    "manageDone": "Listo"
+    "manageDone": "Listo",
+    "showMore": "{count} más"
   },
   "CategoryDialog": {
     "createTitle": "Nueva categoría",

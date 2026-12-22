@@ -495,7 +495,8 @@
     "addCategory": "{name}-Phase hinzufügen",
     "newCategoryShort": "Neu",
     "manage": "Bearbeiten",
-    "manageDone": "Fertig"
+    "manageDone": "Fertig",
+    "showMore": "{count} weitere"
   },
   "CategoryDialog": {
     "createTitle": "Neue Kategorie",

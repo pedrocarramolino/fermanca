@@ -26,8 +26,12 @@ const NEW_BLOCK_MINUTES = 10;
  * minutos se ajustan en la propia fase (ver SortableBlockItem). Las
  * categorías propias se editan o borran con el modo "Editar".
  */
+/** Con más categorías que estas, el resto se guarda tras "N más": si no, las
+ * fichas llenaban media pantalla. */
+const VISIBLE_CATEGORIES = 8;
+
 const CHIP =
-  "focus-visible:ring-ring/50 flex h-9 items-center gap-1.5 rounded-full border px-3 text-[13px] font-bold transition-[transform,background-color] focus-visible:ring-3 focus-visible:outline-none active:scale-95";
+  "focus-visible:ring-ring/50 flex h-9 max-w-full items-center gap-1.5 rounded-full border px-3 text-[13px] font-bold transition-[transform,background-color] focus-visible:ring-3 focus-visible:outline-none active:scale-95";
 
 export function AddBlockForm({
   categories,
@@ -56,6 +60,15 @@ export function AddBlockForm({
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [isDeleting, startDeleting] = useTransition();
   const hasCustom = categories.some((category) => category.kind === "custom");
+  const [showAll, setShowAll] = useState(false);
+  // Las propias primero: quien se ha creado una es porque la usa.
+  const ordered = [
+    ...categories.filter((category) => category.kind === "custom"),
+    ...categories.filter((category) => category.kind !== "custom"),
+  ];
+  // Esconder una sola no ahorra sitio: su ficha ocupa lo mismo que "1 más".
+  const collapsed = !showAll && !managing && ordered.length > VISIBLE_CATEGORIES + 1;
+  const visible = collapsed ? ordered.slice(0, VISIBLE_CATEGORIES) : ordered;
 
   function addBlockOf(category: Category) {
     onAdd({
@@ -95,20 +108,20 @@ export function AddBlockForm({
   }
   return (
     <div className="flex flex-wrap gap-2">
-      {categories.map((category) => {
+      {visible.map((category) => {
         const name = categoryDisplayName(category, tCategories);
         if (managing && category.kind === "custom") {
           return (
             <span
               key={category.id}
-              className="fm-pop-in border-foreground/15 bg-card flex h-9 items-center gap-1 rounded-full border pr-1 pl-3 text-[13px] font-bold"
+              className="fm-pop-in border-foreground/15 bg-card flex h-9 max-w-full items-center gap-1 rounded-full border pr-1 pl-3 text-[13px] font-bold"
             >
               <span
                 className="size-2 shrink-0 rounded-full"
                 style={{ backgroundColor: category.color }}
                 aria-hidden
               />
-              {name}
+              <span className="truncate">{name}</span>
               <Button
                 type="button"
                 variant="ghost"
@@ -150,10 +163,19 @@ export function AddBlockForm({
               style={{ backgroundColor: category.color }}
               aria-hidden
             />
-            + {name}
+            <span className="truncate">+ {name}</span>
           </button>
         );
       })}
+      {collapsed && (
+        <button
+          type="button"
+          onClick={() => setShowAll(true)}
+          className={cn(CHIP, "bg-foreground/6 text-foreground/80 border-transparent")}
+        >
+          {t("showMore", { count: ordered.length - VISIBLE_CATEGORIES })}
+        </button>
+      )}
       {!managing && (
         <button
           type="button"

@@ -495,7 +495,8 @@
     "addCategory": "Add a {name} phase",
     "newCategoryShort": "New",
     "manage": "Edit",
-    "manageDone": "Done"
+    "manageDone": "Done",
+    "showMore": "{count} more"
   },
   "CategoryDialog": {
     "createTitle": "New category",
