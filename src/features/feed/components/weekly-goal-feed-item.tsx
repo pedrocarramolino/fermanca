@@ -17,7 +17,7 @@ import { formatDurationShort } from "@/core/domain/duration";
 import { formatSessionDate } from "@/lib/format-date";
 import { unshareWeeklyGoalFromFeed } from "@/features/feed/application/actions";
 import { useReactions } from "@/features/feed/hooks/use-reactions";
-import { FeedAvatar } from "@/features/feed/components/feed-avatar";
+import { FeedAuthor } from "@/features/feed/components/feed-author";
 import { UserSafetyControls } from "@/features/moderation/components/user-safety";
 import { ReactionBar, ReactionDetails } from "@/features/feed/components/reaction-bar";
 import type { WeeklyGoalShare } from "@/core/domain/weekly-goal-share";
@@ -61,15 +61,11 @@ export function WeeklyGoalFeedItem({
     <Card className="rounded-3xl">
       <CardContent className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-3">
-            <FeedAvatar username={share.ownerUsername} avatarUrl={share.ownerAvatarUrl} />
-            <div className="flex flex-col">
-              <span className="text-sm font-medium">@{share.ownerUsername}</span>
-              <span className="text-muted-foreground text-xs">
-                {formatSessionDate(share.createdAt, locale as Locale, timeZone)}
-              </span>
-            </div>
-          </div>
+          <FeedAuthor
+            username={share.ownerUsername}
+            avatarUrl={share.ownerAvatarUrl}
+            date={formatSessionDate(share.createdAt, locale as Locale, timeZone)}
+          />
           {isOwn && (
             <Button
               type="button"

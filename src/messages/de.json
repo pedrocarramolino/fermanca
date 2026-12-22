@@ -1337,10 +1337,7 @@
       "title": "Er verteilt die Phasen",
       "text": "Er schlägt einen Plan mit Phasen und Zeiten vor, den du vor dem Start anpassen kannst."
     },
-    "next": "Weiter",
-    "try": "Pulso ausprobieren",
-    "skip": "Tutorial schließen",
-    "progress": "Schritt {step} von {total}"
+    "try": "Pulso ausprobieren"
   },
   "MonthlyRecap": {
     "eyebrow": "{month} {year}",
@@ -1629,5 +1626,35 @@
       "enable": "Aktivieren",
       "blocked": "Aktivieren nicht möglich. Erlaube Mitteilungen in den Browser-Einstellungen."
     }
+  },
+  "Tour": {
+    "next": "Weiter",
+    "skip": "Tutorial schließen",
+    "progress": "Schritt {step} von {total}"
+  },
+  "ProbespielTour": {
+    "intro": {
+      "title": "Neu: Probespiel Room",
+      "text": "Bereite hier deine Probespiele vor: die verlangten Soli, wie weit du bist und wie viele Tage dir bleiben."
+    },
+    "event": {
+      "title": "Beginne mit deinem Probespiel",
+      "text": "Lege einen Termin mit Datum an. Ich kann dich 14, 7 und 1 Tag vorher erinnern, was noch fehlt."
+    },
+    "solo": {
+      "title": "Füge deine Soli hinzu",
+      "text": "Speichere jedes Solo oder jede Stelle und markiere den Stand: offen, am Üben oder bereit."
+    },
+    "study": {
+      "title": "Trage dein Üben ein",
+      "text": "Halte hier fest, was du selbst übst. Wählst du ein Solo in einer Fermança-Sitzung, wird es automatisch eingetragen."
+    },
+    "mock": {
+      "title": "Stell dich auf die Probe",
+      "text": "In einem Termin kannst du einen Probedurchlauf machen: die Soli in zufälliger Reihenfolge, wie hinter dem Vorhang."
+    },
+    "enter": "Ansehen",
+    "create": "Termin anlegen",
+    "done": "Verstanden"
   }
 }

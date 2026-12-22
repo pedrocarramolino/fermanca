@@ -33,8 +33,8 @@ export function FeedList({
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      <h2 className="text-lg font-extrabold tracking-tight">{t("title")}</h2>
+    <div className="flex flex-col gap-4">
+      <h1 className="text-2xl leading-tight font-extrabold tracking-tight">{t("title")}</h1>
       {entries.length === 0 ? (
         <EmptyState
           icon={Newspaper}
@@ -50,7 +50,7 @@ export function FeedList({
           }
         />
       ) : (
-        <AnimatedList>
+        <AnimatedList className="-mb-4 [&>li>div]:pb-4">
           {entries.map((entry, index) => (
             <AnimatedItem key={entry.share.id} index={index}>
               {entry.kind === "session" ? (

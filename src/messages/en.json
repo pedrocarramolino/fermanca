@@ -1337,10 +1337,7 @@
       "title": "It splits the phases",
       "text": "It suggests a plan with phases and times, which you can tweak before starting."
     },
-    "next": "Next",
-    "try": "Try Pulso",
-    "skip": "Close the tutorial",
-    "progress": "Step {step} of {total}"
+    "try": "Try Pulso"
   },
   "MonthlyRecap": {
     "eyebrow": "{month} {year}",
@@ -1629,5 +1626,35 @@
       "enable": "Turn on",
       "blocked": "Couldn't turn them on. Allow notifications in your browser settings."
     }
+  },
+  "Tour": {
+    "next": "Next",
+    "skip": "Close the tutorial",
+    "progress": "Step {step} of {total}"
+  },
+  "ProbespielTour": {
+    "intro": {
+      "title": "New: Probespiel Room",
+      "text": "Prepare your auditions here: the excerpts they ask for, how each one is going, and how many days you have left."
+    },
+    "event": {
+      "title": "Start with your audition",
+      "text": "Create an event with its date. I can remind you 14, 7, and 1 days before of what's still missing."
+    },
+    "solo": {
+      "title": "Add your solos",
+      "text": "Save each solo or excerpt and mark it as to do, learning, or ready."
+    },
+    "study": {
+      "title": "Log what you practice",
+      "text": "Record any practice you do on your own here. If you pick a solo in a Fermança session, it is logged for you."
+    },
+    "mock": {
+      "title": "Put yourself to the test",
+      "text": "Open an event to run a mock audition: your solos in random order, just like behind the screen."
+    },
+    "enter": "Take a look",
+    "create": "Create my event",
+    "done": "Got it"
   }
 }

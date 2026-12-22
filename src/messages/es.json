@@ -1337,10 +1337,7 @@
       "title": "Él reparte las fases",
       "text": "Te propone un plan con sus fases y tiempos, que puedes retocar antes de empezar."
     },
-    "next": "Siguiente",
-    "try": "Probar Pulso",
-    "skip": "Cerrar el tutorial",
-    "progress": "Paso {step} de {total}"
+    "try": "Probar Pulso"
   },
   "MonthlyRecap": {
     "eyebrow": "{month} {year}",
@@ -1629,5 +1626,35 @@
       "enable": "Activar",
       "blocked": "No se han podido activar. Permítelas en los ajustes del navegador."
     }
+  },
+  "Tour": {
+    "next": "Siguiente",
+    "skip": "Cerrar el tutorial",
+    "progress": "Paso {step} de {total}"
+  },
+  "ProbespielTour": {
+    "intro": {
+      "title": "Nuevo: Probespiel Room",
+      "text": "Prepara aquí tus pruebas y audiciones: los solos que te piden, cómo los llevas y cuántos días te quedan."
+    },
+    "event": {
+      "title": "Empieza por tu prueba",
+      "text": "Crea un evento con su fecha. Puedo avisarte 14, 7 y 1 días antes de lo que te falta."
+    },
+    "solo": {
+      "title": "Añade tus solos",
+      "text": "Guarda cada solo o pasaje y marca si está pendiente, en estudio o preparado."
+    },
+    "study": {
+      "title": "Apunta lo que estudias",
+      "text": "Registra aquí lo que practiques por tu cuenta. Si eliges un solo en una sesión de Fermança, se apunta sin hacer nada."
+    },
+    "mock": {
+      "title": "Ponte a prueba",
+      "text": "Al abrir un evento puedes hacer un simulacro: los solos en orden aleatorio, como detrás de la cortina."
+    },
+    "enter": "Entrar",
+    "create": "Crear mi evento",
+    "done": "Entendido"
   }
 }

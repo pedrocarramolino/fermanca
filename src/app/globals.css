@@ -610,6 +610,18 @@ body::before {
     transform: none;
   }
 }
+/* Anillo de los tutoriales: late hacia fuera sin deformar lo que rodea. */
+.fm-tour-ring {
+  animation: fm-tour-ring 1.6s ease-out infinite;
+}
+@keyframes fm-tour-ring {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in oklch, var(--primary) 45%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 14px transparent;
+  }
+}
 @keyframes fm-pop-in {
   0% {
     opacity: 0;

@@ -27,6 +27,7 @@ import {
 import { EventCard } from "@/features/probespiel/components/event-card";
 import { EventDialog } from "@/features/probespiel/components/event-dialog";
 import { PageHeading } from "@/features/probespiel/components/page-heading";
+import { ProbespielRoomTour } from "@/features/probespiel/components/probespiel-tour";
 import { Section } from "@/features/probespiel/components/section";
 import { SoloDialog } from "@/features/probespiel/components/solo-dialog";
 import { SoloRow } from "@/features/probespiel/components/solo-row";
@@ -99,6 +100,7 @@ export function RoomView({
           <Button
             key={key}
             type="button"
+            data-tour={`probespiel-${key}`}
             variant="outline"
             disabled={key === "study" && solos.length === 0}
             onClick={() => setDialog(key)}
@@ -137,6 +139,7 @@ export function RoomView({
       )}
 
       <Section
+        tourId="probespiel-mock"
         title={t("myEvents")}
         action={
           finishedCount > 0 && (
@@ -255,6 +258,7 @@ export function RoomView({
         )}
       </Section>
 
+      <ProbespielRoomTour hasEvents={events.length > 0} onCreateEvent={() => setDialog("event")} />
       <EventDialog
         open={dialog === "event"}
         onClose={() => setDialog(null)}
