@@ -6,6 +6,7 @@ import {
   eventProgress,
   filterSolos,
   moveItem,
+  shuffle,
   soloBlockName,
   studyBySolo,
   type ProbespielEvent,
@@ -33,6 +34,7 @@ const event = (id: string, overrides: Partial<ProbespielEvent> = {}): Probespiel
   place: null,
   notes: null,
   finished: false,
+  notify: true,
   soloIds: [],
   updatedAt: new Date("2026-12-01T10:00:00Z"),
   ...overrides,
@@ -44,6 +46,7 @@ const study = (soloId: string, at: string, minutes: number | null = null): Study
   at: new Date(at),
   minutes,
   notes: null,
+  mockOk: null,
 });
 const today = parseDayKey("2026-12-22");
 const ids = (items: { id: string }[]) => items.map((item) => item.id);
@@ -132,6 +135,19 @@ describe("soloBlockName", () => {
     expect(soloBlockName({ title: "Don Juan", composer: "Strauss" })).toBe("Don Juan · Strauss");
     expect(soloBlockName({ title: "Don Juan", composer: null })).toBe("Don Juan");
     expect(soloBlockName({ title: "x".repeat(200), composer: "Strauss" })).toHaveLength(80);
+  });
+});
+
+describe("shuffle", () => {
+  it("devuelve los mismos solos, una vez cada uno, sin tocar la lista", () => {
+    const items = ["a", "b", "c", "d"];
+    const result = shuffle(items);
+    expect([...result].sort()).toEqual(items);
+    expect(items).toEqual(["a", "b", "c", "d"]);
+  });
+  it("cualquier solo puede salir primero", () => {
+    const first = new Set(Array.from({ length: 300 }, () => shuffle(["a", "b", "c"])[0]));
+    expect(first.size).toBe(3);
   });
 });
 

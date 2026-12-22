@@ -54,6 +54,7 @@ function cleanEvent(input: EventInput): EventInput {
     time: input.time || null,
     place: optional(input.place, 200),
     notes: optional(input.notes, 5000),
+    notify: input.notify === true,
   };
 }
 
@@ -138,6 +139,22 @@ export async function reorderEventSolos(eventId: string, soloIds: string[]) {
   refresh();
 }
 
+function clampMinutes(minutes: number): number {
+  return Math.min(1440, Math.max(1, Math.round(minutes)));
+}
+
+export async function saveMockAudition(
+  results: { soloId: string; seconds: number; ok: boolean }[],
+) {
+  const { userId, repo } = await requireRepo();
+  // Un solo borrado a mitad del simulacro no puede tirar los demás.
+  const own = (await repo.keepOwnSolos(userId, results)).flatMap(({ soloId, seconds, ok }) =>
+    soloId ? [{ soloId: soloId as SoloId, minutes: clampMinutes(seconds / 60), ok }] : [],
+  );
+  if (own.length > 0) await repo.saveMock(userId, own);
+  refresh();
+}
+
 export async function saveStudy(
   input: { soloId: string; at: string; minutes: number | null; notes: string | null },
   studyId?: string,
@@ -145,7 +162,7 @@ export async function saveStudy(
   const { userId, repo } = await requireRepo();
   const at = new Date(input.at);
   if (Number.isNaN(at.getTime())) throw new Error("Fecha no válida.");
-  const minutes = input.minutes ? Math.min(1440, Math.max(1, Math.round(input.minutes))) : null;
+  const minutes = input.minutes ? clampMinutes(input.minutes) : null;
   await repo.saveStudy(
     userId,
     { soloId: input.soloId as SoloId, at, minutes, notes: optional(input.notes, 5000) },

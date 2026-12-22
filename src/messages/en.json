@@ -1428,7 +1428,11 @@
     "comeback2Title": "You've already practiced {duration}",
     "comeback2Body": "Don't let it cool down: a short session today counts more than you think. We've got one ready for you.",
     "comeback3Title": "We miss you 💚",
-    "comeback3Body": "Your {count, plural, one {# session is} other {# sessions are}} still in Fermança. Come back whenever you like: we've prepared a quick session to get you going."
+    "comeback3Body": "Your {count, plural, one {# session is} other {# sessions are}} still in Fermança. Come back whenever you like: we've prepared a quick session to get you going.",
+    "probespielTitle": "{days, plural, one {{name} is tomorrow} other {# days until {name}}}",
+    "probespielBody": "{count, plural, one {# solo isn't} other {# solos aren't}} ready yet. Got a moment for them today?",
+    "probespielBodyReady": "Everything's ready. One mock audition and go for it.",
+    "probespielBodyEmpty": "Add the solos on the list and start preparing them."
   },
   "ComebackEmail": {
     "hello": "Hi {username},",
@@ -1597,6 +1601,34 @@
     "howIsIt": "How is it coming along?",
     "archiveTitle": "Event archive",
     "archiveSubtitle": "Finished events, with their contents and history intact.",
-    "archiveEmpty": "You haven't finished any events yet."
+    "archiveEmpty": "You haven't finished any events yet.",
+    "mock": {
+      "title": "Mock audition",
+      "cta": "Run a mock audition",
+      "exit": "Leave the mock audition",
+      "intro": "{count, plural, one {You'll play this event's solo} other {You'll play all # solos in random order}}, one shot each, no repeats. Just like behind the screen.",
+      "pause": "Time to get ready between solos",
+      "start": "Start",
+      "next": "Next · {index} of {total}",
+      "playing": "Playing",
+      "startNow": "Start now",
+      "finished": "I'm done",
+      "finishedLast": "Finish",
+      "reviewTitle": "How did they go?",
+      "reviewHint": "Anything you mark for review will change status.",
+      "good": "Good",
+      "toReview": "Review",
+      "allGood": "Everything went well. Nicely done!",
+      "someGood": "Now you know what to work on.",
+      "moved": "{count, plural, one {# solo moved} other {# solos moved}} to Review.",
+      "back": "Back to the event",
+      "again": "Run it again"
+    },
+    "notices": {
+      "toggle": "Notify me 14, 7, and 1 days before",
+      "hint": "Turn on notifications and I'll tell you what's left 14, 7, and 1 days before.",
+      "enable": "Turn on",
+      "blocked": "Couldn't turn them on. Allow notifications in your browser settings."
+    }
   }
 }
