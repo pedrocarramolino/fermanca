@@ -79,4 +79,4 @@
 
 ## Notas
 - Picos del año: septiembre (vuelta al curso), enero (propósitos), mayo–junio (exámenes y audiciones).
-- Material listo: story de novedades (diciembre 2026) en estilo Cristal.
+- Material listo (diciembre 2026): story de novedades y 5 TikToks; guion y textos en `tiktok-borradores.md`.
