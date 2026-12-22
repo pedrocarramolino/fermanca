@@ -16,6 +16,7 @@ function blockToDomain(row: TemplateBlockRow): TemplateBlock {
     id: row.id as TemplateBlock["id"],
     templateId: row.template_id as TemplateId,
     categoryId: row.category_id as TemplateBlock["categoryId"],
+    soloId: row.solo_id as TemplateBlock["soloId"],
     name: row.name,
     durationSeconds: row.duration_seconds,
     color: row.color,
@@ -79,6 +80,7 @@ export class SupabaseTemplateRepository implements TemplateRepository {
         input.blocks.map((block) => ({
           template_id: templateRow.id,
           category_id: block.categoryId,
+          solo_id: block.soloId,
           name: block.name,
           duration_seconds: block.durationSeconds,
           color: block.color,
@@ -119,6 +121,7 @@ export class SupabaseTemplateRepository implements TemplateRepository {
           changes.blocks.map((block) => ({
             template_id: id,
             category_id: block.categoryId,
+            solo_id: block.soloId,
             name: block.name,
             duration_seconds: block.durationSeconds,
             color: block.color,

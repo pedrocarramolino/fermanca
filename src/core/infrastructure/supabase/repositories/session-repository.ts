@@ -29,6 +29,7 @@ function blockToDomain(row: SessionBlockRow): SessionBlock {
     id: row.id as SessionBlockId,
     sessionId: row.session_id as SessionId,
     categoryId: row.category_id as SessionBlock["categoryId"],
+    soloId: row.solo_id as SessionBlock["soloId"],
     name: row.name,
     color: row.color,
     position: row.position,
@@ -141,6 +142,7 @@ export class SupabaseSessionRepository implements SessionRepository {
         input.blocks.map((block, index) => ({
           session_id: sessionRow.id,
           category_id: block.categoryId,
+          solo_id: block.soloId,
           name: block.name,
           color: block.color,
           position: block.position,
@@ -264,7 +266,10 @@ export class SupabaseSessionRepository implements SessionRepository {
     return data?.qstash_five_min_message_id ?? null;
   }
 
-  async setBlockFiveMinQstashMessageId(id: SessionBlockId, messageId: string | null): Promise<void> {
+  async setBlockFiveMinQstashMessageId(
+    id: SessionBlockId,
+    messageId: string | null,
+  ): Promise<void> {
     const { error } = await this.client
       .from("session_blocks")
       .update({ qstash_five_min_message_id: messageId })
@@ -418,7 +423,9 @@ export class SupabaseSessionRepository implements SessionRepository {
   async getPublicSummary(id: SessionId): Promise<PublicSessionSummary | null> {
     const { data, error } = await this.client
       .from("sessions")
-      .select("started_at, status, session_blocks(id, name, color, actual_duration_seconds, position)")
+      .select(
+        "started_at, status, session_blocks(id, name, color, actual_duration_seconds, position)",
+      )
       .eq("id", id)
       .maybeSingle();
     if (error) throw error;

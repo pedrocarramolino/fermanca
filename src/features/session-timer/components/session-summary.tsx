@@ -103,6 +103,7 @@ export function SessionSummary({
         name: block.name,
         durationSeconds: block.plannedDurationSeconds,
         color: block.color,
+        soloId: block.soloId,
         position,
       }));
       await startSession(null, draftBlocks);

@@ -4,6 +4,7 @@ import { ArrowRight, Check, Flag } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { PhaseStatusPicker } from "@/features/probespiel/components/phase-status-picker";
 import { AddPhaseButton } from "@/features/session-timer/components/add-phase-button";
 import { RemainingPhasesList } from "@/features/session-timer/components/remaining-phases-list";
 import {
@@ -92,6 +93,10 @@ export function PhaseCompleteCard({
           {nextBlock ? t("nextPhase") : t("finishSession")}
           {nextBlock ? <ArrowRight className="size-5" /> : <Flag className="size-5" />}
         </Button>
+
+        {completedBlock.soloId && (
+          <PhaseStatusPicker key={completedBlock.id} soloId={completedBlock.soloId} />
+        )}
       </div>
 
       <div className="flex w-full flex-col items-center gap-2">

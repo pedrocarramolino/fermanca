@@ -6,6 +6,7 @@ import { createServiceClient } from "@/core/infrastructure/supabase/service-clie
 import { SupabaseSessionInviteRepository } from "@/core/infrastructure/supabase/repositories/session-invite-repository";
 import { SupabaseFriendshipRepository } from "@/core/infrastructure/supabase/repositories/friendship-repository";
 import { SupabaseProfileRepository } from "@/core/infrastructure/supabase/repositories/profile-repository";
+import { SupabaseProbespielRepository } from "@/core/infrastructure/supabase/repositories/probespiel-repository";
 import { SupabaseSessionRepository } from "@/core/infrastructure/supabase/repositories/session-repository";
 import { SupabasePushSubscriptionRepository } from "@/core/infrastructure/supabase/repositories/push-subscription-repository";
 import { sendPush } from "@/core/infrastructure/push/send-push";
@@ -25,10 +26,7 @@ async function requireUserId() {
   return { userId: sub as UserId, client };
 }
 
-async function notifyPushToUser(
-  targetOwnerId: UserId,
-  payload: Parameters<typeof sendPush>[1],
-) {
+async function notifyPushToUser(targetOwnerId: UserId, payload: Parameters<typeof sendPush>[1]) {
   const serviceClient = createServiceClient();
   const { data: subscriptions, error } = await serviceClient
     .from("push_subscriptions")
@@ -38,7 +36,10 @@ async function notifyPushToUser(
 
   const pushRepo = new SupabasePushSubscriptionRepository(serviceClient);
   for (const sub of subscriptions) {
-    const result = await sendPush({ endpoint: sub.endpoint, p256dh: sub.p256dh, auth: sub.auth }, payload);
+    const result = await sendPush(
+      { endpoint: sub.endpoint, p256dh: sub.p256dh, auth: sub.auth },
+      payload,
+    );
     if (result.expired) await pushRepo.deleteByEndpoint(sub.endpoint);
   }
 }
@@ -151,7 +152,8 @@ export async function acceptSessionInvite(inviteId: string) {
     ownerId: userId,
     templateId: invite.templateId,
     plannedDurationSeconds,
-    blocks: toNewSessionBlocks(invite.blocks),
+    // Los solos enlazados son de quien invita, no de quien acepta.
+    blocks: toNewSessionBlocks(invite.blocks.map((block) => ({ ...block, soloId: null }))),
   });
 
   try {
@@ -159,7 +161,12 @@ export async function acceptSessionInvite(inviteId: string) {
       ownerId: invite.inviterId,
       templateId: invite.templateId,
       plannedDurationSeconds,
-      blocks: toNewSessionBlocks(invite.blocks),
+      blocks: toNewSessionBlocks(
+        await new SupabaseProbespielRepository(serviceClient).keepOwnSolos(
+          invite.inviterId,
+          invite.blocks,
+        ),
+      ),
     });
 
     const profileRepo = new SupabaseProfileRepository(serviceClient);

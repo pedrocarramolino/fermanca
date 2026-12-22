@@ -29,6 +29,7 @@ export function testBlock(categoryId: string, minutes: number, name = categoryId
     id: `block-${categoryId}-${minutes}` as SessionBlockId,
     sessionId: "session" as SessionId,
     categoryId: categoryId as CategoryId,
+    soloId: null,
     name,
     color: "#000000",
     position: 0,
