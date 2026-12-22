@@ -8,16 +8,20 @@ import {
   Check,
   Contrast,
   Globe,
+  Monitor,
+  Moon,
   Palette,
   Pipette,
   Play,
   Smartphone,
   Sparkles,
+  Sun,
   Timer,
   Vibrate,
   Volume2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { GlassSegmented, type GlassSegmentedOption } from "@/components/ui/glass-segmented";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -37,10 +41,21 @@ import {
   unlockAudio,
   vibrate,
 } from "@/features/session-timer/application/sounds";
-import type { Locale, SoundChoice, ThemePreference, UserSettings } from "@/core/domain/user-settings";
+import type {
+  Locale,
+  SoundChoice,
+  ThemePreference,
+  UserSettings,
+} from "@/core/domain/user-settings";
 
 const VISUAL_ALERT_OPTIONS = [1500, 3000, 5000, 8000];
 const THEME_VALUES: ThemePreference[] = ["light", "dark", "system"];
+/** Al elegir un tema su icono se anima: el sol gira, la luna se mece. */
+const THEME_ICONS = {
+  light: { icon: Sun, iconAnimation: "spin" },
+  dark: { icon: Moon, iconAnimation: "swing" },
+  system: { icon: Monitor, iconAnimation: "pop" },
+} as const;
 const LOCALE_VALUES: Locale[] = ["es", "en", "de"];
 
 export function SettingsForm({ initialSettings }: { initialSettings: UserSettings }) {
@@ -69,9 +84,11 @@ export function SettingsForm({ initialSettings }: { initialSettings: UserSetting
     none: t("sound.options.none"),
   };
 
-  const THEME_OPTIONS: { value: ThemePreference; label: string }[] = THEME_VALUES.map(
-    (value) => ({ value, label: t(`theme.${value}`) }),
-  );
+  const THEME_OPTIONS: GlassSegmentedOption<ThemePreference>[] = THEME_VALUES.map((value) => ({
+    value,
+    label: t(`theme.${value}`),
+    ...THEME_ICONS[value],
+  }));
 
   const LOCALE_OPTIONS: { value: Locale; label: string }[] = LOCALE_VALUES.map((value) => ({
     value,
@@ -158,20 +175,12 @@ export function SettingsForm({ initialSettings }: { initialSettings: UserSetting
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="flex gap-2">
-            {LOCALE_OPTIONS.map((option) => (
-              <Button
-                key={option.value}
-                type="button"
-                variant={locale === option.value ? "default" : "outline"}
-                size="sm"
-                aria-pressed={locale === option.value}
-                onClick={() => handleLocaleChange(option.value)}
-              >
-                {option.label}
-              </Button>
-            ))}
-          </div>
+          <GlassSegmented
+            options={LOCALE_OPTIONS}
+            value={locale}
+            onChange={handleLocaleChange}
+            ariaLabel={t("language.title")}
+          />
         </CardContent>
       </Card>
 
@@ -183,20 +192,12 @@ export function SettingsForm({ initialSettings }: { initialSettings: UserSetting
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="flex gap-2">
-            {THEME_OPTIONS.map((option) => (
-              <Button
-                key={option.value}
-                type="button"
-                variant={mounted && theme === option.value ? "default" : "outline"}
-                size="sm"
-                aria-pressed={mounted && theme === option.value}
-                onClick={() => handleThemeChange(option.value)}
-              >
-                {option.label}
-              </Button>
-            ))}
-          </div>
+          <GlassSegmented
+            options={THEME_OPTIONS}
+            value={mounted ? theme : null}
+            onChange={handleThemeChange}
+            ariaLabel={t("theme.title")}
+          />
         </CardContent>
       </Card>
 
@@ -243,7 +244,9 @@ export function SettingsForm({ initialSettings }: { initialSettings: UserSetting
                 className="ring-border ring-offset-background focus-visible:ring-ring/50 relative flex size-9 items-center justify-center rounded-full ring-1 ring-offset-2 transition-transform before:absolute before:-inset-1 before:content-[''] hover:scale-105 focus-visible:ring-3 focus-visible:outline-none"
                 style={{ backgroundColor: preset.swatch }}
               >
-                {accentColor === key && <Check className="size-4 text-white drop-shadow" />}
+                {accentColor === key && (
+                  <Check className="fm-pop-in size-4 text-white drop-shadow" />
+                )}
               </button>
             ))}
             <div className="relative size-9 shrink-0">
@@ -257,7 +260,7 @@ export function SettingsForm({ initialSettings }: { initialSettings: UserSetting
               <div
                 aria-hidden
                 data-selected={(!!accentColor && !isAccentPreset(accentColor)) || undefined}
-                className="ring-border ring-offset-background pointer-events-none flex size-9 items-center justify-center rounded-full ring-1 ring-offset-2 data-[selected]:ring-foreground data-[selected]:ring-2"
+                className="ring-border ring-offset-background data-[selected]:ring-foreground pointer-events-none flex size-9 items-center justify-center rounded-full ring-1 ring-offset-2 data-[selected]:ring-2"
                 style={{
                   background:
                     accentColor && !isAccentPreset(accentColor)

@@ -2,10 +2,11 @@
 
 import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
+import { GlassSegmented } from "@/components/ui/glass-segmented";
 import { Label } from "@/components/ui/label";
 import { parseWeeklyGoalHours } from "@/core/domain/weekly-goal";
 
-const DAY_OPTIONS = [1, 2, 3, 4, 5, 6, 7];
+const DAY_OPTIONS = [1, 2, 3, 4, 5, 6, 7].map((value) => ({ value, label: String(value) }));
 
 /** Días y horas de un objetivo semanal (personal o de grupo).
  *
@@ -37,20 +38,13 @@ export function GoalTargetFields({
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
         <Label id={`${idPrefix}-days-label`}>{daysLabel}</Label>
-        <div role="group" aria-labelledby={`${idPrefix}-days-label`} className="flex gap-1">
-          {DAY_OPTIONS.map((value) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={days === value}
-              onClick={() => onDaysChange(value)}
-              className="border-border data-[selected]:border-primary data-[selected]:bg-primary data-[selected]:text-primary-foreground focus-visible:ring-ring/50 flex size-9 items-center justify-center rounded-full border text-sm tabular-nums focus-visible:ring-3 focus-visible:outline-none"
-              data-selected={days === value || undefined}
-            >
-              {value}
-            </button>
-          ))}
-        </div>
+        <GlassSegmented
+          options={DAY_OPTIONS}
+          value={days}
+          onChange={onDaysChange}
+          ariaLabelledBy={`${idPrefix}-days-label`}
+          className="w-full"
+        />
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor={`${idPrefix}-hours`}>{hoursLabel}</Label>
