@@ -184,7 +184,8 @@
     "statistics": "Statistik",
     "community": "Community",
     "streaks": "Serien",
-    "feed": "Feed"
+    "feed": "Feed",
+    "probespiel": "Probespiel"
   },
   "Home": {
     "greetingMorning": "Guten Morgen, {username}",
@@ -1482,9 +1483,7 @@
     "cta": "Zurück zur Startseite"
   },
   "Probespiel": {
-    "home": "Start",
     "subtitle": "Soli, Orchesterstellen und Probespielvorbereitung.",
-    "homeHint": "Bereite deine Soli und Orchesterstellen fürs Probespiel vor.",
     "newEvent": "Termin anlegen",
     "newSolo": "Solo hinzufügen",
     "logStudy": "Üben eintragen",

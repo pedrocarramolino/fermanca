@@ -184,7 +184,8 @@
     "statistics": "Statistics",
     "community": "Community",
     "streaks": "Streaks",
-    "feed": "Feed"
+    "feed": "Feed",
+    "probespiel": "Probespiel"
   },
   "Home": {
     "greetingMorning": "Good morning, {username}",
@@ -1482,9 +1483,7 @@
     "cta": "Back to home"
   },
   "Probespiel": {
-    "home": "Home",
     "subtitle": "Solos, orchestral excerpts, and audition prep.",
-    "homeHint": "Prepare your solos and excerpts for auditions.",
     "newEvent": "Create event",
     "newSolo": "Add solo",
     "logStudy": "Log practice",

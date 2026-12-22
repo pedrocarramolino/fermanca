@@ -88,11 +88,7 @@ export function RoomView({
 
   return (
     <>
-      <PageHeading
-        title="Probespiel Room"
-        subtitle={t("subtitle")}
-        back={{ href: "/", label: t("home") }}
-      />
+      <PageHeading title="Probespiel Room" subtitle={t("subtitle")} />
 
       <div className="grid grid-cols-3 gap-2">
         {[

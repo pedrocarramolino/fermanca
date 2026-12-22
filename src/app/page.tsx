@@ -106,7 +106,7 @@ export default async function Home({
 
   // La única sesión reciente que sigue interesando aquí es la que está sin
   // terminar (ActiveSessionCard) — el resto de "últimas sesiones" se movió
-  // al final de Estadísticas, y el Feed a su propia pestaña (/feed), que
+  // al final de Estadísticas, y el Feed a su propia página (/feed), que
   // era lo que hacía a Inicio interminable.
   const activeSession = recentSessions.find((session) => session.status === "in_progress");
 
@@ -125,7 +125,7 @@ export default async function Home({
 
       {activeSession && <ActiveSessionCard session={activeSession} />}
 
-      <ProbespielHomeCard event={nextEvent} solos={solos} today={today} />
+      {nextEvent && <ProbespielHomeCard event={nextEvent} solos={solos} today={today} />}
 
       <SessionBuilder
         key={practiceSolos.map((solo) => solo.id).join()}

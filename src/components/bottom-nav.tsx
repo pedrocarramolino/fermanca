@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
-import { Flame, Home, LineChart, Newspaper, Users } from "lucide-react";
+import { Flame, Home, LineChart, Music, Users } from "lucide-react";
 import { isImmersiveRoute } from "@/lib/immersive-route";
 import { cn } from "@/lib/utils";
 
@@ -17,7 +17,7 @@ const NAV_ITEMS = [
   { href: "/statistics", key: "statistics", icon: LineChart },
   { href: "/community", key: "community", icon: Users },
   { href: "/streaks", key: "streaks", icon: Flame },
-  { href: "/feed", key: "feed", icon: Newspaper },
+  { href: "/probespiel", key: "probespiel", icon: Music },
 ] as const;
 
 /** Scroll hacia abajo por encima de esto para que la barra se encoja; por
