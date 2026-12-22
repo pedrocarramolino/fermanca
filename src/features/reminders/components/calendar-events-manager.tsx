@@ -5,11 +5,11 @@ import { useTranslations } from "next-intl";
 import { CalendarEventForm } from "@/features/reminders/components/calendar-event-form";
 import { CalendarEventList } from "@/features/reminders/components/calendar-event-list";
 import { CalendarEventDialog } from "@/features/reminders/components/calendar-event-dialog";
-import { daysUntil } from "@/core/domain/calendar-event";
 import type { CalendarEvent } from "@/core/domain/calendar-event";
 
 function byDateAscending(a: CalendarEvent, b: CalendarEvent) {
-  return daysUntil(a.date, new Date()) - daysUntil(b.date, new Date());
+  // "YYYY-MM-DD": el orden alfabético ya es el de las fechas.
+  return a.date.localeCompare(b.date);
 }
 
 export function CalendarEventsManager({ initialEvents }: { initialEvents: CalendarEvent[] }) {

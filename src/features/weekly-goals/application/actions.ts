@@ -1,5 +1,7 @@
 "use server";
 
+import { getTimeZone } from "next-intl/server";
+import { calendarDay } from "@/core/domain/calendar-day";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/core/infrastructure/supabase/server";
 import { SupabaseWeeklyGoalRepository } from "@/core/infrastructure/supabase/repositories/weekly-goal-repository";
@@ -22,7 +24,7 @@ export async function saveWeeklyGoal(targetDays: number, targetHours: number) {
   const { userId, client } = await requireUserId();
   const repo = new SupabaseWeeklyGoalRepository(client);
   const goal = await repo.upsert(userId, {
-    weekStart: currentWeekStartKey(new Date()),
+    weekStart: currentWeekStartKey(calendarDay(new Date(), await getTimeZone())),
     targetDays,
     targetSeconds: Math.round(targetHours * 3600),
   });

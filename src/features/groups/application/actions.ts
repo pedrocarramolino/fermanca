@@ -17,7 +17,8 @@ import {
   weeklyPractice,
   type WeeklyGoalProgress,
 } from "@/core/domain/weekly-goal";
-import { mondayOf } from "@/core/domain/streaks";
+import { calendarDay, mondayOf, startOfDay } from "@/core/domain/calendar-day";
+import { getTimeZone } from "next-intl/server";
 import { GROUP_ACTIVITY_PAGE_SIZE } from "@/features/groups/application/constants";
 import { getBlockedIdsFor } from "@/features/moderation/application/blocked-ids";
 import type { DraftBlockInput } from "@/features/session-builder/application/draft-block";
@@ -317,12 +318,15 @@ export async function getGroupDetail(groupId: string): Promise<GroupDetail> {
 
   let weeklyGoal: GroupWeeklyGoalInfo | null = null;
   if (group.kind === "admin") {
-    const now = new Date();
-    const goal = await repo.getWeeklyGoal(group.id, currentWeekStartKey(now));
+    const timeZone = await getTimeZone();
+    const today = calendarDay(new Date(), timeZone);
+    const goal = await repo.getWeeklyGoal(group.id, currentWeekStartKey(today));
     if (goal) {
       const sessionRepo = new SupabaseSessionRepository(client);
-      const mySessions = await sessionRepo.listByOwner(userId, { from: mondayOf(now) });
-      const progress = weeklyGoalProgress(weeklyPractice(mySessions), goal);
+      const mySessions = await sessionRepo.listByOwner(userId, {
+        from: startOfDay(mondayOf(today), timeZone),
+      });
+      const progress = weeklyGoalProgress(weeklyPractice(mySessions, timeZone), goal);
       const myCompletion = await repo.hasCompletedWeeklyGoal(goal.id, userId);
       weeklyGoal = {
         id: goal.id,
@@ -391,7 +395,7 @@ export async function setGroupWeeklyGoal(groupId: string, targetDays: number, ta
 
   await repo.upsertWeeklyGoal({
     groupId: group.id,
-    weekStart: currentWeekStartKey(new Date()),
+    weekStart: currentWeekStartKey(calendarDay(new Date(), await getTimeZone())),
     targetDays,
     targetSeconds: Math.round(targetHours * 3600),
   });

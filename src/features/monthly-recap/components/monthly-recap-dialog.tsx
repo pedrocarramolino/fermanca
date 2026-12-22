@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTimeZone, useLocale, useTranslations } from "next-intl";
+import { calendarDay } from "@/core/domain/calendar-day";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 import { Flame, Hourglass, Target, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -35,12 +37,13 @@ const MIN_GROWTH_TO_SHOW = 5;
 export function MonthlyRecapDialog({ onResolved }: { onResolved: (shown: boolean) => void }) {
   const t = useTranslations("MonthlyRecap");
   const locale = useLocale();
+  const timeZone = useTimeZone() ?? DEFAULT_TIME_ZONE;
   const [recap, setRecap] = useState<MonthlyRecap | null>(null);
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<"month" | "thanks">("month");
 
   useEffect(() => {
-    const month = previousMonthKey(new Date());
+    const month = previousMonthKey(calendarDay(new Date(), timeZone));
     let seen = false;
     try {
       seen = localStorage.getItem(seenKey(month)) === "1";

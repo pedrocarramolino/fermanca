@@ -1,5 +1,6 @@
 "use server";
 
+import { getTimeZone } from "next-intl/server";
 import { createClient } from "@/core/infrastructure/supabase/server";
 import { SupabaseProfileRepository } from "@/core/infrastructure/supabase/repositories/profile-repository";
 import { SupabaseSessionRepository } from "@/core/infrastructure/supabase/repositories/session-repository";
@@ -73,7 +74,7 @@ export async function getComeback(): Promise<Comeback | null> {
     username: profile.username,
     totalSeconds: totalPracticedSeconds(sessions),
     sessions: sessionsCount(sessions),
-    bestStreak: bestStreakDays(practiceSecondsByDay(sessions)),
+    bestStreak: bestStreakDays(practiceSecondsByDay(sessions, await getTimeZone())),
     topCategory,
   };
 }

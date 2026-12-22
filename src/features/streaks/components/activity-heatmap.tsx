@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { formatDurationShort } from "@/core/domain/duration";
+import { dayKey } from "@/core/domain/calendar-day";
 import { INTL_TAG } from "@/lib/format-date";
 import { cn } from "@/lib/utils";
 import type { Locale } from "@/core/domain/user-settings";
@@ -17,7 +18,7 @@ const LEVEL_CLASS: Record<HeatmapCell["level"], string> = {
 };
 const CELL = "size-3.5 rounded-[4px] md:size-4 lg:size-5";
 
-const keyOf = (cell: HeatmapCell) => cell.date.toISOString().slice(0, 10);
+const keyOf = (cell: HeatmapCell) => dayKey(cell.date);
 
 /**
  * Calendario de actividad. Al tocar un día se lee debajo cuánto se practicó:
@@ -28,8 +29,8 @@ export function ActivityHeatmap({ weeks, todayKey }: { weeks: HeatmapCell[][]; t
   const t = useTranslations("Streaks");
   const intlTag = INTL_TAG[useLocale() as Locale];
   const [selectedKey, setSelectedKey] = useState(todayKey);
-  // Las casillas son días en UTC (ver streaks.ts): se rotulan en UTC para
-  // que cada una sea ese día, esté donde esté quien lo mira.
+  // Las casillas son días del calendario (ver calendar-day.ts): se rotulan
+  // en UTC, que es como están guardados.
   const dayFormat = new Intl.DateTimeFormat(intlTag, {
     weekday: "short",
     day: "numeric",

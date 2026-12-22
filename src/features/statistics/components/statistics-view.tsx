@@ -1,3 +1,4 @@
+import type { CalendarDay } from "@/core/domain/calendar-day";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { CalendarCheck, ChartNoAxesColumn, ChevronRight, Clock, Hourglass } from "lucide-react";
@@ -22,7 +23,15 @@ import { WeeklyChart } from "@/features/statistics/components/weekly-chart";
 
 const RECENT_SESSIONS_PREVIEW = 3;
 
-export function StatisticsView({ sessions, now }: { sessions: Session[]; now: Date }) {
+export function StatisticsView({
+  sessions,
+  today,
+  timeZone,
+}: {
+  sessions: Session[];
+  today: CalendarDay;
+  timeZone: string;
+}) {
   const t = useTranslations("Statistics");
   const tEmpty = useTranslations("EmptyState");
 
@@ -52,8 +61,8 @@ export function StatisticsView({ sessions, now }: { sessions: Session[]; now: Da
           </div>
 
           <div className="grid gap-4 lg:grid-cols-2">
-            <WeeklyChart buckets={weeklySeries(sessions, 12, now)} />
-            <MonthlyTrendChart buckets={monthlySeries(sessions, 12, now)} />
+            <WeeklyChart buckets={weeklySeries(sessions, 12, today, timeZone)} />
+            <MonthlyTrendChart buckets={monthlySeries(sessions, 12, today, timeZone)} />
           </div>
 
           <CategoryBreakdownChart

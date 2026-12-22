@@ -1,5 +1,6 @@
 "use server";
 
+import { getTimeZone } from "next-intl/server";
 import { createClient } from "@/core/infrastructure/supabase/server";
 import { SupabaseProfileRepository } from "@/core/infrastructure/supabase/repositories/profile-repository";
 import { SupabaseSessionRepository } from "@/core/infrastructure/supabase/repositories/session-repository";
@@ -45,6 +46,6 @@ export async function getVeteranSummary(): Promise<VeteranSummary | null> {
     memberSince: profile.createdAt.toISOString(),
     totalSeconds: totalPracticedSeconds(sessions),
     sessions: count,
-    bestStreak: bestStreakDays(practiceSecondsByDay(sessions)),
+    bestStreak: bestStreakDays(practiceSecondsByDay(sessions, await getTimeZone())),
   };
 }

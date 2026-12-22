@@ -1,3 +1,10 @@
+import {
+  addDays,
+  calendarDay,
+  firstOfMonth,
+  mondayOf,
+  type CalendarDay,
+} from "@/core/domain/calendar-day";
 import { hasPracticedTime, type Session } from "@/core/domain/session";
 
 /** Sesiones que cuentan para las estadísticas: no las que aún están en curso. */
@@ -19,57 +26,53 @@ export function averageSessionSeconds(sessions: Session[]): number {
   return totalPracticedSeconds(sessions) / finished.length;
 }
 
-function startOfUtcWeek(date: Date): Date {
-  const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
-  const day = d.getUTCDay();
-  const diff = day === 0 ? 6 : day - 1; // semana empieza en lunes
-  d.setUTCDate(d.getUTCDate() - diff);
-  return d;
-}
-
-function startOfUtcMonth(date: Date): Date {
-  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1));
-}
-
 export interface TimeBucket {
-  bucketStart: Date;
+  bucketStart: CalendarDay;
   seconds: number;
 }
 
-/** Últimas `weeks` semanas (lunes a domingo, UTC), la actual incluida y en último lugar. */
-export function weeklySeries(sessions: Session[], weeks: number, now: Date): TimeBucket[] {
-  const currentWeekStart = startOfUtcWeek(now);
-  const buckets: TimeBucket[] = Array.from({ length: weeks }, (_, i) => {
-    const bucketStart = new Date(currentWeekStart);
-    bucketStart.setUTCDate(bucketStart.getUTCDate() - 7 * (weeks - 1 - i));
-    return { bucketStart, seconds: 0 };
-  });
-
+/** Reparte las sesiones en `buckets` según el tramo en que empezó cada una. */
+function fillBuckets(
+  buckets: TimeBucket[],
+  sessions: Session[],
+  bucketOf: (startedAt: Date) => CalendarDay,
+): TimeBucket[] {
+  const byStart = new Map(buckets.map((bucket) => [bucket.bucketStart.getTime(), bucket]));
   for (const session of finishedSessions(sessions)) {
-    const weekStart = startOfUtcWeek(session.startedAt).getTime();
-    const bucket = buckets.find((b) => b.bucketStart.getTime() === weekStart);
+    const bucket = byStart.get(bucketOf(session.startedAt).getTime());
     if (bucket) bucket.seconds += session.actualDurationSeconds;
   }
-
   return buckets;
 }
 
-/** Últimos `months` meses naturales (UTC), el actual incluido y en último lugar. */
-export function monthlySeries(sessions: Session[], months: number, now: Date): TimeBucket[] {
-  const currentMonthStart = startOfUtcMonth(now);
-  const buckets: TimeBucket[] = Array.from({ length: months }, (_, i) => {
-    const bucketStart = new Date(currentMonthStart);
-    bucketStart.setUTCMonth(bucketStart.getUTCMonth() - (months - 1 - i));
-    return { bucketStart, seconds: 0 };
-  });
+/** Últimas `weeks` semanas (lunes a domingo, hora local), la actual incluida
+ * y en último lugar. */
+export function weeklySeries(
+  sessions: Session[],
+  weeks: number,
+  today: CalendarDay,
+  timeZone: string,
+): TimeBucket[] {
+  const buckets = Array.from({ length: weeks }, (_, i) => ({
+    bucketStart: addDays(mondayOf(today), -7 * (weeks - 1 - i)),
+    seconds: 0,
+  }));
+  return fillBuckets(buckets, sessions, (at) => mondayOf(calendarDay(at, timeZone)));
+}
 
-  for (const session of finishedSessions(sessions)) {
-    const monthStart = startOfUtcMonth(session.startedAt).getTime();
-    const bucket = buckets.find((b) => b.bucketStart.getTime() === monthStart);
-    if (bucket) bucket.seconds += session.actualDurationSeconds;
-  }
-
-  return buckets;
+/** Últimos `months` meses naturales (hora local), el actual incluido y en
+ * último lugar. */
+export function monthlySeries(
+  sessions: Session[],
+  months: number,
+  today: CalendarDay,
+  timeZone: string,
+): TimeBucket[] {
+  const buckets = Array.from({ length: months }, (_, i) => ({
+    bucketStart: firstOfMonth(today, -(months - 1 - i)),
+    seconds: 0,
+  }));
+  return fillBuckets(buckets, sessions, (at) => firstOfMonth(calendarDay(at, timeZone)));
 }
 
 export interface CategoryStat {

@@ -1,3 +1,5 @@
+import { calendarDay } from "@/core/domain/calendar-day";
+import { storedTimeZone } from "@/lib/time-zone";
 import { NextResponse } from "next/server";
 import { createServiceClient } from "@/core/infrastructure/supabase/service-client";
 import { SupabasePushSubscriptionRepository } from "@/core/infrastructure/supabase/repositories/push-subscription-repository";
@@ -56,14 +58,19 @@ export async function POST(request: Request) {
   // En su idioma y con su racha: "tu racha de 6 días está en juego" pesa
   // más que un aviso genérico. Con racha de 1 día (o ninguna) se queda el
   // mensaje de siempre, el del fuego.
-  const [locales, sessions] = await Promise.all([
+  const [locales, settings, sessions] = await Promise.all([
     localesFor(supabase, [ownerId]),
+    supabase.from("user_settings").select("timezone").eq("owner_id", ownerId).maybeSingle(),
     new SupabaseSessionRepository(supabase).listByOwner(ownerId as UserId, {
       limit: STREAK_LOOKBACK_SESSIONS,
     }),
   ]);
   const t = serverTranslator(locales.get(ownerId) ?? "es", "Push");
-  const streak = currentStreakDays(practiceSecondsByDay(sessions), new Date());
+  const timeZone = storedTimeZone(settings.data?.timezone);
+  const streak = currentStreakDays(
+    practiceSecondsByDay(sessions, timeZone),
+    calendarDay(new Date(), timeZone),
+  );
   const message =
     streak >= 2
       ? { title: t("streakTitle", { days: streak }), body: t("streakBody") }
