@@ -289,6 +289,7 @@ export async function getFreshBlocks(sessionId: string) {
     name: block.name,
     color: block.color,
     categoryId: block.categoryId,
+    soloId: block.soloId,
     plannedDurationSeconds: block.plannedDurationSeconds,
     actualDurationSeconds: block.actualDurationSeconds,
     note: block.note,

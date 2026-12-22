@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { Check, Pencil, Plus, Trash2 } from "lucide-react";
+import { Check, Music, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -39,6 +39,7 @@ export function AddBlockForm({
   onCategoryUpdated,
   onCategoryDeleted,
   onAdd,
+  onPickSolos,
 }: {
   categories: Category[];
   onCategoryCreated: (category: CustomCategory) => void;
@@ -50,7 +51,10 @@ export function AddBlockForm({
     durationSeconds: number;
     color: string;
   }) => void;
+  /** Solo si tiene solos en Probespiel Room. */
+  onPickSolos?: () => void;
 }) {
+  const tProbespiel = useTranslations("Probespiel");
   const t = useTranslations("AddBlockForm");
   const tCategories = useTranslations("Categories");
   const [managing, setManaging] = useState(false);
@@ -174,6 +178,16 @@ export function AddBlockForm({
           className={cn(CHIP, "bg-foreground/6 text-foreground/80 border-transparent")}
         >
           {t("showMore", { count: ordered.length - VISIBLE_CATEGORIES })}
+        </button>
+      )}
+      {!managing && onPickSolos && (
+        <button
+          type="button"
+          onClick={onPickSolos}
+          className={cn(CHIP, "bg-primary/12 text-primary border-transparent")}
+        >
+          <Music className="size-3.5" aria-hidden />
+          {tProbespiel("addToSession")}
         </button>
       )}
       {!managing && (

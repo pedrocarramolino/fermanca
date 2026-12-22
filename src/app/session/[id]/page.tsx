@@ -29,6 +29,7 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
     name: block.name,
     color: block.color,
     categoryId: block.categoryId,
+    soloId: block.soloId,
     plannedDurationSeconds: block.plannedDurationSeconds,
     actualDurationSeconds: block.actualDurationSeconds,
     note: block.note,

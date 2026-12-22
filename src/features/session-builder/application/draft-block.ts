@@ -1,6 +1,6 @@
 import type { NewTemplateBlock } from "@/core/domain/repositories/template-repository";
 import type { NewSessionBlock } from "@/core/domain/repositories/session-repository";
-import type { CategoryId } from "@/core/domain/ids";
+import type { CategoryId, SoloId } from "@/core/domain/ids";
 
 /**
  * Mapeos puros, en un módulo aparte (no "use server"): un archivo con esa
@@ -14,11 +14,13 @@ export interface DraftBlockInput {
   durationSeconds: number;
   color: string;
   position: number;
+  soloId?: string | null;
 }
 
 export function toNewTemplateBlocks(blocks: DraftBlockInput[]): NewTemplateBlock[] {
   return blocks.map((block) => ({
     categoryId: block.categoryId as CategoryId,
+    soloId: (block.soloId ?? null) as SoloId | null,
     name: block.name,
     durationSeconds: block.durationSeconds,
     color: block.color,
@@ -29,6 +31,7 @@ export function toNewTemplateBlocks(blocks: DraftBlockInput[]): NewTemplateBlock
 export function toNewSessionBlocks(blocks: DraftBlockInput[]): NewSessionBlock[] {
   return blocks.map((block) => ({
     categoryId: block.categoryId as CategoryId,
+    soloId: (block.soloId ?? null) as SoloId | null,
     name: block.name,
     color: block.color,
     position: block.position,

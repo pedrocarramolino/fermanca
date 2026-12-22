@@ -23,3 +23,6 @@ export type WeeklyGoalShareId = Brand<string, "WeeklyGoalShareId">;
 export type GroupId = Brand<string, "GroupId">;
 export type GroupWeeklyGoalId = Brand<string, "GroupWeeklyGoalId">;
 export type GroupActivityEventId = Brand<string, "GroupActivityEventId">;
+export type SoloId = Brand<string, "SoloId">;
+export type ProbespielEventId = Brand<string, "ProbespielEventId">;
+export type StudySessionId = Brand<string, "StudySessionId">;

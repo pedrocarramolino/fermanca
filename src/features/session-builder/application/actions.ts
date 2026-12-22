@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/core/infrastructure/supabase/server";
 import { SupabaseCategoryRepository } from "@/core/infrastructure/supabase/repositories/category-repository";
 import { SupabaseTemplateRepository } from "@/core/infrastructure/supabase/repositories/template-repository";
+import { SupabaseProbespielRepository } from "@/core/infrastructure/supabase/repositories/probespiel-repository";
 import { SupabaseSessionRepository } from "@/core/infrastructure/supabase/repositories/session-repository";
 import type { CategoryId, TemplateId, UserId } from "@/core/domain/ids";
 import { UnauthorizedError } from "@/core/domain/errors";
@@ -67,7 +68,9 @@ export async function saveAsNewTemplate(name: string, blocks: DraftBlockInput[])
   const template = await repo.create({
     ownerId: userId,
     name,
-    blocks: toNewTemplateBlocks(blocks),
+    blocks: toNewTemplateBlocks(
+      await new SupabaseProbespielRepository(client).keepOwnSolos(userId, blocks),
+    ),
   });
   revalidatePath("/");
   return template;
@@ -82,7 +85,9 @@ export async function updateTemplateBlocks(
   const repo = new SupabaseTemplateRepository(client);
   const template = await repo.update(templateId as TemplateId, userId, {
     name,
-    blocks: toNewTemplateBlocks(blocks),
+    blocks: toNewTemplateBlocks(
+      await new SupabaseProbespielRepository(client).keepOwnSolos(userId, blocks),
+    ),
   });
   revalidatePath("/");
   return template;
@@ -111,7 +116,9 @@ export async function startSession(templateId: string | null, blocks: DraftBlock
     ownerId: userId,
     templateId: templateId as TemplateId | null,
     plannedDurationSeconds,
-    blocks: toNewSessionBlocks(blocks),
+    blocks: toNewSessionBlocks(
+      await new SupabaseProbespielRepository(client).keepOwnSolos(userId, blocks),
+    ),
   });
   redirect(`/session/${session.id}`);
 }

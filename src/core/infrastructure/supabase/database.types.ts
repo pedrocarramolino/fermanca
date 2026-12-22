@@ -333,6 +333,155 @@ export type Database = {
         }
         Relationships: []
       }
+      probespiel_event_solos: {
+        Row: {
+          event_id: string
+          position: number
+          solo_id: string
+        }
+        Insert: {
+          event_id: string
+          position?: number
+          solo_id: string
+        }
+        Update: {
+          event_id?: string
+          position?: number
+          solo_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "probespiel_event_solos_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "probespiel_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "probespiel_event_solos_solo_id_fkey"
+            columns: ["solo_id"]
+            isOneToOne: false
+            referencedRelation: "probespiel_solos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      probespiel_events: {
+        Row: {
+          created_at: string
+          event_date: string | null
+          event_time: string | null
+          finished: boolean
+          id: string
+          name: string
+          notes: string | null
+          owner_id: string
+          place: string | null
+          type: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          event_date?: string | null
+          event_time?: string | null
+          finished?: boolean
+          id?: string
+          name: string
+          notes?: string | null
+          owner_id: string
+          place?: string | null
+          type?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          event_date?: string | null
+          event_time?: string | null
+          finished?: boolean
+          id?: string
+          name?: string
+          notes?: string | null
+          owner_id?: string
+          place?: string | null
+          type?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      probespiel_solos: {
+        Row: {
+          composer: string | null
+          created_at: string
+          id: string
+          notes: string | null
+          owner_id: string
+          section: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          composer?: string | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          owner_id: string
+          section?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          composer?: string | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          owner_id?: string
+          section?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      probespiel_study_sessions: {
+        Row: {
+          created_at: string
+          id: string
+          minutes: number | null
+          notes: string | null
+          owner_id: string
+          solo_id: string
+          studied_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          minutes?: number | null
+          notes?: string | null
+          owner_id: string
+          solo_id: string
+          studied_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          minutes?: number | null
+          notes?: string | null
+          owner_id?: string
+          solo_id?: string
+          studied_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "probespiel_study_sessions_solo_id_fkey"
+            columns: ["solo_id"]
+            isOneToOne: false
+            referencedRelation: "probespiel_solos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -438,6 +587,7 @@ export type Database = {
           qstash_five_min_message_id: string | null
           qstash_message_id: string | null
           session_id: string
+          solo_id: string | null
           started_at: string | null
           status: Database["public"]["Enums"]["session_block_status"]
         }
@@ -458,6 +608,7 @@ export type Database = {
           qstash_five_min_message_id?: string | null
           qstash_message_id?: string | null
           session_id: string
+          solo_id?: string | null
           started_at?: string | null
           status?: Database["public"]["Enums"]["session_block_status"]
         }
@@ -478,10 +629,18 @@ export type Database = {
           qstash_five_min_message_id?: string | null
           qstash_message_id?: string | null
           session_id?: string
+          solo_id?: string | null
           started_at?: string | null
           status?: Database["public"]["Enums"]["session_block_status"]
         }
         Relationships: [
+          {
+            foreignKeyName: "session_blocks_solo_id_fkey"
+            columns: ["solo_id"]
+            isOneToOne: false
+            referencedRelation: "probespiel_solos"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "session_blocks_category_id_fkey"
             columns: ["category_id"]
@@ -742,6 +901,7 @@ export type Database = {
           id: string
           name: string
           position: number
+          solo_id: string | null
           template_id: string
         }
         Insert: {
@@ -752,6 +912,7 @@ export type Database = {
           id?: string
           name: string
           position: number
+          solo_id?: string | null
           template_id: string
         }
         Update: {
@@ -762,9 +923,17 @@ export type Database = {
           id?: string
           name?: string
           position?: number
+          solo_id?: string | null
           template_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "template_blocks_solo_id_fkey"
+            columns: ["solo_id"]
+            isOneToOne: false
+            referencedRelation: "probespiel_solos"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "template_blocks_category_id_fkey"
             columns: ["category_id"]

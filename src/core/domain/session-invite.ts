@@ -10,6 +10,8 @@ export interface InviteDraftBlock {
   color: string;
   durationSeconds: number;
   position: number;
+  /** Un solo de quien invita: al invitado no se le enlaza. */
+  soloId?: string | null;
 }
 
 export interface SessionInvite {

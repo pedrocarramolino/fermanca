@@ -7,6 +7,7 @@ import { Save, UserPlus, Users } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { formatDurationShort } from "@/core/domain/duration";
 import type { Category, CustomCategory } from "@/core/domain/category";
+import { soloBlockName, type Solo } from "@/core/domain/probespiel";
 import type { Template } from "@/core/domain/template";
 import { useSessionDraft } from "@/features/session-builder/hooks/use-session-draft";
 import { SlideToStart } from "@/features/session-builder/components/slide-to-start";
@@ -14,6 +15,7 @@ import { AddBlockForm } from "@/features/session-builder/components/add-block-fo
 import { BlockList } from "@/features/session-builder/components/block-list";
 import { TemplateList } from "@/features/session-builder/components/template-list";
 import { SaveTemplateDialog } from "@/features/session-builder/components/save-template-dialog";
+import { SoloPickerDialog } from "@/features/probespiel/components/solo-picker-dialog";
 import { InviteFriendDialog } from "@/features/session-invites/components/invite-friend-dialog";
 import { InviteGroupDialog } from "@/features/groups/components/invite-group-dialog";
 import {
@@ -21,6 +23,22 @@ import {
   startSession,
   updateTemplateBlocks,
 } from "@/features/session-builder/application/actions";
+
+/** Una fase por solo, como las que se añaden a mano (ver AddBlockForm). */
+const SOLO_BLOCK_SECONDS = 10 * 60;
+
+function soloBlock(solo: Solo, categories: Category[]) {
+  const category =
+    categories.find((c) => c.kind === "system" && c.slug === "repertoire") ?? categories[0];
+  if (!category) return null;
+  return {
+    categoryId: category.id,
+    name: soloBlockName(solo),
+    durationSeconds: SOLO_BLOCK_SECONDS,
+    color: category.color,
+    soloId: solo.id,
+  };
+}
 
 /** Hueco mínimo entre dos marcas, en % de la barra: lo que ocupa "120′" en
  * el móvil más estrecho (unos 220 px de barra) y algo de aire. El final
@@ -52,9 +70,15 @@ function timelineTicks(durations: number[]): { seconds: number; percent: number 
 export function SessionBuilder({
   initialCategories,
   initialTemplates,
+  solos = [],
+  practiceSolos = [],
 }: {
   initialCategories: Category[];
   initialTemplates: Template[];
+  /** Los de Probespiel Room, para añadirlos como fase. */
+  solos?: Solo[];
+  /** Los que ya vienen puestos ("Practicar" desde un solo o un evento). */
+  practiceSolos?: Solo[];
 }) {
   const t = useTranslations("SessionBuilder");
   const [categories, setCategories] = useState(initialCategories);
@@ -65,7 +89,14 @@ export function SessionBuilder({
   const [isStarting, startStarting] = useTransition();
   const [isSavingChanges, startSavingChanges] = useTransition();
 
-  const draft = useSessionDraft();
+  const tProbespiel = useTranslations("Probespiel");
+  const [soloPickerOpen, setSoloPickerOpen] = useState(false);
+  const draft = useSessionDraft(
+    practiceSolos.flatMap((solo) => {
+      const block = soloBlock(solo, initialCategories);
+      return block ? [{ ...block, localId: `solo-${solo.id}` }] : [];
+    }),
+  );
   const loadedTemplate = templates.find((t) => t.id === draft.loadedTemplateId) ?? null;
 
   function handleUseTemplate(template: Template) {
@@ -76,6 +107,7 @@ export function SessionBuilder({
         name: block.name,
         durationSeconds: block.durationSeconds,
         color: block.color,
+        soloId: block.soloId,
       })),
     );
   }
@@ -124,7 +156,10 @@ export function SessionBuilder({
 
   return (
     // En pantallas anchas la sesión y las plantillas van lado a lado.
-    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start">
+    <div
+      id="sesion"
+      className="flex scroll-mt-6 flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start"
+    >
       <Card className="gap-0 rounded-3xl p-4 sm:p-6">
         <div className="flex items-baseline justify-between gap-3">
           <h2 className="text-lg font-extrabold tracking-tight max-[359px]:text-base">
@@ -185,6 +220,7 @@ export function SessionBuilder({
             onCategoryUpdated={handleCategoryUpdated}
             onCategoryDeleted={handleCategoryDeleted}
             onAdd={draft.addBlock}
+            onPickSolos={solos.length > 0 ? () => setSoloPickerOpen(true) : undefined}
           />
         </div>
 
@@ -257,6 +293,19 @@ export function SessionBuilder({
           onRenamed={handleTemplateRenamed}
         />
       </section>
+
+      <SoloPickerDialog
+        open={soloPickerOpen}
+        onClose={() => setSoloPickerOpen(false)}
+        title={tProbespiel("pickForSession")}
+        solos={solos}
+        onPick={(picked) => {
+          for (const solo of picked) {
+            const block = soloBlock(solo, categories);
+            if (block) draft.addBlock(block);
+          }
+        }}
+      />
 
       <SaveTemplateDialog
         open={saveDialogOpen}

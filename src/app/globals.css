@@ -671,6 +671,14 @@ body::before {
   transform-origin: left center;
   animation: fm-grow-x 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s backwards;
 }
+/* El estado de un solo (Probespiel Room): su color, mezclado con el del
+   texto para que se lea igual de bien en claro y en oscuro. */
+.fm-solo-status {
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--solo-status) 18%, transparent);
+  color: color-mix(in oklab, var(--solo-status) 45%, var(--foreground));
+  transition: background-color 200ms;
+}
 .fm-ring-draw {
   animation: fm-ring-draw 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }

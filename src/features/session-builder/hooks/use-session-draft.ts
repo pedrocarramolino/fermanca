@@ -9,6 +9,7 @@ export interface DraftBlock {
   name: string;
   durationSeconds: number;
   color: string;
+  soloId?: string | null;
 }
 
 export function useSessionDraft(initialBlocks: DraftBlock[] = []) {
@@ -51,6 +52,7 @@ export function useSessionDraft(initialBlocks: DraftBlock[] = []) {
     name: block.name,
     durationSeconds: block.durationSeconds,
     color: block.color,
+    soloId: block.soloId ?? null,
     position,
   }));
 

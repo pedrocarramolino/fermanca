@@ -2,7 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { resolveRuntimeState, type RuntimeBlock, type RuntimeState } from "@/core/domain/session-runtime";
+import {
+  resolveRuntimeState,
+  type RuntimeBlock,
+  type RuntimeState,
+} from "@/core/domain/session-runtime";
 import { playNotificationSound, vibrate } from "@/features/session-timer/application/sounds";
 import {
   transitionBlock,
@@ -22,6 +26,7 @@ export interface RuntimeBlockInput extends RuntimeBlock {
   name: string;
   color: string;
   categoryId: string;
+  soloId: string | null;
   actualDurationSeconds: number;
   note: string | null;
   status: SessionBlockStatus;
@@ -80,7 +85,10 @@ export function useSessionRuntime({
     // se movió mientras estuvo en pausa. Así una pausa sobrevive a recargar
     // la página o a volver más tarde desde Inicio.
     if (block?.pausedRemainingSeconds != null) {
-      const elapsedSeconds = Math.max(0, block.plannedDurationSeconds - block.pausedRemainingSeconds);
+      const elapsedSeconds = Math.max(
+        0,
+        block.plannedDurationSeconds - block.pausedRemainingSeconds,
+      );
       const startedAt = new Date(nowAtMount.getTime() - elapsedSeconds * 1000);
       return { index, startedAt, alreadyAwaiting: false, pausedAt: nowAtMount };
     }
@@ -340,13 +348,16 @@ export function useSessionRuntime({
 
     setActiveBlockStartedAt(newStartedAt);
     setPausedAt(null);
-    void resumeActiveBlock(sessionId, activeBlock.id, newStartedAt.toISOString(), remainingSeconds).catch(
-      (error: unknown) => {
-        if (reloadIfStaleVersion(error)) return;
-        console.error("No se pudo reanudar la fase", error);
-        setErrorMessage(t("resumeError"));
-      },
-    );
+    void resumeActiveBlock(
+      sessionId,
+      activeBlock.id,
+      newStartedAt.toISOString(),
+      remainingSeconds,
+    ).catch((error: unknown) => {
+      if (reloadIfStaleVersion(error)) return;
+      console.error("No se pudo reanudar la fase", error);
+      setErrorMessage(t("resumeError"));
+    });
   }
 
   /** Añade una fase nueva entre las que quedan por hacer — se llama desde la
@@ -367,6 +378,7 @@ export function useSessionRuntime({
       name: created.name,
       color: created.color,
       categoryId: created.categoryId,
+      soloId: created.soloId,
       plannedDurationSeconds: created.plannedDurationSeconds,
       actualDurationSeconds: 0,
       note: null,

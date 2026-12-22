@@ -1,4 +1,11 @@
-import type { CategoryId, SessionBlockId, SessionId, TemplateId, UserId } from "@/core/domain/ids";
+import type {
+  CategoryId,
+  SessionBlockId,
+  SessionId,
+  SoloId,
+  TemplateId,
+  UserId,
+} from "@/core/domain/ids";
 
 export type SessionStatus = "in_progress" | "completed" | "abandoned";
 export type SessionBlockStatus = "pending" | "active" | "completed" | "skipped";
@@ -7,6 +14,8 @@ export interface SessionBlock {
   id: SessionBlockId;
   sessionId: SessionId;
   categoryId: CategoryId;
+  /** El solo de Probespiel Room que se practica en esta fase, si es uno. */
+  soloId: SoloId | null;
   name: string;
   color: string;
   position: number;

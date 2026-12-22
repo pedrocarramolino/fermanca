@@ -1,9 +1,10 @@
-import type { CategoryId, TemplateBlockId, TemplateId, UserId } from "@/core/domain/ids";
+import type { CategoryId, SoloId, TemplateBlockId, TemplateId, UserId } from "@/core/domain/ids";
 
 export interface TemplateBlock {
   id: TemplateBlockId;
   templateId: TemplateId;
   categoryId: CategoryId;
+  soloId: SoloId | null;
   name: string;
   durationSeconds: number;
   /** Copiado de la categoría al crear el bloque; editable después. */

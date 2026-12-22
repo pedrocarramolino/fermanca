@@ -14,10 +14,13 @@ import {
 import { accentHue } from "@/features/settings/lib/accent-presets";
 import { SupabaseCategoryRepository } from "@/core/infrastructure/supabase/repositories/category-repository";
 import { SupabaseTemplateRepository } from "@/core/infrastructure/supabase/repositories/template-repository";
+import { SupabaseProbespielRepository } from "@/core/infrastructure/supabase/repositories/probespiel-repository";
 import { SupabaseSessionRepository } from "@/core/infrastructure/supabase/repositories/session-repository";
 import { SupabaseWeeklyGoalRepository } from "@/core/infrastructure/supabase/repositories/weekly-goal-repository";
+import { activeEvents } from "@/core/domain/probespiel";
+import { ProbespielHomeCard } from "@/features/probespiel/components/home-card";
 import { currentWeekStartKey, weeklyPractice } from "@/core/domain/weekly-goal";
-import { calendarDay, mondayOf, startOfDay } from "@/core/domain/calendar-day";
+import { calendarDay, dayKey, mondayOf, startOfDay } from "@/core/domain/calendar-day";
 import { WeeklyGoalCard } from "@/features/weekly-goals/components/weekly-goal-card";
 import { ActiveSessionCard } from "@/features/session-timer/components/active-session-card";
 import { PulsoWidget } from "@/features/pulso/components/pulso-widget";
@@ -29,7 +32,11 @@ const RECENT_SESSIONS_PREVIEW = 3;
  * sola consulta barata, no todo el historial. */
 const PULSO_SIGNAL_SESSIONS = 60;
 
-export default async function Home() {
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ solos?: string | string[] }>;
+}) {
   const { supabase, userId } = await getAuthenticatedUser();
 
   // Sin sesión, "/" es la única página con contenido público de verdad que
@@ -42,6 +49,7 @@ export default async function Home() {
 
   const categoryRepo = new SupabaseCategoryRepository(supabase);
   const templateRepo = new SupabaseTemplateRepository(supabase);
+  const probespielRepo = new SupabaseProbespielRepository(supabase);
   const sessionRepo = new SupabaseSessionRepository(supabase);
   const weeklyGoalRepo = new SupabaseWeeklyGoalRepository(supabase);
   const timeZone = await getTimeZone();
@@ -58,6 +66,9 @@ export default async function Home() {
     latestGoal,
     pulsoSessions,
     weekSessions,
+    solos,
+    events,
+    params,
   ] = await Promise.all([
     categoryRepo.listAvailable(userId),
     templateRepo.listByOwner(userId),
@@ -72,11 +83,24 @@ export default async function Home() {
     // pedía después, solo si lo había, y añadía una vuelta entera a la
     // base de datos antes de poder pintar Inicio.
     sessionRepo.listByOwner(userId, { from: weekStart }),
+    // Un fallo aquí no puede dejar a nadie sin Inicio.
+    probespielRepo.listSolos(userId).catch(() => []),
+    probespielRepo.listEvents(userId).catch(() => []),
+    searchParams,
   ]);
 
   // El objetivo es de una semana concreta: el lunes el último ya no vale,
   // pero sirve para ofrecer repetirlo.
   const weeklyGoal = latestGoal?.weekStart === weekStartKey ? latestGoal : null;
+
+  // "Practicar" en Probespiel Room: /?solos=id,id trae esas fases puestas.
+  const practiceSolos = [...new Set(String(params.solos ?? "").split(","))].flatMap(
+    (id) => solos.find((solo) => solo.id === id) ?? [],
+  );
+
+  // Uno que ya pasó y sigue sin archivar no es "lo próximo".
+  const nextEvent =
+    activeEvents(events, today).find((event) => !event.date || event.date >= dayKey(today)) ?? null;
 
   const pulsoSignals = buildPulsoSignals(pulsoSessions, categories, now, timeZone);
 
@@ -101,7 +125,15 @@ export default async function Home() {
 
       {activeSession && <ActiveSessionCard session={activeSession} />}
 
-      <SessionBuilder initialCategories={categories} initialTemplates={templates} />
+      <ProbespielHomeCard event={nextEvent} solos={solos} today={today} />
+
+      <SessionBuilder
+        key={practiceSolos.map((solo) => solo.id).join()}
+        initialCategories={categories}
+        initialTemplates={templates}
+        solos={solos}
+        practiceSolos={practiceSolos}
+      />
 
       <p className="text-muted-foreground text-center text-xs">
         {tCommon("footerCredit", { year: new Date().getFullYear() })}
