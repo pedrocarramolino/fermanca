@@ -56,7 +56,7 @@ function Picker({
           placeholder={t("search")}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          className="h-9"
+          className="h-11 px-3"
         />
       )}
       {visible.length === 0 ? (

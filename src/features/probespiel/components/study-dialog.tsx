@@ -72,7 +72,7 @@ export function StudyDialog({
             type="datetime-local"
             required
             defaultValue={localDateTime(editing?.at ?? new Date())}
-            className="h-9"
+            className="h-11 px-3"
           />
         </Field>
       )}
@@ -85,11 +85,12 @@ export function StudyDialog({
           min={1}
           max={1440}
           defaultValue={editing?.minutes ?? ""}
-          className="h-9 w-28"
+          className="h-11 w-28 px-3"
         />
       </Field>
       <Field id="study-notes" label={t("notesOptional")}>
         <Textarea
+          className="px-3 py-2.5"
           id="study-notes"
           name="notes"
           maxLength={5000}

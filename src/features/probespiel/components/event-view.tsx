@@ -245,7 +245,7 @@ export function EventView({
         </div>
       </Section>
 
-      <div className="border-foreground/10 flex flex-wrap gap-2 border-t pt-4">
+      <div className="border-foreground/10 flex flex-wrap gap-x-1 border-t pt-3 *:mr-2.5 *:-ml-2.5 *:h-10">
         <Button variant="ghost" size="sm" onClick={() => setDialog("edit")}>
           <Pencil className="size-4" aria-hidden />
           {t("edit")}

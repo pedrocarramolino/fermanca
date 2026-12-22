@@ -31,7 +31,7 @@ export function Field({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1.5">
+    <div className="flex min-w-0 flex-col gap-2">
       <Label htmlFor={id}>{label}</Label>
       {children}
     </div>
@@ -111,14 +111,18 @@ export function FormDialog({
                 type="button"
                 variant="outline"
                 disabled={isPending}
-                className="sm:mr-auto"
+                className="h-11 rounded-full px-5 sm:mr-auto"
                 onClick={() => run(onDelete)}
               >
                 <Trash2 className="size-4" aria-hidden />
                 {t("delete")}
               </Button>
             )}
-            <Button type="submit" disabled={isPending || submitDisabled}>
+            <Button
+              type="submit"
+              className="h-11 rounded-full px-6 font-bold"
+              disabled={isPending || submitDisabled}
+            >
               {isPending ? t("saving") : (submitLabel ?? t("save"))}
             </Button>
           </DialogFooter>
@@ -157,6 +161,7 @@ export function ConfirmDialog({
             type="button"
             variant="destructive"
             disabled={isPending}
+            className="h-11 rounded-full px-6"
             onClick={() =>
               startTransition(async () => {
                 try {

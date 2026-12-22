@@ -16,15 +16,15 @@ export function EventNoticeHint() {
   const [isPending, startTransition] = useTransition();
   if (status !== "unsubscribed") return null;
   return (
-    <Card className="fm-pop-soft flex-row items-center gap-3 rounded-2xl p-3.5">
+    <Card className="fm-pop-soft flex-row flex-wrap items-center gap-3 rounded-2xl p-3.5">
       <BellRing className="text-primary size-5 shrink-0" aria-hidden />
-      <p className="min-w-0 flex-1 text-sm" role={failed ? "alert" : undefined}>
+      <p className="min-w-40 flex-1 text-sm" role={failed ? "alert" : undefined}>
         {failed ? t("notices.blocked") : t("notices.hint")}
       </p>
       {!failed && (
         <Button
           size="sm"
-          className="rounded-full px-4"
+          className="h-9 rounded-full px-4 max-[359px]:w-full"
           disabled={isPending}
           onClick={() =>
             startTransition(async () => {
