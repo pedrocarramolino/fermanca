@@ -96,7 +96,7 @@ export function EventStage({
             <p className="mt-1 text-sm text-balance break-words text-white/80">
               {/* Cada dato entero en su línea: "11 ene 2027" no se parte. */}
               {(eventDetails(event, locale) || t("stage.noDate"))
-                .split(" · ")
+                .split("\u00a0· ")
                 .map((part, index, parts) => (
                   <Fragment key={index}>
                     {index > 0 && " "}

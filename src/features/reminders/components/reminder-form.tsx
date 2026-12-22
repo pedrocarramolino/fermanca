@@ -50,7 +50,7 @@ export function ReminderForm({ onCreated }: { onCreated: (reminder: Reminder) =>
             type="time"
             value={time}
             onChange={(event) => setTime(event.target.value)}
-            className="w-32"
+            className="h-10 w-32"
           />
         </div>
 
@@ -72,7 +72,12 @@ export function ReminderForm({ onCreated }: { onCreated: (reminder: Reminder) =>
           </div>
         </div>
 
-        <Button type="button" onClick={handleCreate} disabled={isPending || days.length === 0}>
+        <Button
+          type="button"
+          className="h-11"
+          onClick={handleCreate}
+          disabled={isPending || days.length === 0}
+        >
           {isPending ? t("form.adding") : t("form.add")}
         </Button>
       </CardContent>

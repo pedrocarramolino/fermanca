@@ -12,12 +12,13 @@ import { useRelativeDay } from "@/features/probespiel/components/use-relative-da
 import { formatCalendarDate } from "@/lib/format-date";
 import { cn } from "@/lib/utils";
 
-/** "Prueba de orquesta · 11 ene 2027, 10:30 · Auditorio" */
+/** "Prueba de orquesta · 11 ene 2027, 10:30 · Auditorio". El espacio duro
+ * evita que una línea empiece por "·". */
 export function eventDetails(event: ProbespielEvent, locale: Locale): string {
   const when = event.date
     ? [formatCalendarDate(event.date, locale), event.time].filter(Boolean).join(", ")
     : null;
-  return [event.type, when, event.place].filter(Boolean).join(" · ");
+  return [event.type, when, event.place].filter(Boolean).join("\u00a0· ");
 }
 
 export function EventCard({

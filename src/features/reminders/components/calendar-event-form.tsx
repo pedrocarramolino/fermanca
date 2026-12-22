@@ -74,6 +74,7 @@ export function CalendarEventForm({ onCreated }: { onCreated: (event: CalendarEv
             value={title}
             onChange={(event) => setTitle(event.target.value)}
             placeholder={t("form.namePlaceholder")}
+            className="h-10"
           />
         </div>
 
@@ -85,7 +86,7 @@ export function CalendarEventForm({ onCreated }: { onCreated: (event: CalendarEv
             value={date}
             min={todayLocalKey()}
             onChange={(event) => setDate(event.target.value)}
-            className="w-44"
+            className="h-10 w-44"
           />
         </div>
 
@@ -111,7 +112,7 @@ export function CalendarEventForm({ onCreated }: { onCreated: (event: CalendarEv
                 value={notifyAt}
                 min={nowLocalDateTimeKey()}
                 onChange={(event) => setNotifyAt(event.target.value)}
-                className="w-full sm:w-60"
+                className="h-10 w-full sm:w-60"
               />
             </div>
           )}
@@ -121,6 +122,7 @@ export function CalendarEventForm({ onCreated }: { onCreated: (event: CalendarEv
 
         <Button
           type="button"
+          className="h-11"
           onClick={handleCreate}
           disabled={isPending || !title.trim() || !date || !notifyValid}
         >

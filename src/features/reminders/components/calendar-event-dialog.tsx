@@ -132,6 +132,7 @@ function CalendarEventDialogContent({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder={t("form.namePlaceholder")}
+            className="h-10"
           />
         </div>
 
@@ -143,7 +144,7 @@ function CalendarEventDialogContent({
             value={date}
             min={todayLocalKey()}
             onChange={(e) => setDate(e.target.value)}
-            className="w-44"
+            className="h-10 w-44"
           />
         </div>
 
@@ -169,7 +170,7 @@ function CalendarEventDialogContent({
                 value={notifyAt}
                 min={nowLocalDateTimeKey()}
                 onChange={(e) => setNotifyAt(e.target.value)}
-                className="w-full sm:w-60"
+                className="h-10 w-full sm:w-60"
               />
             </div>
           )}
@@ -184,12 +185,17 @@ function CalendarEventDialogContent({
           variant="outline"
           disabled={isPending}
           onClick={() => setConfirmingDelete(true)}
-          className="sm:mr-auto"
+          className="h-11 sm:mr-auto"
         >
           <Trash2 className="size-4" />
           {t("list.delete")}
         </Button>
-        <Button type="button" disabled={isPending || !title.trim() || !date || !notifyValid} onClick={handleSave}>
+        <Button
+          type="button"
+          disabled={isPending || !title.trim() || !date || !notifyValid}
+          className="h-11"
+          onClick={handleSave}
+        >
           {isSaving ? t("dialog.saving") : t("dialog.save")}
         </Button>
       </DialogFooter>

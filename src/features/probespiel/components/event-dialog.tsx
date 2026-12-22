@@ -52,7 +52,7 @@ export function EventDialog({
           maxLength={120}
           placeholder={t("eventForm.namePlaceholder")}
           defaultValue={editing?.name}
-          className="h-9"
+          className="h-11 px-3"
         />
       </Field>
       <Field id="event-type" label={t("eventForm.type")}>
@@ -63,7 +63,7 @@ export function EventDialog({
           maxLength={60}
           placeholder={types[0]}
           defaultValue={editing?.type ?? ""}
-          className="h-9"
+          className="h-11 px-3"
         />
         <datalist id="event-types">
           {types.map((type) => (
@@ -71,14 +71,14 @@ export function EventDialog({
           ))}
         </datalist>
       </Field>
-      <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-2">
+      <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-3">
         <Field id="event-date" label={t("eventForm.date")}>
           <Input
             id="event-date"
             name="date"
             type="date"
             defaultValue={editing?.date ?? ""}
-            className="h-9"
+            className="h-11 px-3"
           />
         </Field>
         <Field id="event-time" label={t("eventForm.time")}>
@@ -87,11 +87,11 @@ export function EventDialog({
             name="time"
             type="time"
             defaultValue={editing?.time ?? ""}
-            className="h-9"
+            className="h-11 px-3"
           />
         </Field>
       </div>
-      <div className="flex items-center justify-between gap-4">
+      <div className="border-input flex min-h-12 items-center justify-between gap-4 rounded-lg border px-3 py-2.5">
         <Label htmlFor="event-notify" className="leading-snug">
           {t("notices.toggle")}
         </Label>
@@ -104,11 +104,12 @@ export function EventDialog({
           autoCapitalize="words"
           maxLength={200}
           defaultValue={editing?.place ?? ""}
-          className="h-9"
+          className="h-11 px-3"
         />
       </Field>
       <Field id="event-notes" label={t("notesOptional")}>
         <Textarea
+          className="px-3 py-2.5"
           id="event-notes"
           name="notes"
           maxLength={5000}
