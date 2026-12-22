@@ -284,8 +284,7 @@
 }
 
 /* Barra de abajo (bottom-nav.tsx): la píldora en modo "lente" de cristal
-   mientras viaja a otra pestaña, con el borde irisado de la Liquid Glass
-   de iOS, y una animación propia del icono al activarse. */
+   mientras viaja a otra pestaña, y una animación propia del icono al activarse. */
 .fm-nav-lens {
   background: rgb(255 255 255 / 0.32);
   box-shadow:
@@ -297,29 +296,6 @@
 }
 .dark .fm-nav-lens {
   background: rgb(255 255 255 / 0.12);
-}
-.fm-nav-lens::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1.5px;
-  background: conic-gradient(
-    from 200deg,
-    rgb(255 255 255 / 0.9),
-    oklch(0.8 0.17 25),
-    oklch(0.9 0.17 95),
-    oklch(0.85 0.16 160),
-    oklch(0.78 0.14 230),
-    oklch(0.72 0.18 300),
-    rgb(255 255 255 / 0.9)
-  );
-  mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  -webkit-mask-composite: xor;
-  opacity: 0.8;
 }
 @media (prefers-reduced-motion: no-preference) {
   .fm-nav-home svg {
