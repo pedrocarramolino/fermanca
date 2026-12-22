@@ -180,11 +180,16 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    /* Sin fondo propio a propósito: el color base va en <html>. Como <html>
+       tiene fondo (también en LAUNCH_CRITICAL_CSS), uno en <body> ya no se
+       extendería a toda la página, sino que se pintaría ENCIMA de las capas
+       con z-index -1: la luz ambiental, la decoración de temporada y el
+       verde de la sesión, que se quedaba con texto blanco sobre blanco. */
+    @apply text-foreground;
     /* La barra de estado de iOS es transparente (ver statusBarStyle en
        layout.tsx) — este padding empuja el contenido por debajo del
        notch/Dynamic Island sin dejar un hueco del color equivocado, ya que
-       el fondo de body (correcto según el tema) sigue llegando hasta arriba
+       el fondo de html (correcto según el tema) sigue llegando hasta arriba
        del todo. env() vale 0 en dispositivos sin notch, así que no cambia
        nada ahí. */
     padding-top: env(safe-area-inset-top, 0px);
@@ -200,7 +205,7 @@
     -webkit-tap-highlight-color: transparent;
   }
   html {
-    @apply font-sans;
+    @apply bg-background font-sans;
     /* Casi todo en la app (texto, padding, iconos, radios) está en rem, así
        que subir el tamaño de fuente raíz en pantallas grandes escala TODA la
        interfaz proporcionalmente, no solo el ancho del contenedor — sin esto,
