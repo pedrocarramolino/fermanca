@@ -97,7 +97,7 @@ algo con un golpe claro al principio, que coincida con el telón.
 
 ## Story de novedades (20 s), Instagram
 
-«Fermança estrena mucho» → el Inicio nuevo → el telón de Probespiel Room → la partitura → el simulacro
+«Lo nuevo de Fermança» → el Inicio nuevo → el telón de Probespiel Room → la partitura → el simulacro
 → fermanca.com. Pon el sticker de enlace debajo de «fermanca.com», en los últimos 3 segundos. Dura
 20 s, así que cabe en una sola story.
 
