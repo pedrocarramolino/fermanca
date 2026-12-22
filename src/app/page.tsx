@@ -44,27 +44,33 @@ export default async function Home() {
   const templateRepo = new SupabaseTemplateRepository(supabase);
   const sessionRepo = new SupabaseSessionRepository(supabase);
   const weeklyGoalRepo = new SupabaseWeeklyGoalRepository(supabase);
-  const [categories, templates, recentSessions, profile, settings, weeklyGoal, pulsoSessions] =
-    await Promise.all([
-      categoryRepo.listAvailable(userId),
-      templateRepo.listByOwner(userId),
-      sessionRepo.listByOwner(userId, { limit: RECENT_SESSIONS_PREVIEW }),
-      getCurrentUserProfile().catch(() => null),
-      // Ya lo pide el layout raíz y getCurrentUserSettings está cacheado por
-      // petición, así que esto no añade ninguna consulta.
-      getCurrentUserSettings().catch(() => null),
-      weeklyGoalRepo.getForWeek(userId, currentWeekStartKey(new Date())),
-      sessionRepo.listByOwner(userId, { limit: PULSO_SIGNAL_SESSIONS }),
-    ]);
+  const weekStart = mondayOf(new Date());
+  const [
+    categories,
+    templates,
+    recentSessions,
+    profile,
+    settings,
+    weeklyGoal,
+    pulsoSessions,
+    weekSessions,
+  ] = await Promise.all([
+    categoryRepo.listAvailable(userId),
+    templateRepo.listByOwner(userId),
+    sessionRepo.listByOwner(userId, { limit: RECENT_SESSIONS_PREVIEW }),
+    getCurrentUserProfile().catch(() => null),
+    // Ya lo pide el layout raíz y getCurrentUserSettings está cacheado por
+    // petición, así que esto no añade ninguna consulta.
+    getCurrentUserSettings().catch(() => null),
+    weeklyGoalRepo.getForWeek(userId, currentWeekStartKey(new Date())),
+    sessionRepo.listByOwner(userId, { limit: PULSO_SIGNAL_SESSIONS }),
+    // En paralelo con el resto aunque luego no haya objetivo: antes se
+    // pedía después, solo si lo había, y añadía una vuelta entera a la
+    // base de datos antes de poder pintar Inicio.
+    sessionRepo.listByOwner(userId, { from: weekStart }),
+  ]);
 
-  // Solo hace falta traer las sesiones de esta semana si hay un objetivo que
-  // comparar contra ellas.
-  const weeklyProgress = weeklyGoal
-    ? weeklyGoalProgress(
-        await sessionRepo.listByOwner(userId, { from: mondayOf(new Date()) }),
-        weeklyGoal,
-      )
-    : null;
+  const weeklyProgress = weeklyGoal ? weeklyGoalProgress(weekSessions, weeklyGoal) : null;
 
   const pulsoSignals = buildPulsoSignals(pulsoSessions, categories, new Date());
 

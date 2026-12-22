@@ -1,3 +1,4 @@
+import { LAUNCH_CRITICAL_CSS, LAUNCH_SCRIPT } from "@/components/launch-script";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Geist_Mono, Manrope } from "next/font/google";
@@ -161,6 +162,11 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        {/* Fondo del tema y splash decididos antes del primer pintado (ver
+            launch-script.ts): sin esto, en frío se veía un blanco hasta que
+            llegaba la hoja de estilos y el JS. */}
+        <style dangerouslySetInnerHTML={{ __html: LAUNCH_CRITICAL_CSS }} />
+        <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: LAUNCH_SCRIPT }} />
         {/* Evita el flash de tema incorrecto antes del primer pintado —
             reemplaza al script que antes inyectaba next-themes como elemento
             de React (ver theme-provider.tsx): ese vivía dentro del árbol que
