@@ -85,15 +85,14 @@ export function ReactionDetails({ reactions }: { reactions: ReactionSummary[] })
   }
 
   return (
-    <p className="text-muted-foreground flex flex-wrap items-baseline gap-x-1 text-xs">
-      {withNames.map((r, index) => {
+    <div className="text-muted-foreground flex flex-col gap-1 text-xs wrap-anywhere">
+      {withNames.map((r) => {
         const names = r.reactedByUsernames!;
         const isExpanded = expandedEmojis.has(r.emoji);
         const visible = isExpanded ? names : names.slice(0, MAX_REACTOR_NAMES);
         const extra = names.length - visible.length;
         return (
-          <span key={r.emoji}>
-            {index > 0 && <span className="mr-1">·</span>}
+          <p key={r.emoji}>
             {r.emoji} {visible.join(", ")}
             {extra > 0 && (
               <button
@@ -104,9 +103,9 @@ export function ReactionDetails({ reactions }: { reactions: ReactionSummary[] })
                 {t("andMore", { count: extra })}
               </button>
             )}
-          </span>
+          </p>
         );
       })}
-    </p>
+    </div>
   );
 }

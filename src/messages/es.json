@@ -1337,10 +1337,7 @@
       "title": "Él reparte las fases",
       "text": "Te propone un plan con sus fases y tiempos, que puedes retocar antes de empezar."
     },
-    "next": "Siguiente",
-    "try": "Probar Pulso",
-    "skip": "Cerrar el tutorial",
-    "progress": "Paso {step} de {total}"
+    "try": "Probar Pulso"
   },
   "MonthlyRecap": {
     "eyebrow": "{month} {year}",
@@ -1483,7 +1480,6 @@
     "cta": "Volver al inicio"
   },
   "Probespiel": {
-    "subtitle": "Solos, pasajes orquestales y preparación de pruebas.",
     "newEvent": "Crear evento",
     "newSolo": "Añadir solo",
     "logStudy": "Registrar estudio",
@@ -1494,15 +1490,8 @@
       "ready": "Preparado",
       "review": "Repasar"
     },
-    "statusPlural": {
-      "pending": "Pendientes",
-      "studying": "En estudio",
-      "ready": "Preparados"
-    },
     "statusOf": "Estado de {name}",
-    "myEvents": "Mis eventos",
     "archive": "Archivo ({count})",
-    "noEvents": "Crea carpetas para clases, pruebas de orquesta, audiciones o grabaciones.",
     "mySolos": "Todos mis solos",
     "noSolos": "Aún no has creado solos. Añade el primero y lleva la cuenta de cómo lo llevas.",
     "clearFilters": "Quitar filtros",
@@ -1628,6 +1617,50 @@
       "hint": "Activa las notificaciones y te aviso 14, 7 y 1 días antes con lo que te falta.",
       "enable": "Activar",
       "blocked": "No se han podido activar. Permítelas en los ajustes del navegador."
+    },
+    "add": "Añadir",
+    "otherEvents": "Otros eventos",
+    "stage": {
+      "curtain": "Se levanta el telón en",
+      "curtainToday": "Se levanta el telón",
+      "today": "¡Hoy!",
+      "days": "{count, plural, one {día} other {días}}",
+      "noDate": "Sin fecha todavía",
+      "addSolos": "Añadir solos",
+      "mock": "Simulacro",
+      "emptyTitle": "Tu próxima prueba, en el escenario",
+      "emptyText": "Crea un evento con su fecha y verás cuánto falta y qué solos te quedan."
+    },
+    "staff": {
+      "title": "Tu partitura",
+      "hint": "Cuanto más arriba, más preparado.",
+      "today": "Hoy toca"
+    }
+  },
+  "Tour": {
+    "next": "Siguiente",
+    "skip": "Cerrar el tutorial",
+    "progress": "Paso {step} de {total}"
+  },
+  "ProbespielTour": {
+    "intro": {
+      "title": "Nuevo: Probespiel Room",
+      "text": "Prepara aquí tus pruebas y audiciones: los solos que te piden, cómo los llevas y cuántos días te quedan."
+    },
+    "enter": "Entrar",
+    "create": "Crear mi evento",
+    "done": "Entendido",
+    "add": {
+      "title": "Todo empieza aquí",
+      "text": "Crea el evento de tu prueba, añade los solos que te piden y apunta lo que estudies por tu cuenta."
+    },
+    "stage": {
+      "title": "Practica o ponte a prueba",
+      "text": "Aquí verás cuánto falta. Practica lo pendiente o haz un simulacro: los solos en orden aleatorio, como detrás de la cortina."
+    },
+    "staff": {
+      "title": "Tus solos son notas",
+      "text": "Cuanto más arriba, más preparado. Toca una para practicarla o cambiarla de línea."
     }
   }
 }

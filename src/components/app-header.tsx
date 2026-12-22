@@ -1,13 +1,14 @@
 import Link from "next/link";
-import { Bell, CircleUserRound, Newspaper, Settings } from "lucide-react";
+import { Bell, CircleUserRound, Settings } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 import { AnnouncementsQuickView } from "@/features/community/components/announcements-quick-view";
+import { HeaderFeedLink } from "@/components/header-feed-link";
 import { AppLogo } from "@/components/app-logo";
 
 export async function AppHeader() {
-  const [t, tNav] = await Promise.all([getTranslations("Common"), getTranslations("Nav")]);
+  const t = await getTranslations("Common");
 
   return (
     <header className="glass:bg-[color-mix(in_oklch,var(--background)_calc(var(--glass-alpha-light,70%)_-_20%),transparent)] glass:[backdrop-filter:blur(var(--glass-blur,40px))_saturate(1.7)_url(#liquid-glass-distortion)] glass:[-webkit-backdrop-filter:blur(var(--glass-blur,40px))_saturate(1.7)] glass:-mx-3 glass:rounded-2xl glass:px-3 glass:py-2 flex items-center justify-between">
@@ -17,15 +18,7 @@ export async function AppHeader() {
         <span className="max-[359px]:sr-only">{siteConfig.name}</span>
       </span>
       <div className="flex items-center gap-2 max-[419px]:gap-1">
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={tNav("feed")}
-          render={<Link href="/feed" />}
-          nativeButton={false}
-        >
-          <Newspaper className="size-4" />
-        </Button>
+        <HeaderFeedLink />
         <AnnouncementsQuickView />
         <Button
           variant="ghost"

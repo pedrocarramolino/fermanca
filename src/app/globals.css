@@ -610,6 +610,47 @@ body::before {
     transform: none;
   }
 }
+/* Telón de Probespiel Room: se abre al entrar y se queda recogido a los
+   lados. El degradado son los pliegues, que se aprietan al recogerse. */
+.fm-curtain {
+  pointer-events: none;
+  z-index: 1;
+  background:
+    linear-gradient(transparent, rgb(0 0 0 / 0.35)),
+    repeating-linear-gradient(
+      90deg,
+      oklch(0.24 0.045 185) 0 12px,
+      oklch(0.47 0.095 183) 26px,
+      oklch(0.24 0.045 185) 40px
+    );
+  transform: scaleX(0.12);
+  animation: fm-curtain 1.3s cubic-bezier(0.6, 0, 0.2, 1) 0.15s backwards;
+}
+@keyframes fm-curtain {
+  from {
+    transform: scaleX(1.01);
+  }
+}
+.fm-spotlight {
+  animation: fm-spotlight 0.9s ease-out 0.9s backwards;
+}
+@keyframes fm-spotlight {
+  from {
+    opacity: 0;
+  }
+}
+/* Anillo de los tutoriales: late hacia fuera sin deformar lo que rodea. */
+.fm-tour-ring {
+  animation: fm-tour-ring 1.6s ease-out infinite;
+}
+@keyframes fm-tour-ring {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in oklch, var(--primary) 45%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 14px transparent;
+  }
+}
 @keyframes fm-pop-in {
   0% {
     opacity: 0;
