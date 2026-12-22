@@ -9,6 +9,9 @@ export interface NewWeeklyGoal {
 
 export interface WeeklyGoalRepository {
   getForWeek(ownerId: UserId, weekStart: string): Promise<WeeklyGoal | null>;
+  /** El objetivo más reciente hasta esa semana incluida: el de esta semana si
+   * lo hay, y si no el último que se puso (para ofrecer repetirlo). */
+  getLatestUpTo(ownerId: UserId, weekStart: string): Promise<WeeklyGoal | null>;
   /** Crea el objetivo de esa semana o actualiza sus objetivos si ya existía. */
   upsert(ownerId: UserId, input: NewWeeklyGoal): Promise<WeeklyGoal>;
   setCompleted(id: WeeklyGoalId, ownerId: UserId, completed: boolean): Promise<WeeklyGoal>;

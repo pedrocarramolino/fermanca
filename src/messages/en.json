@@ -357,7 +357,10 @@
       "save": "Save goal",
       "saving": "Saving…",
       "cancel": "Cancel",
-      "saveError": "Couldn't save the goal. Please try again."
+      "saveError": "Couldn't save the goal. Please try again.",
+      "hoursLess": "One hour less",
+      "hoursMore": "One hour more",
+      "perDay": "About {time} each day you practice"
     },
     "weekLabel": "Week",
     "hoursOf": "of {target}",
@@ -366,7 +369,14 @@
     "streakLabel": "Streak",
     "streakDays": "{count, plural, one {day in a row} other {days in a row}}",
     "daysLabelShort": "Days",
-    "editGoal": "Edit goal"
+    "editGoal": "Edit goal",
+    "practicedThisWeek": "Practiced this week",
+    "noGoalTitle": "Set a goal for this week",
+    "noGoalPrevious": "Your last one: {days, plural, one {# day} other {# days}} · {hours}",
+    "noGoalHint": "Choose how many days and hours you want to practice.",
+    "repeatGoal": "Repeat",
+    "changeGoal": "Change",
+    "setGoal": "Choose a goal"
   },
   "SessionBuilder": {
     "title": "Practice session",

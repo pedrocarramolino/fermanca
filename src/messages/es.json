@@ -357,7 +357,10 @@
       "save": "Guardar objetivo",
       "saving": "Guardando…",
       "cancel": "Cancelar",
-      "saveError": "No se pudo guardar el objetivo. Inténtalo de nuevo."
+      "saveError": "No se pudo guardar el objetivo. Inténtalo de nuevo.",
+      "hoursLess": "Una hora menos",
+      "hoursMore": "Una hora más",
+      "perDay": "Unos {time} cada día que practiques"
     },
     "weekLabel": "Semana",
     "hoursOf": "de {target}",
@@ -366,7 +369,14 @@
     "streakLabel": "Racha",
     "streakDays": "{count, plural, one {día seguido} other {días seguidos}}",
     "daysLabelShort": "Días",
-    "editGoal": "Editar objetivo"
+    "editGoal": "Editar objetivo",
+    "practicedThisWeek": "Practicado esta semana",
+    "noGoalTitle": "Ponte un objetivo para esta semana",
+    "noGoalPrevious": "El último: {days, plural, one {# día} other {# días}} · {hours}",
+    "noGoalHint": "Elige cuántos días y horas quieres practicar.",
+    "repeatGoal": "Repetir",
+    "changeGoal": "Cambiar",
+    "setGoal": "Elegir objetivo"
   },
   "SessionBuilder": {
     "title": "Sesión de práctica",

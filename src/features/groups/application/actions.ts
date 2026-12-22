@@ -14,6 +14,7 @@ import {
   currentWeekStartKey,
   isValidWeeklyGoalTarget,
   weeklyGoalProgress,
+  weeklyPractice,
   type WeeklyGoalProgress,
 } from "@/core/domain/weekly-goal";
 import { mondayOf } from "@/core/domain/streaks";
@@ -317,7 +318,7 @@ export async function getGroupDetail(groupId: string): Promise<GroupDetail> {
     if (goal) {
       const sessionRepo = new SupabaseSessionRepository(client);
       const mySessions = await sessionRepo.listByOwner(userId, { from: mondayOf(now) });
-      const progress = weeklyGoalProgress(mySessions, goal);
+      const progress = weeklyGoalProgress(weeklyPractice(mySessions), goal);
       const myCompletion = await repo.hasCompletedWeeklyGoal(goal.id, userId);
       weeklyGoal = {
         id: goal.id,

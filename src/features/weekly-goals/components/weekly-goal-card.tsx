@@ -8,7 +8,7 @@ import { CheckCircle2, Flame, Pencil, Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDurationShort } from "@/core/domain/duration";
-import { parseWeeklyGoalHours } from "@/core/domain/weekly-goal";
+import { parseWeeklyGoalHours, weeklyGoalProgress } from "@/core/domain/weekly-goal";
 import {
   GoalTargetFields,
   hoursToText,
@@ -18,7 +18,7 @@ import {
   setWeeklyGoalCompleted,
 } from "@/features/weekly-goals/application/actions";
 import { ShareWeeklyGoalButton } from "@/features/weekly-goals/components/share-weekly-goal-button";
-import type { WeeklyGoal, WeeklyGoalProgress } from "@/core/domain/weekly-goal";
+import type { WeeklyGoal, WeeklyPractice } from "@/core/domain/weekly-goal";
 
 const DEFAULT_TARGET_DAYS = 5;
 const DEFAULT_TARGET_HOURS = 10;
@@ -31,36 +31,41 @@ const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
 /**
  * Inicio, arriba: el objetivo semanal en "widgets" (rediseño de diciembre
  * de 2026). Un anillo grande con las horas, y al lado la racha y los días
- * practicados. Al editar vuelve a ser una tarjeta con el formulario.
+ * practicados. Sin objetivo (cada lunes, o quien nunca puso uno) los widgets
+ * salen igual con lo practicado, y debajo se ofrece repetir el último o
+ * elegir uno. El formulario solo aparece al pedirlo.
  */
 export function WeeklyGoalCard({
   initialGoal,
-  progress,
+  previousGoal,
+  practice,
   streakDays,
 }: {
   initialGoal: WeeklyGoal | null;
-  progress: WeeklyGoalProgress | null;
+  /** El último objetivo puesto, si el de esta semana aún no existe. */
+  previousGoal: WeeklyGoal | null;
+  practice: WeeklyPractice;
   streakDays: number;
 }) {
   const t = useTranslations("WeeklyGoal");
   const router = useRouter();
   const [goal, setGoal] = useState(initialGoal);
-  const [editing, setEditing] = useState(!initialGoal);
-  const [days, setDays] = useState(initialGoal?.targetDays ?? DEFAULT_TARGET_DAYS);
+  const [editing, setEditing] = useState(false);
+  const suggestion = initialGoal ?? previousGoal;
+  const [days, setDays] = useState(suggestion?.targetDays ?? DEFAULT_TARGET_DAYS);
   const locale = useLocale();
   const [hoursText, setHoursText] = useState(() =>
-    hoursToText(initialGoal ? initialGoal.targetSeconds / 3600 : DEFAULT_TARGET_HOURS, locale),
+    hoursToText(suggestion ? suggestion.targetSeconds / 3600 : DEFAULT_TARGET_HOURS, locale),
   );
   const hours = parseWeeklyGoalHours(hoursText);
   const [isPending, startTransition] = useTransition();
   const [saveError, setSaveError] = useState<string | null>(null);
 
-  function handleSave() {
-    if (hours === null) return;
+  function save(targetDays: number, targetHours: number) {
     setSaveError(null);
     startTransition(async () => {
       try {
-        const saved = await saveWeeklyGoal(days, hours);
+        const saved = await saveWeeklyGoal(targetDays, targetHours);
         setGoal(saved);
         setEditing(false);
         router.refresh();
@@ -68,6 +73,15 @@ export function WeeklyGoalCard({
         setSaveError(t("form.saveError"));
       }
     });
+  }
+
+  // Cancelar descarta lo tocado: al volver a abrir sale lo guardado.
+  function handleCancel() {
+    const base = goal ?? previousGoal;
+    setDays(base?.targetDays ?? DEFAULT_TARGET_DAYS);
+    setHoursText(hoursToText(base ? base.targetSeconds / 3600 : DEFAULT_TARGET_HOURS, locale));
+    setSaveError(null);
+    setEditing(false);
   }
 
   function handleMarkCompleted() {
@@ -88,7 +102,7 @@ export function WeeklyGoalCard({
             {t("title")}
           </CardTitle>
         </CardHeader>
-        <CardContent className="flex flex-col gap-3">
+        <CardContent className="flex flex-col gap-4">
           <GoalTargetFields
             idPrefix="goal"
             days={days}
@@ -100,29 +114,32 @@ export function WeeklyGoalCard({
           />
           {saveError && <p className="text-destructive text-sm">{saveError}</p>}
           <div className="flex gap-2">
-            <Button type="button" onClick={handleSave} disabled={isPending || hours === null}>
+            <Button
+              type="button"
+              variant="outline"
+              className="h-11 rounded-full px-3.5 sm:px-5"
+              onClick={handleCancel}
+              disabled={isPending}
+            >
+              {t("form.cancel")}
+            </Button>
+            <Button
+              type="button"
+              className="h-11 min-w-0 flex-1 rounded-full"
+              onClick={() => hours !== null && save(days, hours)}
+              disabled={isPending || hours === null}
+            >
               {isPending ? t("form.saving") : t("form.save")}
             </Button>
-            {goal && (
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setEditing(false)}
-                disabled={isPending}
-              >
-                {t("form.cancel")}
-              </Button>
-            )}
           </div>
         </CardContent>
       </Card>
     );
   }
 
-  if (!goal || !progress) return null;
-
-  const remainingSeconds = Math.max(0, goal.targetSeconds - progress.practicedSeconds);
-  const ringFill = (progress.secondsPercentage / 100) * RING_LENGTH;
+  const progress = goal ? weeklyGoalProgress(practice, goal) : null;
+  const ringFill = ((progress?.secondsPercentage ?? 0) / 100) * RING_LENGTH;
+  const dayDots = goal?.targetDays ?? 7;
 
   return (
     <section aria-labelledby="weekly-goal-title" className="flex flex-col gap-3">
@@ -139,16 +156,18 @@ export function WeeklyGoalCard({
             >
               {t("weekLabel")}
             </h2>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              className="-mt-1.5 -mr-1.5"
-              aria-label={t("editGoal")}
-              onClick={() => setEditing(true)}
-            >
-              <Pencil className="size-3.5" aria-hidden />
-            </Button>
+            {goal && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                className="-mt-1.5 -mr-1.5"
+                aria-label={t("editGoal")}
+                onClick={() => setEditing(true)}
+              >
+                <Pencil className="size-3.5" aria-hidden />
+              </Button>
+            )}
           </div>
           <div className="relative mx-auto mt-2 aspect-square w-full max-w-36 sm:max-w-32">
             <svg viewBox="0 0 120 120" className="size-full -rotate-90" aria-hidden>
@@ -160,34 +179,48 @@ export function WeeklyGoalCard({
                 strokeWidth={RING_STROKE}
                 className="stroke-foreground/8"
               />
-              <circle
-                cx="60"
-                cy="60"
-                r={RING_RADIUS}
-                fill="none"
-                strokeWidth={RING_STROKE}
-                strokeLinecap="round"
-                className="fm-ring-fill stroke-primary"
-                strokeDasharray={`${ringFill} ${RING_LENGTH}`}
-                style={{ "--ring-fill": ringFill } as React.CSSProperties}
-              />
+              {ringFill > 0 && (
+                <circle
+                  cx="60"
+                  cy="60"
+                  r={RING_RADIUS}
+                  fill="none"
+                  strokeWidth={RING_STROKE}
+                  strokeLinecap="round"
+                  className="fm-ring-fill stroke-primary"
+                  strokeDasharray={`${ringFill} ${RING_LENGTH}`}
+                  style={{ "--ring-fill": ringFill } as React.CSSProperties}
+                />
+              )}
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span className="fm-pop-in text-2xl leading-none font-extrabold tracking-tight tabular-nums [animation-delay:500ms]">
-                {progress.secondsPercentage}%
-              </span>
-              <span className="mt-1 text-xs leading-tight font-bold tabular-nums">
-                {formatDurationShort(progress.practicedSeconds)}
-              </span>
-              <span className="text-muted-foreground text-[11px] leading-tight font-semibold">
-                {t("hoursOf", { target: formatDurationShort(goal.targetSeconds) })}
-              </span>
+              {goal && progress ? (
+                <>
+                  <span className="fm-pop-in text-2xl leading-none font-extrabold tracking-tight tabular-nums [animation-delay:500ms]">
+                    {progress.secondsPercentage}%
+                  </span>
+                  <span className="mt-1 text-xs leading-tight font-bold tabular-nums">
+                    {formatDurationShort(practice.practicedSeconds)}
+                  </span>
+                  <span className="text-muted-foreground text-[11px] leading-tight font-semibold">
+                    {t("hoursOf", { target: formatDurationShort(goal.targetSeconds) })}
+                  </span>
+                </>
+              ) : (
+                <span className="fm-pop-in max-w-[4.5rem] text-lg leading-tight font-extrabold tracking-tight tabular-nums [animation-delay:500ms]">
+                  {formatDurationShort(practice.practicedSeconds)}
+                </span>
+              )}
             </div>
           </div>
           <p className="text-muted-foreground mt-auto pt-3 text-center text-xs font-semibold">
-            {goal.completed || progress.reached
-              ? t("reachedShort")
-              : t("remaining", { time: formatDurationShort(remainingSeconds) })}
+            {!goal || !progress
+              ? t("practicedThisWeek")
+              : goal.completed || progress.reached
+                ? t("reachedShort")
+                : t("remaining", {
+                    time: formatDurationShort(goal.targetSeconds - practice.practicedSeconds),
+                  })}
           </p>
         </Card>
 
@@ -220,7 +253,8 @@ export function WeeklyGoalCard({
           </Link>
         </Card>
 
-        {/* Días: una ficha por día objetivo que se rellena al practicar. */}
+        {/* Días: una ficha por día objetivo (o por día de la semana si no
+            hay objetivo) que se rellena al practicar. */}
         <Card
           className="fm-stagger gap-0 rounded-3xl p-4"
           style={{ "--i": 2 } as React.CSSProperties}
@@ -229,21 +263,21 @@ export function WeeklyGoalCard({
             {t("daysLabelShort")}
           </span>
           <span className="mt-1.5 text-3xl leading-none font-extrabold tracking-tight tabular-nums sm:my-auto sm:text-5xl">
-            {progress.practicedDays}
+            {practice.practicedDays}
             <span className="text-muted-foreground text-base font-bold sm:text-xl">
               {" "}
-              / {goal.targetDays}
+              / {dayDots}
             </span>
           </span>
           <div className="flex gap-1 pt-3 sm:pt-0">
-            {Array.from({ length: goal.targetDays }, (_, index) => (
+            {Array.from({ length: dayDots }, (_, index) => (
               <div
                 key={index}
                 className={`h-2 flex-1 rounded-full ${
-                  index < progress.practicedDays ? "fm-pop-in bg-primary" : "bg-foreground/10"
+                  index < practice.practicedDays ? "fm-pop-in bg-primary" : "bg-foreground/10"
                 }`}
                 style={
-                  index < progress.practicedDays
+                  index < practice.practicedDays
                     ? { animationDelay: `${450 + index * 90}ms` }
                     : undefined
                 }
@@ -253,7 +287,54 @@ export function WeeklyGoalCard({
         </Card>
       </div>
 
-      {goal.completed ? (
+      {!goal || !progress ? (
+        <Card
+          className="fm-stagger gap-3 rounded-3xl p-4 sm:flex-row sm:items-center sm:justify-between"
+          style={{ "--i": 3 } as React.CSSProperties}
+        >
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="bg-primary/12 text-primary flex size-10 shrink-0 items-center justify-center rounded-2xl">
+              <Target className="size-5" aria-hidden />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[15px] leading-snug font-extrabold">{t("noGoalTitle")}</p>
+              <p className="text-muted-foreground text-xs font-semibold">
+                {previousGoal
+                  ? t("noGoalPrevious", {
+                      days: previousGoal.targetDays,
+                      hours: formatDurationShort(previousGoal.targetSeconds),
+                    })
+                  : t("noGoalHint")}
+              </p>
+            </div>
+          </div>
+          {saveError && <p className="text-destructive text-sm">{saveError}</p>}
+          <div className="flex shrink-0 gap-2">
+            {previousGoal && (
+              <Button
+                type="button"
+                className="h-10 flex-1 rounded-full px-5"
+                onClick={() => save(previousGoal.targetDays, previousGoal.targetSeconds / 3600)}
+                disabled={isPending}
+              >
+                {isPending ? t("form.saving") : t("repeatGoal")}
+              </Button>
+            )}
+            <Button
+              type="button"
+              variant={previousGoal ? "outline" : "default"}
+              className="h-10 flex-1 rounded-full px-5"
+              onClick={() => {
+                setSaveError(null);
+                setEditing(true);
+              }}
+              disabled={isPending}
+            >
+              {previousGoal ? t("changeGoal") : t("setGoal")}
+            </Button>
+          </div>
+        </Card>
+      ) : goal.completed ? (
         <Card className="fm-pop-soft flex-row flex-wrap items-center justify-between gap-2 rounded-3xl px-4 py-3">
           <div className="text-primary flex items-center gap-1.5 text-sm font-semibold">
             <CheckCircle2 className="size-4" aria-hidden />
