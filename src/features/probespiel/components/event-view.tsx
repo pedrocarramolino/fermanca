@@ -49,11 +49,8 @@ import { SoloDialog } from "@/features/probespiel/components/solo-dialog";
 import { SoloPickerDialog } from "@/features/probespiel/components/solo-picker-dialog";
 import { SoloRow } from "@/features/probespiel/components/solo-row";
 import { useRelativeDay } from "@/features/probespiel/components/use-relative-day";
-import { composersOf, practiceHref } from "@/features/probespiel/lib/composers";
+import { composersOf, MAX_PRACTICE_SOLOS, practiceHref } from "@/features/probespiel/lib/composers";
 import { reloadIfStaleVersion } from "@/lib/app-version";
-
-/** Con más solos la sesión saldría larguísima: se quedan los primeros. */
-const MAX_PRACTICE_SOLOS = 6;
 
 export function EventView({
   event,

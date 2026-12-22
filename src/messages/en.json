@@ -1480,7 +1480,6 @@
     "cta": "Back to home"
   },
   "Probespiel": {
-    "subtitle": "Solos, orchestral excerpts, and audition prep.",
     "newEvent": "Create event",
     "newSolo": "Add solo",
     "logStudy": "Log practice",
@@ -1491,15 +1490,8 @@
       "ready": "Ready",
       "review": "Review"
     },
-    "statusPlural": {
-      "pending": "To do",
-      "studying": "Learning",
-      "ready": "Ready"
-    },
     "statusOf": "Status of {name}",
-    "myEvents": "My events",
     "archive": "Archive ({count})",
-    "noEvents": "Create folders for lessons, orchestra auditions, or recordings.",
     "mySolos": "All my solos",
     "noSolos": "No solos yet. Add your first one and track how it's coming along.",
     "clearFilters": "Clear filters",
@@ -1625,6 +1617,24 @@
       "hint": "Turn on notifications and I'll tell you what's left 14, 7, and 1 days before.",
       "enable": "Turn on",
       "blocked": "Couldn't turn them on. Allow notifications in your browser settings."
+    },
+    "add": "Add",
+    "otherEvents": "Other events",
+    "stage": {
+      "curtain": "The curtain rises in",
+      "curtainToday": "The curtain rises",
+      "today": "Today!",
+      "days": "{count, plural, one {day} other {days}}",
+      "noDate": "No date yet",
+      "addSolos": "Add solos",
+      "mock": "Mock run",
+      "emptyTitle": "Your next audition, center stage",
+      "emptyText": "Create an event with its date to see how long is left and which solos still need work."
+    },
+    "staff": {
+      "title": "Your score",
+      "hint": "The higher the note, the more ready it is.",
+      "today": "Up today"
     }
   },
   "Tour": {
@@ -1637,24 +1647,20 @@
       "title": "New: Probespiel Room",
       "text": "Prepare your auditions here: the excerpts they ask for, how each one is going, and how many days you have left."
     },
-    "event": {
-      "title": "Start with your audition",
-      "text": "Create an event with its date. I can remind you 14, 7, and 1 days before of what's still missing."
-    },
-    "solo": {
-      "title": "Add your solos",
-      "text": "Save each solo or excerpt and mark it as to do, learning, or ready."
-    },
-    "study": {
-      "title": "Log what you practice",
-      "text": "Record any practice you do on your own here. If you pick a solo in a Fermança session, it is logged for you."
-    },
-    "mock": {
-      "title": "Put yourself to the test",
-      "text": "Open an event to run a mock audition: your solos in random order, just like behind the screen."
-    },
     "enter": "Take a look",
     "create": "Create my event",
-    "done": "Got it"
+    "done": "Got it",
+    "add": {
+      "title": "It all starts here",
+      "text": "Create an event for your audition, add the solos they ask for, and log any practice you do on your own."
+    },
+    "stage": {
+      "title": "Practice or test yourself",
+      "text": "See how long is left here. Practice what's pending or do a mock run: your solos in random order, just like behind the screen."
+    },
+    "staff": {
+      "title": "Your solos are notes",
+      "text": "The higher, the more ready. Tap one to practice it or move it to another line."
+    }
   }
 }

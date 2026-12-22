@@ -1,4 +1,10 @@
-import { addDays, calendarDay, parseDayKey, type CalendarDay } from "@/core/domain/calendar-day";
+import {
+  addDays,
+  calendarDay,
+  dayKey,
+  parseDayKey,
+  type CalendarDay,
+} from "@/core/domain/calendar-day";
 import type {
   ProbespielEventId,
   SessionBlockId,
@@ -112,6 +118,28 @@ export function activeEvents(events: ProbespielEvent[], today: CalendarDay): Pro
         b.updatedAt.getTime() - a.updatedAt.getTime()
       );
     });
+}
+
+/** El que toca hoy: de los que aún no están preparados, el que lleva más sin
+ * tocarse (los nunca estudiados, primero). Con todo preparado, el que más
+ * tiempo lleva parado, para que no se enfríe. */
+export function soloForToday(solos: Solo[], study: Map<SoloId, SoloStudy>): Solo | undefined {
+  const unprepared = solos.filter((solo) => solo.status !== "ready");
+  const lastTime = (solo: Solo) => study.get(solo.id)?.last.getTime() ?? 0;
+  return (unprepared.length > 0 ? unprepared : [...solos]).sort(
+    (a, b) => lastTime(a) - lastTime(b),
+  )[0];
+}
+
+/** El que protagoniza Probespiel Room: el próximo, aunque no tenga fecha.
+ * Uno que ya pasó no cuenta. */
+export function nextEvent(
+  events: ProbespielEvent[],
+  today: CalendarDay,
+): ProbespielEvent | undefined {
+  return activeEvents(events, today).find(
+    (event) => event.date === null || event.date >= dayKey(today),
+  );
 }
 
 export const STALE_DAYS = 14;

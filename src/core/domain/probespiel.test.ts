@@ -6,8 +6,10 @@ import {
   eventProgress,
   filterSolos,
   moveItem,
+  nextEvent,
   shuffle,
   soloBlockName,
+  soloForToday,
   studyBySolo,
   type ProbespielEvent,
   type Solo,
@@ -127,6 +129,36 @@ describe("filterSolos", () => {
   it("filtra por estado y por evento", () => {
     expect(run({ status: "ready" })).toEqual(["reciente"]);
     expect(run({ eventId: "one" })).toEqual(["olvidado"]);
+  });
+});
+
+describe("soloForToday", () => {
+  const byId = studyBySolo([
+    study("a", "2026-12-20T10:00:00Z"),
+    study("b", "2026-12-10T10:00:00Z"),
+    study("c", "2026-12-01T10:00:00Z"),
+  ]);
+  it("el no preparado que lleva más sin tocarse, y antes los nunca estudiados", () => {
+    const solos = [solo("a"), solo("b"), solo("c", { status: "ready" })];
+    expect(soloForToday(solos, byId)?.id).toBe("b");
+    expect(soloForToday([...solos, solo("nuevo")], byId)?.id).toBe("nuevo");
+  });
+  it("con todo preparado, el que más lleva parado; sin solos, ninguno", () => {
+    const ready = ["a", "c", "b"].map((id) => solo(id, { status: "ready" }));
+    expect(soloForToday(ready, byId)?.id).toBe("c");
+    expect(soloForToday([], byId)).toBeUndefined();
+  });
+});
+
+describe("nextEvent", () => {
+  const today = parseDayKey("2026-12-22");
+  it("el de hoy cuenta; el de ayer y los terminados, no", () => {
+    const past = event("ayer", { date: "2026-12-21" });
+    const hoy = event("hoy", { date: "2026-12-22" });
+    const undated = event("sin fecha", { date: null });
+    expect(nextEvent([past, undated, hoy], today)?.id).toBe("hoy");
+    expect(nextEvent([past, undated], today)?.id).toBe("sin fecha");
+    expect(nextEvent([past, { ...hoy, finished: true }], today)).toBeUndefined();
   });
 });
 

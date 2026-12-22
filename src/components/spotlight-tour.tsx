@@ -13,11 +13,15 @@ const GAP = 14;
 const MAX_WIDTH = 320;
 /** Lo que tardan en asentarse el dock o un scroll suave tras moverse. */
 const SETTLE_MS = 450;
+/** Lo que tapan abajo el dock y su margen. */
+const DOCK_HEIGHT = 110;
 
 export interface TourStep {
   key: string;
   /** Selector de lo que se señala. */
   target: string;
+  /** Se desplaza con la página: se trae a la vista si hace falta. */
+  inPage?: boolean;
   icon: LucideIcon;
   title: string;
   text: string;
@@ -64,6 +68,7 @@ export function SpotlightTour({
   const firstTarget = steps[0]!.target;
   const step = index === null ? null : steps[index]!;
   const target = step?.target;
+  const inPage = step?.inPage ?? false;
 
   useEffect(() => {
     if (hasSeenTour(seenKey)) return;
@@ -97,8 +102,8 @@ export function SpotlightTour({
       settle = setTimeout(measure, SETTLE_MS);
     };
     const rect = element?.getBoundingClientRect();
-    if (element && rect && (rect.top < 0 || rect.bottom > window.innerHeight)) {
-      element.scrollIntoView({ block: "center" });
+    if (inPage && rect && (rect.top < 0 || rect.bottom > window.innerHeight - DOCK_HEIGHT)) {
+      element?.scrollIntoView({ block: "center" });
     }
     update();
     const handleClick = (event: MouseEvent) => {
@@ -119,7 +124,7 @@ export function SpotlightTour({
       document.removeEventListener("click", handleClick, true);
       document.removeEventListener("keydown", handleKey);
     };
-  }, [target, finish]);
+  }, [target, inPage, finish]);
 
   if (index === null || !step || !anchor) return null;
 

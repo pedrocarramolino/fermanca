@@ -3,17 +3,16 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { CalendarPlus, ListPlus, Music, NotebookPen, Shuffle } from "lucide-react";
+import { CalendarPlus, Music, Shuffle } from "lucide-react";
 import { markTourSeen, SpotlightTour } from "@/components/spotlight-tour";
 
 const INTRO_KEY = "fermanca:probespiel-intro:v1";
 const ROOM_KEY = "fermanca:probespiel-tour:v1";
 
 const ROOM_STEPS = [
-  { key: "event", icon: CalendarPlus },
-  { key: "solo", icon: ListPlus },
-  { key: "study", icon: NotebookPen },
-  { key: "mock", icon: Shuffle },
+  { key: "add", icon: CalendarPlus },
+  { key: "stage", icon: Shuffle },
+  { key: "staff", icon: Music },
 ] as const;
 
 /** En Inicio: señala la pestaña nueva del dock y lleva a ella. */
@@ -59,6 +58,7 @@ export function ProbespielRoomTour({
         key,
         icon,
         target: `[data-tour="probespiel-${key}"]`,
+        inPage: true,
         title: t(`${key}.title`),
         text: t(`${key}.text`),
       }))}

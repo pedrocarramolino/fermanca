@@ -1480,7 +1480,6 @@
     "cta": "Zurück zur Startseite"
   },
   "Probespiel": {
-    "subtitle": "Soli, Orchesterstellen und Probespielvorbereitung.",
     "newEvent": "Termin anlegen",
     "newSolo": "Solo hinzufügen",
     "logStudy": "Üben eintragen",
@@ -1491,15 +1490,8 @@
       "ready": "Bereit",
       "review": "Auffrischen"
     },
-    "statusPlural": {
-      "pending": "Offen",
-      "studying": "Am Üben",
-      "ready": "Bereit"
-    },
     "statusOf": "Status von {name}",
-    "myEvents": "Meine Termine",
     "archive": "Archiv ({count})",
-    "noEvents": "Lege Mappen für Unterricht, Probespiele, Vorspiele oder Aufnahmen an.",
     "mySolos": "Alle meine Soli",
     "noSolos": "Noch keine Soli. Füge das erste hinzu und behalte im Blick, wie weit du bist.",
     "clearFilters": "Filter löschen",
@@ -1625,6 +1617,24 @@
       "hint": "Aktiviere Mitteilungen, dann erfährst du 14, 7 und 1 Tag vorher, was noch fehlt.",
       "enable": "Aktivieren",
       "blocked": "Aktivieren nicht möglich. Erlaube Mitteilungen in den Browser-Einstellungen."
+    },
+    "add": "Hinzufügen",
+    "otherEvents": "Weitere Termine",
+    "stage": {
+      "curtain": "Der Vorhang hebt sich in",
+      "curtainToday": "Der Vorhang hebt sich",
+      "today": "Heute!",
+      "days": "{count, plural, one {Tag} other {Tagen}}",
+      "noDate": "Noch kein Datum",
+      "addSolos": "Soli hinzufügen",
+      "mock": "Simulieren",
+      "emptyTitle": "Dein nächstes Probespiel im Rampenlicht",
+      "emptyText": "Lege einen Termin mit Datum an und sieh, wie viel Zeit bleibt und welche Soli noch fehlen."
+    },
+    "staff": {
+      "title": "Deine Partitur",
+      "hint": "Je höher die Note, desto besser vorbereitet.",
+      "today": "Heute dran"
     }
   },
   "Tour": {
@@ -1637,24 +1647,20 @@
       "title": "Neu: Probespiel Room",
       "text": "Bereite hier deine Probespiele vor: die verlangten Soli, wie weit du bist und wie viele Tage dir bleiben."
     },
-    "event": {
-      "title": "Beginne mit deinem Probespiel",
-      "text": "Lege einen Termin mit Datum an. Ich kann dich 14, 7 und 1 Tag vorher erinnern, was noch fehlt."
-    },
-    "solo": {
-      "title": "Füge deine Soli hinzu",
-      "text": "Speichere jedes Solo oder jede Stelle und markiere den Stand: offen, am Üben oder bereit."
-    },
-    "study": {
-      "title": "Trage dein Üben ein",
-      "text": "Halte hier fest, was du selbst übst. Wählst du ein Solo in einer Fermança-Sitzung, wird es automatisch eingetragen."
-    },
-    "mock": {
-      "title": "Stell dich auf die Probe",
-      "text": "In einem Termin kannst du einen Probedurchlauf machen: die Soli in zufälliger Reihenfolge, wie hinter dem Vorhang."
-    },
     "enter": "Ansehen",
     "create": "Termin anlegen",
-    "done": "Verstanden"
+    "done": "Verstanden",
+    "add": {
+      "title": "Hier fängt alles an",
+      "text": "Lege den Termin für dein Probespiel an, füge die verlangten Soli hinzu und trage ein, was du selbst übst."
+    },
+    "stage": {
+      "title": "Übe oder teste dich",
+      "text": "Hier siehst du, wie viel Zeit bleibt. Übe das Offene oder simuliere das Probespiel: Soli in zufälliger Reihenfolge."
+    },
+    "staff": {
+      "title": "Deine Soli sind Noten",
+      "text": "Je höher, desto besser vorbereitet. Tippe eine an, um sie zu üben oder zu verschieben."
+    }
   }
 }
