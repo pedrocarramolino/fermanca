@@ -56,16 +56,23 @@ export interface WeeklyGoalProgress {
   reached: boolean;
 }
 
-/** `sessions` debe venir ya acotada a la semana del objetivo (p. ej. con el
- * filtro `from` del repositorio) — esta función no vuelve a filtrar por fecha. */
+/** Lo practicado en una semana, haya objetivo o no. */
+export type WeeklyPractice = Pick<WeeklyGoalProgress, "practicedDays" | "practicedSeconds">;
+
+/** `sessions` debe venir ya acotada a la semana (p. ej. con el filtro `from`
+ * del repositorio) — esta función no vuelve a filtrar por fecha. */
+export function weeklyPractice(sessions: Session[]): WeeklyPractice {
+  const byDay = practiceSecondsByDay(sessions);
+  return {
+    practicedDays: byDay.size,
+    practicedSeconds: [...byDay.values()].reduce((total, seconds) => total + seconds, 0),
+  };
+}
+
 export function weeklyGoalProgress(
-  sessions: Session[],
+  { practicedDays, practicedSeconds }: WeeklyPractice,
   goal: Pick<WeeklyGoal, "targetDays" | "targetSeconds">,
 ): WeeklyGoalProgress {
-  const byDay = practiceSecondsByDay(sessions);
-  const practicedDays = byDay.size;
-  const practicedSeconds = [...byDay.values()].reduce((total, seconds) => total + seconds, 0);
-
   return {
     practicedDays,
     practicedSeconds,

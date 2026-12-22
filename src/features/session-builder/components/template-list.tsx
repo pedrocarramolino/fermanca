@@ -69,7 +69,7 @@ export function TemplateList({
     <>
       {/* Tarjetas en fila que se deslizan de lado: tocar una la carga en la
           sesión de arriba. La barrita de colores es la mezcla de sus fases. */}
-      <ul className="-mx-8 flex snap-x snap-mandatory scroll-px-8 [scrollbar-width:none] gap-3 overflow-x-auto px-8 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-1">
+      <ul className="-mx-8 flex snap-x snap-mandatory scroll-px-8 [scrollbar-width:none] gap-3 overflow-x-auto px-8 pt-1 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-1">
         {templates.map((template, index) => {
           const total = templateTotalDurationSeconds(template);
           const active = template.id === activeTemplateId;
@@ -101,7 +101,7 @@ export function TemplateList({
                   {formatDurationShort(total)}
                 </span>
               </button>
-              <div className="relative mt-2 -mb-1 flex justify-end gap-0.5">
+              <div className="relative mt-auto -mb-1 flex justify-end gap-0.5 pt-2">
                 <Button
                   type="button"
                   size="icon-xs"

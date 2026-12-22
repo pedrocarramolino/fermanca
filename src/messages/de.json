@@ -357,7 +357,10 @@
       "save": "Ziel speichern",
       "saving": "Speichern…",
       "cancel": "Abbrechen",
-      "saveError": "Das Ziel konnte nicht gespeichert werden. Bitte versuche es erneut."
+      "saveError": "Das Ziel konnte nicht gespeichert werden. Bitte versuche es erneut.",
+      "hoursLess": "Eine Stunde weniger",
+      "hoursMore": "Eine Stunde mehr",
+      "perDay": "Etwa {time} an jedem Übungstag"
     },
     "weekLabel": "Woche",
     "hoursOf": "von {target}",
@@ -366,7 +369,14 @@
     "streakLabel": "Serie",
     "streakDays": "{count, plural, one {Tag in Folge} other {Tage in Folge}}",
     "daysLabelShort": "Tage",
-    "editGoal": "Ziel bearbeiten"
+    "editGoal": "Ziel bearbeiten",
+    "practicedThisWeek": "Diese Woche geübt",
+    "noGoalTitle": "Setz dir ein Ziel für diese Woche",
+    "noGoalPrevious": "Dein letztes: {days, plural, one {# Tag} other {# Tage}} · {hours}",
+    "noGoalHint": "Wähle, an wie vielen Tagen und wie viele Stunden du üben willst.",
+    "repeatGoal": "Wiederholen",
+    "changeGoal": "Ändern",
+    "setGoal": "Ziel wählen"
   },
   "SessionBuilder": {
     "title": "Übungssitzung",
@@ -485,7 +495,8 @@
     "addCategory": "{name}-Phase hinzufügen",
     "newCategoryShort": "Neu",
     "manage": "Bearbeiten",
-    "manageDone": "Fertig"
+    "manageDone": "Fertig",
+    "showMore": "{count} weitere"
   },
   "CategoryDialog": {
     "createTitle": "Neue Kategorie",

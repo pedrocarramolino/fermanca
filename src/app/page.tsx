@@ -16,7 +16,7 @@ import { SupabaseCategoryRepository } from "@/core/infrastructure/supabase/repos
 import { SupabaseTemplateRepository } from "@/core/infrastructure/supabase/repositories/template-repository";
 import { SupabaseSessionRepository } from "@/core/infrastructure/supabase/repositories/session-repository";
 import { SupabaseWeeklyGoalRepository } from "@/core/infrastructure/supabase/repositories/weekly-goal-repository";
-import { currentWeekStartKey, weeklyGoalProgress } from "@/core/domain/weekly-goal";
+import { currentWeekStartKey, weeklyPractice } from "@/core/domain/weekly-goal";
 import { mondayOf } from "@/core/domain/streaks";
 import { WeeklyGoalCard } from "@/features/weekly-goals/components/weekly-goal-card";
 import { ActiveSessionCard } from "@/features/session-timer/components/active-session-card";
@@ -45,13 +45,14 @@ export default async function Home() {
   const sessionRepo = new SupabaseSessionRepository(supabase);
   const weeklyGoalRepo = new SupabaseWeeklyGoalRepository(supabase);
   const weekStart = mondayOf(new Date());
+  const weekStartKey = currentWeekStartKey(new Date());
   const [
     categories,
     templates,
     recentSessions,
     profile,
     settings,
-    weeklyGoal,
+    latestGoal,
     pulsoSessions,
     weekSessions,
   ] = await Promise.all([
@@ -62,7 +63,7 @@ export default async function Home() {
     // Ya lo pide el layout raíz y getCurrentUserSettings está cacheado por
     // petición, así que esto no añade ninguna consulta.
     getCurrentUserSettings().catch(() => null),
-    weeklyGoalRepo.getForWeek(userId, currentWeekStartKey(new Date())),
+    weeklyGoalRepo.getLatestUpTo(userId, weekStartKey),
     sessionRepo.listByOwner(userId, { limit: PULSO_SIGNAL_SESSIONS }),
     // En paralelo con el resto aunque luego no haya objetivo: antes se
     // pedía después, solo si lo había, y añadía una vuelta entera a la
@@ -70,7 +71,9 @@ export default async function Home() {
     sessionRepo.listByOwner(userId, { from: weekStart }),
   ]);
 
-  const weeklyProgress = weeklyGoal ? weeklyGoalProgress(weekSessions, weeklyGoal) : null;
+  // El objetivo es de una semana concreta: el lunes el último ya no vale,
+  // pero sirve para ofrecer repetirlo.
+  const weeklyGoal = latestGoal?.weekStart === weekStartKey ? latestGoal : null;
 
   const pulsoSignals = buildPulsoSignals(pulsoSessions, categories, new Date());
 
@@ -88,7 +91,8 @@ export default async function Home() {
 
       <WeeklyGoalCard
         initialGoal={weeklyGoal}
-        progress={weeklyProgress}
+        previousGoal={weeklyGoal ? null : latestGoal}
+        practice={weeklyPractice(weekSessions)}
         streakDays={pulsoSignals.currentStreak}
       />
 

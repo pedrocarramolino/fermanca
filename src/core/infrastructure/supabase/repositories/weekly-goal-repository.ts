@@ -36,6 +36,20 @@ export class SupabaseWeeklyGoalRepository implements WeeklyGoalRepository {
     return data ? toDomain(data) : null;
   }
 
+  async getLatestUpTo(ownerId: UserId, weekStart: string): Promise<WeeklyGoal | null> {
+    const { data, error } = await this.client
+      .from("weekly_goals")
+      .select("*")
+      .eq("owner_id", ownerId)
+      .lte("week_start", weekStart)
+      .order("week_start", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (error) throw error;
+    return data ? toDomain(data) : null;
+  }
+
   async upsert(ownerId: UserId, input: NewWeeklyGoal): Promise<WeeklyGoal> {
     const { data, error } = await this.client
       .from("weekly_goals")

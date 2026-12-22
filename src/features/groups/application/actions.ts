@@ -14,6 +14,7 @@ import {
   currentWeekStartKey,
   isValidWeeklyGoalTarget,
   weeklyGoalProgress,
+  weeklyPractice,
   type WeeklyGoalProgress,
 } from "@/core/domain/weekly-goal";
 import { mondayOf } from "@/core/domain/streaks";
@@ -32,7 +33,11 @@ async function requireUserId() {
   return { userId: sub as UserId, client };
 }
 
-async function requireMembership(groupId: GroupId, userId: UserId, client: Awaited<ReturnType<typeof createClient>>) {
+async function requireMembership(
+  groupId: GroupId,
+  userId: UserId,
+  client: Awaited<ReturnType<typeof createClient>>,
+) {
   const repo = new SupabaseGroupRepository(client);
   const group = await repo.getById(groupId);
   if (!group) throw new Error("Grupo no encontrado.");
@@ -164,7 +169,7 @@ export async function removeGroupMember(groupId: string, memberUserId: string) {
   const { userId, client } = await requireUserId();
   const { repo, group } = await requireMembership(groupId as GroupId, userId, client);
   if (group.ownerId !== userId) throw new UnauthorizedError();
-  if (memberUserId === userId) throw new Error("Usa \"Salir del grupo\" para irte tú mismo.");
+  if (memberUserId === userId) throw new Error('Usa "Salir del grupo" para irte tú mismo.');
 
   await repo.removeMember(group.id, memberUserId as UserId);
   revalidatePath(`/community/groups/${groupId}`);
@@ -317,7 +322,7 @@ export async function getGroupDetail(groupId: string): Promise<GroupDetail> {
     if (goal) {
       const sessionRepo = new SupabaseSessionRepository(client);
       const mySessions = await sessionRepo.listByOwner(userId, { from: mondayOf(now) });
-      const progress = weeklyGoalProgress(mySessions, goal);
+      const progress = weeklyGoalProgress(weeklyPractice(mySessions), goal);
       const myCompletion = await repo.hasCompletedWeeklyGoal(goal.id, userId);
       weeklyGoal = {
         id: goal.id,
