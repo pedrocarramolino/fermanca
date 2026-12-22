@@ -25,6 +25,8 @@ const SCROLL_COMPACT_THRESHOLD = 24;
 /** px de movimiento horizontal antes de interpretar el toque como arrastre
  * en vez de un simple tap — evita arrastres accidentales. */
 const DRAG_THRESHOLD = 8;
+/** Lo que dura la píldora en modo lente tras cambiar de pestaña. */
+const LENS_MS = 420;
 
 /**
  * Barra de navegación flotante, rediseño "Cristal" (diciembre de 2026):
@@ -67,6 +69,30 @@ export function BottomNav() {
     href === "/" ? pathname === "/" : pathname.startsWith(href),
   );
   const highlightIndex = dragIndex ?? (activeIndex === -1 ? null : activeIndex);
+
+  // Momento "lente" al cambiar de pestaña (como la tab bar de iOS 26): la
+  // píldora se vuelve de cristal transparente, crece un poco y viaja así
+  // hasta la nueva pestaña; al llegar vuelve a ser oscura. Mientras se
+  // arrastra por la barra se queda en modo lente. `iconTick` reinicia la
+  // animación propia del icono que se acaba de activar (ver .fm-nav-* en
+  // globals.css). Se ajusta durante el render (patrón "estado derivado de
+  // una prop"), no en un efecto, para no pintar un fotograma de más.
+  const [prevHighlight, setPrevHighlight] = useState(highlightIndex);
+  const [lensing, setLensing] = useState(false);
+  const [iconTick, setIconTick] = useState(0);
+  if (prevHighlight !== highlightIndex) {
+    setPrevHighlight(highlightIndex);
+    if (!reduceMotion && highlightIndex !== null && prevHighlight !== null) {
+      setLensing(true);
+      setIconTick((tick) => tick + 1);
+    }
+  }
+  useEffect(() => {
+    if (!lensing) return;
+    const timer = setTimeout(() => setLensing(false), LENS_MS);
+    return () => clearTimeout(timer);
+  }, [lensing, iconTick]);
+  const lens = !reduceMotion && (lensing || dragIndex !== null);
 
   useEffect(() => {
     let lastY = window.scrollY;
@@ -203,7 +229,11 @@ export function BottomNav() {
                   "relative flex basis-0 items-center justify-center gap-1.5 transition-colors duration-200",
                   compact ? "h-10" : "h-12",
                   showLabel ? "grow-[2.6]" : "grow",
-                  highlighted ? "text-background" : "text-muted-foreground hover:text-foreground",
+                  highlighted
+                    ? lens
+                      ? "text-foreground"
+                      : "text-background"
+                    : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 {highlighted && (
@@ -212,15 +242,43 @@ export function BottomNav() {
                     layoutId="bottom-nav-pill"
                     transition={spring}
                     style={{ borderRadius: 9999 }}
-                    className="bg-foreground absolute inset-0"
-                  />
+                    className="absolute inset-0"
+                  >
+                    <motion.span
+                      animate={{ scale: lens ? 1.1 : 1 }}
+                      transition={reduceMotion ? { duration: 0 } : spring}
+                      style={{ borderRadius: 9999 }}
+                      className="absolute inset-0"
+                    >
+                      <motion.span
+                        animate={{ opacity: lens ? 0 : 1 }}
+                        transition={{ duration: reduceMotion ? 0 : 0.18 }}
+                        className="bg-foreground absolute inset-0 rounded-full"
+                      />
+                      <motion.span
+                        initial={false}
+                        animate={{ opacity: lens ? 1 : 0 }}
+                        transition={{ duration: reduceMotion ? 0 : 0.18 }}
+                        className="fm-nav-lens absolute inset-0 rounded-full"
+                      />
+                    </motion.span>
+                  </motion.span>
                 )}
                 <motion.span layout="position" transition={spring} className="relative flex">
-                  <Icon
-                    className="size-5 shrink-0"
-                    strokeWidth={highlighted ? 2.4 : 2}
-                    aria-hidden
-                  />
+                  <motion.span
+                    // Cambiar la key reinicia la animación CSS del icono
+                    // cada vez que la pestaña se activa.
+                    key={highlighted ? `on-${iconTick}` : "off"}
+                    animate={{ scale: highlighted && lens ? 1.18 : 1 }}
+                    transition={reduceMotion ? { duration: 0 } : spring}
+                    className={cn("flex", highlighted && iconTick > 0 && `fm-nav-${key}`)}
+                  >
+                    <Icon
+                      className="size-5 shrink-0"
+                      strokeWidth={highlighted ? 2.4 : 2}
+                      aria-hidden
+                    />
+                  </motion.span>
                 </motion.span>
                 <AnimatePresence initial={false} mode="popLayout">
                   {showLabel && (
