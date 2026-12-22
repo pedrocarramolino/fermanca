@@ -23,6 +23,12 @@ export function useSessionDraft(initialBlocks: DraftBlock[] = []) {
     setBlocks((prev) => prev.filter((block) => block.localId !== localId));
   }
 
+  function setBlockDuration(localId: string, durationSeconds: number) {
+    setBlocks((prev) =>
+      prev.map((block) => (block.localId === localId ? { ...block, durationSeconds } : block)),
+    );
+  }
+
   function reorder(newOrder: DraftBlock[]) {
     setBlocks(newOrder);
   }
@@ -53,6 +59,7 @@ export function useSessionDraft(initialBlocks: DraftBlock[] = []) {
     blocksInput,
     addBlock,
     removeBlock,
+    setBlockDuration,
     reorder,
     loadTemplate,
     clear,

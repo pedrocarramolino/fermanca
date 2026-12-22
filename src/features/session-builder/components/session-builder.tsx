@@ -3,7 +3,8 @@
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Save, UserPlus, Users } from "lucide-react";
+import { Card } from "@/components/ui/card";
 import { formatDurationShort } from "@/core/domain/duration";
 import type { Category, CustomCategory } from "@/core/domain/category";
 import type { Template } from "@/core/domain/template";
@@ -92,13 +93,73 @@ export function SessionBuilder({
     });
   }
 
+  // Marcas bajo la barra: el minuto en que empieza cada fase, y el final.
+  const boundaries = draft.blocks.reduce<number[]>(
+    (acc, block) => [...acc, acc[acc.length - 1]! + block.durationSeconds],
+    [0],
+  );
+
   return (
-    <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
-      <Card>
-        <CardHeader>
-          <CardTitle as="h2">{t("title")}</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
+      <Card className="gap-0 rounded-3xl p-5">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="text-lg font-extrabold tracking-tight">{t("title")}</h2>
+          <span
+            key={draft.totalDurationSeconds}
+            className="fm-pop-in text-[15px] font-extrabold tabular-nums"
+            aria-label={`${t("totalDuration")} ${formatDurationShort(draft.totalDurationSeconds)}`}
+          >
+            {formatDurationShort(draft.totalDurationSeconds)}
+          </span>
+        </div>
+
+        {/* Cronograma: cada fase ocupa lo que dura. */}
+        {draft.blocks.length > 0 && (
+          <div className="mt-4" aria-hidden>
+            <div className="flex h-3.5 gap-1">
+              {draft.blocks.map((block) => (
+                <span
+                  key={block.localId}
+                  className="rounded-full transition-[flex-grow] duration-300 ease-out"
+                  style={{ backgroundColor: block.color, flexGrow: block.durationSeconds }}
+                />
+              ))}
+            </div>
+            <div className="text-muted-foreground relative mt-1.5 h-4 text-[11px] font-semibold tabular-nums">
+              {boundaries.map((seconds, index) => {
+                const left = (seconds / Math.max(1, draft.totalDurationSeconds)) * 100;
+                return (
+                  <span
+                    key={index}
+                    className="absolute top-0"
+                    style={{
+                      left: `${left}%`,
+                      transform:
+                        index === 0
+                          ? undefined
+                          : index === boundaries.length - 1
+                            ? "translateX(-100%)"
+                            : "translateX(-50%)",
+                    }}
+                  >
+                    {Math.round(seconds / 60)}′
+                  </span>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        <div className="mt-3">
+          <BlockList
+            blocks={draft.blocks}
+            onReorder={draft.reorder}
+            onRemove={draft.removeBlock}
+            onDurationChange={draft.setBlockDuration}
+          />
+        </div>
+
+        <div className="mt-4">
           <AddBlockForm
             categories={categories}
             onCategoryCreated={(category) => setCategories((prev) => [...prev, category])}
@@ -106,59 +167,9 @@ export function SessionBuilder({
             onCategoryDeleted={handleCategoryDeleted}
             onAdd={draft.addBlock}
           />
+        </div>
 
-          <BlockList blocks={draft.blocks} onReorder={draft.reorder} onRemove={draft.removeBlock} />
-
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="text-muted-foreground text-sm">
-              {t("totalDuration")}{" "}
-              <span className="text-foreground font-medium">
-                {formatDurationShort(draft.totalDurationSeconds)}
-              </span>
-            </span>
-
-            <div className="flex flex-wrap gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                disabled={draft.blocks.length === 0}
-                onClick={() => setSaveDialogOpen(true)}
-              >
-                {t("saveAsTemplate")}
-              </Button>
-              {loadedTemplate && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={isSavingChanges || draft.blocks.length === 0}
-                  onClick={handleSaveChanges}
-                >
-                  <span className="max-w-48 truncate">
-                    {isSavingChanges
-                      ? t("saving")
-                      : t("saveChangesTo", { name: loadedTemplate.name })}
-                  </span>
-                </Button>
-              )}
-              <Button
-                type="button"
-                variant="outline"
-                disabled={draft.blocks.length === 0}
-                onClick={() => setInviteDialogOpen(true)}
-              >
-                {t("inviteFriend")}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={draft.blocks.length === 0}
-                onClick={() => setInviteGroupDialogOpen(true)}
-              >
-                {t("inviteGroup")}
-              </Button>
-            </div>
-          </div>
-
+        <div className="mt-5">
           <SlideToStart
             label={t("start")}
             pendingLabel={t("starting")}
@@ -166,22 +177,67 @@ export function SessionBuilder({
             disabled={draft.blocks.length === 0}
             onConfirm={handleStart}
           />
-        </CardContent>
+        </div>
+
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          {loadedTemplate ? (
+            <Button
+              type="button"
+              variant="outline"
+              className="col-span-2 rounded-full"
+              disabled={isSavingChanges || draft.blocks.length === 0}
+              onClick={handleSaveChanges}
+            >
+              <span className="truncate">
+                {isSavingChanges ? t("saving") : t("saveChangesTo", { name: loadedTemplate.name })}
+              </span>
+            </Button>
+          ) : null}
+          <Button
+            type="button"
+            variant="outline"
+            className="col-span-2 rounded-full"
+            disabled={draft.blocks.length === 0}
+            onClick={() => setSaveDialogOpen(true)}
+          >
+            <Save className="size-4" aria-hidden />
+            {t("saveAsTemplate")}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="rounded-full"
+            disabled={draft.blocks.length === 0}
+            onClick={() => setInviteDialogOpen(true)}
+          >
+            <UserPlus className="size-4" aria-hidden />
+            {t("inviteFriendShort")}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="rounded-full"
+            disabled={draft.blocks.length === 0}
+            onClick={() => setInviteGroupDialogOpen(true)}
+          >
+            <Users className="size-4" aria-hidden />
+            {t("inviteGroupShort")}
+          </Button>
+        </div>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle as="h2">{t("savedTemplates")}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <TemplateList
-            templates={templates}
-            onUse={handleUseTemplate}
-            onDeleted={handleTemplateDeleted}
-            onRenamed={handleTemplateRenamed}
-          />
-        </CardContent>
-      </Card>
+      <section aria-labelledby="saved-templates-title" className="flex flex-col gap-3">
+        <h2 id="saved-templates-title" className="text-lg font-extrabold tracking-tight">
+          {t("savedTemplates")}
+        </h2>
+        <TemplateList
+          templates={templates}
+          activeTemplateId={draft.loadedTemplateId}
+          onUse={handleUseTemplate}
+          onDeleted={handleTemplateDeleted}
+          onRenamed={handleTemplateRenamed}
+        />
+      </section>
 
       <SaveTemplateDialog
         open={saveDialogOpen}

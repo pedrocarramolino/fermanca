@@ -86,7 +86,11 @@ export default async function Home() {
 
       <HomeGreeting username={profile?.username ?? null} />
 
-      <WeeklyGoalCard initialGoal={weeklyGoal} progress={weeklyProgress} />
+      <WeeklyGoalCard
+        initialGoal={weeklyGoal}
+        progress={weeklyProgress}
+        streakDays={pulsoSignals.currentStreak}
+      />
 
       {activeSession && <ActiveSessionCard session={activeSession} />}
 
