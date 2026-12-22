@@ -1,3 +1,4 @@
+import { calendarDay } from "@/core/domain/calendar-day";
 import type { Category } from "@/core/domain/category";
 import type { Session } from "@/core/domain/session";
 import { currentStreakDays, practiceSecondsByDay } from "@/core/domain/streaks";
@@ -63,13 +64,15 @@ export function buildPulsoSignals(
   sessions: Session[],
   categories: Category[],
   now: Date,
+  timeZone: string,
 ): PulsoSignals {
   const slugById = systemSlugById(categories);
   const finished = sessions.filter((s) => s.status !== "in_progress");
   const byRecency = [...finished].sort((a, b) => b.startedAt.getTime() - a.startedAt.getTime());
 
-  const currentStreak = currentStreakDays(practiceSecondsByDay(sessions), now);
-  const weeklySeconds = weeklySeries(sessions, 1, now)[0]!.seconds;
+  const today = calendarDay(now, timeZone);
+  const currentStreak = currentStreakDays(practiceSecondsByDay(sessions, timeZone), today);
+  const weeklySeconds = weeklySeries(sessions, 1, today, timeZone)[0]!.seconds;
 
   const mostRecentEnd = byRecency[0]?.endedAt ?? byRecency[0]?.startedAt ?? null;
   const daysSinceLastPractice = mostRecentEnd

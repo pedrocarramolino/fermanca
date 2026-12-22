@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useLocale, useTimeZone, useTranslations } from "next-intl";
 import { AnimatedItem, AnimatedList } from "@/components/ui/animated-list";
 import { EmptyState } from "@/components/ui/empty-state";
 import { LIST_ROW } from "@/components/ui/list-row";
@@ -16,6 +16,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { calendarDay } from "@/core/domain/calendar-day";
+import { DEFAULT_TIME_ZONE } from "@/lib/time-zone";
 import { daysUntil } from "@/core/domain/calendar-event";
 import { formatCalendarDate } from "@/lib/format-date";
 import { deleteCalendarEvent } from "@/features/reminders/application/calendar-event-actions";
@@ -59,7 +61,7 @@ export function CalendarEventList({
   const locale = useLocale() as Locale;
   const [isPending, startTransition] = useTransition();
   const [deletingEvent, setDeletingEvent] = useState<CalendarEvent | null>(null);
-  const now = new Date();
+  const today = calendarDay(new Date(), useTimeZone() ?? DEFAULT_TIME_ZONE);
 
   function handleConfirmDelete() {
     if (!deletingEvent) return;
@@ -79,7 +81,7 @@ export function CalendarEventList({
     <>
       <AnimatedList>
         {events.map((event, index) => {
-          const days = daysUntil(event.date, now);
+          const days = daysUntil(event.date, today);
           return (
             <AnimatedItem key={event.id} index={index}>
               <div

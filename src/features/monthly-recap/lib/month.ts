@@ -1,13 +1,12 @@
-/** Meses en UTC, la misma convención de "día" que las estadísticas. */
+import { firstOfMonth, parseDayKey, type CalendarDay } from "@/core/domain/calendar-day";
 
-/** "YYYY-MM" del mes anterior al de `date`. */
-export function previousMonthKey(date: Date): string {
-  const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() - 1, 1));
-  return d.toISOString().slice(0, 7);
+/** "YYYY-MM" del mes anterior al de `day`. */
+export function previousMonthKey(day: CalendarDay): string {
+  return firstOfMonth(day, -1).toISOString().slice(0, 7);
 }
 
-/** [inicio, inicio del mes siguiente) del mes "YYYY-MM". */
-export function monthRange(month: string): [Date, Date] {
-  const [year, m] = month.split("-").map(Number) as [number, number];
-  return [new Date(Date.UTC(year, m - 1, 1)), new Date(Date.UTC(year, m, 1))];
+/** [día 1, día 1 del mes siguiente) del mes "YYYY-MM". */
+export function monthRange(month: string): [CalendarDay, CalendarDay] {
+  const first = parseDayKey(`${month}-01`);
+  return [first, firstOfMonth(first, 1)];
 }

@@ -1,5 +1,6 @@
+import { calendarDay } from "@/core/domain/calendar-day";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getTimeZone, getTranslations } from "next-intl/server";
 import { AppHeader } from "@/components/app-header";
 import { getAuthenticatedUser } from "@/core/infrastructure/supabase/current-user";
 import { SupabaseSessionRepository } from "@/core/infrastructure/supabase/repositories/session-repository";
@@ -19,10 +20,15 @@ export default async function StreaksPage() {
   const repo = new SupabaseSessionRepository(supabase);
   const sessions = await repo.listByOwner(userId, { limit: MAX_SESSIONS_FOR_STREAKS });
 
+  const timeZone = await getTimeZone();
+
   return (
     <main className="mx-auto flex min-h-svh max-w-2xl flex-col gap-6 p-8 pb-32 md:max-w-3xl lg:max-w-4xl">
       <AppHeader />
-      <StreaksView byDay={practiceSecondsByDay(sessions)} now={new Date()} />
+      <StreaksView
+        byDay={practiceSecondsByDay(sessions, timeZone)}
+        today={calendarDay(new Date(), timeZone)}
+      />
     </main>
   );
 }

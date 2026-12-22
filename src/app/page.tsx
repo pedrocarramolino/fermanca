@@ -1,7 +1,7 @@
 import { HomeMoments } from "@/features/welcome/components/home-moments";
 import { PushOpenTracker } from "@/features/retention/components/push-open-tracker";
 import { TimeZoneSync } from "@/features/reminders/components/time-zone-sync";
-import { getTranslations } from "next-intl/server";
+import { getTimeZone, getTranslations } from "next-intl/server";
 import { AppHeader } from "@/components/app-header";
 import { HomeGreeting } from "@/components/home-greeting";
 import { LandingPage } from "@/components/landing-page";
@@ -17,7 +17,7 @@ import { SupabaseTemplateRepository } from "@/core/infrastructure/supabase/repos
 import { SupabaseSessionRepository } from "@/core/infrastructure/supabase/repositories/session-repository";
 import { SupabaseWeeklyGoalRepository } from "@/core/infrastructure/supabase/repositories/weekly-goal-repository";
 import { currentWeekStartKey, weeklyPractice } from "@/core/domain/weekly-goal";
-import { mondayOf } from "@/core/domain/streaks";
+import { calendarDay, mondayOf, startOfDay } from "@/core/domain/calendar-day";
 import { WeeklyGoalCard } from "@/features/weekly-goals/components/weekly-goal-card";
 import { ActiveSessionCard } from "@/features/session-timer/components/active-session-card";
 import { PulsoWidget } from "@/features/pulso/components/pulso-widget";
@@ -44,8 +44,11 @@ export default async function Home() {
   const templateRepo = new SupabaseTemplateRepository(supabase);
   const sessionRepo = new SupabaseSessionRepository(supabase);
   const weeklyGoalRepo = new SupabaseWeeklyGoalRepository(supabase);
-  const weekStart = mondayOf(new Date());
-  const weekStartKey = currentWeekStartKey(new Date());
+  const timeZone = await getTimeZone();
+  const now = new Date();
+  const today = calendarDay(now, timeZone);
+  const weekStart = startOfDay(mondayOf(today), timeZone);
+  const weekStartKey = currentWeekStartKey(today);
   const [
     categories,
     templates,
@@ -75,7 +78,7 @@ export default async function Home() {
   // pero sirve para ofrecer repetirlo.
   const weeklyGoal = latestGoal?.weekStart === weekStartKey ? latestGoal : null;
 
-  const pulsoSignals = buildPulsoSignals(pulsoSessions, categories, new Date());
+  const pulsoSignals = buildPulsoSignals(pulsoSessions, categories, now, timeZone);
 
   // La única sesión reciente que sigue interesando aquí es la que está sin
   // terminar (ActiveSessionCard) — el resto de "últimas sesiones" se movió
@@ -92,7 +95,7 @@ export default async function Home() {
       <WeeklyGoalCard
         initialGoal={weeklyGoal}
         previousGoal={weeklyGoal ? null : latestGoal}
-        practice={weeklyPractice(weekSessions)}
+        practice={weeklyPractice(weekSessions, timeZone)}
         streakDays={pulsoSignals.currentStreak}
       />
 

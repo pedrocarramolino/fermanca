@@ -37,6 +37,18 @@ export function resolveTimeZone(cookieValue: string | undefined): string {
 }
 
 /**
+ * Zona guardada en `user_settings.timezone` → la que hay que usar, para lo
+ * que se calcula sin que la persona esté delante (avisos). "UTC" es el valor
+ * por defecto de la columna, o sea "no se sabe": cuenta como la hora de
+ * España, igual que en las funciones de Postgres.
+ */
+export function storedTimeZone(timezone: string | null | undefined): string {
+  return !timezone || timezone === "UTC" || !isValidTimeZone(timezone)
+    ? DEFAULT_TIME_ZONE
+    : timezone;
+}
+
+/**
  * Script que va en el <head> (HTML estático, no se hidrata): guarda la zona
  * horaria real del navegador para que el servidor la use en la próxima
  * petición. Solo reescribe la cookie si ha cambiado (p. ej. de viaje).

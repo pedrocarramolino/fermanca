@@ -1,5 +1,7 @@
 "use server";
 
+import { getTimeZone } from "next-intl/server";
+import { calendarDay } from "@/core/domain/calendar-day";
 import { createClient } from "@/core/infrastructure/supabase/server";
 import { SupabaseSessionRepository } from "@/core/infrastructure/supabase/repositories/session-repository";
 import { SupabaseTemplateRepository } from "@/core/infrastructure/supabase/repositories/template-repository";
@@ -114,7 +116,10 @@ export async function transitionBlock(input: {
               input.nextBlockPlannedDurationSeconds - PHASE_FIVE_MIN_ALERT_LEAD_SECONDS,
             )
           : null;
-      await repo.setBlockFiveMinQstashMessageId(input.nextBlockId as SessionBlockId, fiveMinMessageId);
+      await repo.setBlockFiveMinQstashMessageId(
+        input.nextBlockId as SessionBlockId,
+        fiveMinMessageId,
+      );
     }
   }
 
@@ -145,15 +150,26 @@ export async function extendActiveBlock(sessionId: string, blockId: string, extr
 
   const pendingMessageId = await repo.getBlockQstashMessageId(blockId as SessionBlockId);
   if (pendingMessageId) await cancelQstashMessage(pendingMessageId);
-  const pendingFiveMinMessageId = await repo.getBlockFiveMinQstashMessageId(blockId as SessionBlockId);
+  const pendingFiveMinMessageId = await repo.getBlockFiveMinQstashMessageId(
+    blockId as SessionBlockId,
+  );
   if (pendingFiveMinMessageId) await cancelQstashMessage(pendingFiveMinMessageId);
 
   const messageId = await scheduleSessionPhaseAlert(blockId, extraSeconds);
   const fiveMinMessageId =
     extraSeconds > PHASE_FIVE_MIN_ALERT_LEAD_SECONDS
-      ? await scheduleSessionPhaseFiveMinAlert(blockId, extraSeconds - PHASE_FIVE_MIN_ALERT_LEAD_SECONDS)
+      ? await scheduleSessionPhaseFiveMinAlert(
+          blockId,
+          extraSeconds - PHASE_FIVE_MIN_ALERT_LEAD_SECONDS,
+        )
       : null;
-  await repo.extendBlock(blockId as SessionBlockId, userId, extraSeconds, messageId, fiveMinMessageId);
+  await repo.extendBlock(
+    blockId as SessionBlockId,
+    userId,
+    extraSeconds,
+    messageId,
+    fiveMinMessageId,
+  );
 
   const peer = await getCoopPeer(sessionId as SessionId, userId, client);
   if (peer) {
@@ -188,10 +204,15 @@ export async function pauseActiveBlock(
   const pendingMessageId = await repo.getBlockQstashMessageId(blockId as SessionBlockId);
   if (pendingMessageId) await cancelQstashMessage(pendingMessageId);
   await repo.setBlockQstashMessageId(blockId as SessionBlockId, null);
-  const pendingFiveMinMessageId = await repo.getBlockFiveMinQstashMessageId(blockId as SessionBlockId);
+  const pendingFiveMinMessageId = await repo.getBlockFiveMinQstashMessageId(
+    blockId as SessionBlockId,
+  );
   if (pendingFiveMinMessageId) await cancelQstashMessage(pendingFiveMinMessageId);
   await repo.setBlockFiveMinQstashMessageId(blockId as SessionBlockId, null);
-  await repo.setBlockPausedRemainingSeconds(blockId as SessionBlockId, Math.round(remainingSeconds));
+  await repo.setBlockPausedRemainingSeconds(
+    blockId as SessionBlockId,
+    Math.round(remainingSeconds),
+  );
 
   const peer = await getCoopPeer(sessionId as SessionId, userId, client);
   if (peer) {
@@ -338,7 +359,11 @@ export async function getCurrentStreakDays(): Promise<number> {
   const { userId, client } = await requireUserId();
   const repo = new SupabaseSessionRepository(client);
   const sessions = await repo.listByOwner(userId, { limit: 1000 });
-  return currentStreakDays(practiceSecondsByDay(sessions), new Date());
+  const timeZone = await getTimeZone();
+  return currentStreakDays(
+    practiceSecondsByDay(sessions, timeZone),
+    calendarDay(new Date(), timeZone),
+  );
 }
 
 export async function saveBlockNote(blockId: string, note: string) {

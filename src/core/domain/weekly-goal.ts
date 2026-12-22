@@ -1,6 +1,7 @@
 import type { Session } from "@/core/domain/session";
 import type { UserId, WeeklyGoalId } from "@/core/domain/ids";
-import { dayKey, mondayOf, practiceSecondsByDay } from "@/core/domain/streaks";
+import { dayKey, mondayOf, type CalendarDay } from "@/core/domain/calendar-day";
+import { practiceSecondsByDay } from "@/core/domain/streaks";
 
 export interface WeeklyGoal {
   id: WeeklyGoalId;
@@ -17,7 +18,7 @@ export interface WeeklyGoal {
 
 /** "YYYY-MM-DD" del lunes de la semana que contiene `today` — clave para
  * buscar/guardar el objetivo de "esta semana". */
-export function currentWeekStartKey(today: Date): string {
+export function currentWeekStartKey(today: CalendarDay): string {
   return dayKey(mondayOf(today));
 }
 
@@ -61,8 +62,8 @@ export type WeeklyPractice = Pick<WeeklyGoalProgress, "practicedDays" | "practic
 
 /** `sessions` debe venir ya acotada a la semana (p. ej. con el filtro `from`
  * del repositorio) — esta función no vuelve a filtrar por fecha. */
-export function weeklyPractice(sessions: Session[]): WeeklyPractice {
-  const byDay = practiceSecondsByDay(sessions);
+export function weeklyPractice(sessions: Session[], timeZone: string): WeeklyPractice {
+  const byDay = practiceSecondsByDay(sessions, timeZone);
   return {
     practicedDays: byDay.size,
     practicedSeconds: [...byDay.values()].reduce((total, seconds) => total + seconds, 0),

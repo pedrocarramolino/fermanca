@@ -1,3 +1,4 @@
+import { dayKey, type CalendarDay } from "@/core/domain/calendar-day";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Award, Check, Flame, Percent } from "lucide-react";
@@ -9,7 +10,6 @@ import {
   activityHeatmap,
   bestStreakDays,
   currentStreakDays,
-  dayKey,
   streakMilestone,
   weeklyCompliance,
 } from "@/core/domain/streaks";
@@ -18,7 +18,7 @@ import { ActivityHeatmap } from "@/features/streaks/components/activity-heatmap"
 
 const HEATMAP_WEEKS = 26;
 
-export function StreaksView({ byDay, now }: { byDay: Map<string, number>; now: Date }) {
+export function StreaksView({ byDay, today }: { byDay: Map<string, number>; today: CalendarDay }) {
   const t = useTranslations("Streaks");
   const tEmpty = useTranslations("EmptyState");
 
@@ -40,9 +40,9 @@ export function StreaksView({ byDay, now }: { byDay: Map<string, number>; now: D
     );
   }
 
-  const current = currentStreakDays(byDay, now);
+  const current = currentStreakDays(byDay, today);
   const milestone = streakMilestone(current);
-  const practicedToday = byDay.has(dayKey(now));
+  const practicedToday = byDay.has(dayKey(today));
 
   return (
     <>
@@ -102,7 +102,7 @@ export function StreaksView({ byDay, now }: { byDay: Map<string, number>; now: D
         />
         <StatTile
           label={t("weeklyCompliance")}
-          value={`${weeklyCompliance(byDay, now).percentage}%`}
+          value={`${weeklyCompliance(byDay, today).percentage}%`}
           icon={Percent}
           index={2}
         />
@@ -116,8 +116,8 @@ export function StreaksView({ byDay, now }: { byDay: Map<string, number>; now: D
         </CardHeader>
         <CardContent>
           <ActivityHeatmap
-            weeks={activityHeatmap(byDay, HEATMAP_WEEKS, now)}
-            todayKey={dayKey(now)}
+            weeks={activityHeatmap(byDay, HEATMAP_WEEKS, today)}
+            todayKey={dayKey(today)}
           />
         </CardContent>
       </Card>

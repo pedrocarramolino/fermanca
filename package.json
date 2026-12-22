@@ -9,7 +9,7 @@
   "scripts": {
     "predev": "npm run build:sw",
     "dev": "next dev",
-    "prebuild": "npm run build:sw",
+    "prebuild": "npm test && npm run build:sw",
     "build": "next build",
     "build:sw": "node scripts/build-sw.mjs",
     "start": "next start",
@@ -17,6 +17,7 @@
     "lint:fix": "eslint --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "db:link": "supabase link",
     "db:push": "supabase db push",
@@ -62,6 +63,7 @@
     "serwist": "^9.5.12",
     "supabase": "^2.111.0",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^3.2.7"
   }
 }
