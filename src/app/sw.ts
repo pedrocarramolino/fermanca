@@ -171,16 +171,20 @@ function openBadgeDb(): Promise<IDBDatabase> {
   });
 }
 
-async function readBadgeCount(): Promise<number> {
+/** `null` si no se ha podido leer (sin IndexedDB), que no es lo mismo que 0. */
+async function readBadgeCount(): Promise<number | null> {
   try {
     const db = await openBadgeDb();
     return await new Promise((resolve) => {
-      const request = db.transaction(BADGE_STORE_NAME, "readonly").objectStore(BADGE_STORE_NAME).get(BADGE_COUNT_KEY);
+      const request = db
+        .transaction(BADGE_STORE_NAME, "readonly")
+        .objectStore(BADGE_STORE_NAME)
+        .get(BADGE_COUNT_KEY);
       request.onsuccess = () => resolve(typeof request.result === "number" ? request.result : 0);
-      request.onerror = () => resolve(0);
+      request.onerror = () => resolve(null);
     });
   } catch {
-    return 0;
+    return null;
   }
 }
 
@@ -218,12 +222,17 @@ async function applyBadge(count: number): Promise<void> {
 }
 
 async function incrementBadge(): Promise<void> {
-  const next = (await readBadgeCount()) + 1;
+  const next = ((await readBadgeCount()) ?? 0) + 1;
   await writeBadgeCount(next);
   await applyBadge(next);
 }
 
 async function clearBadge(): Promise<void> {
+  // Sin avisos pendientes no hay número que quitar. No es solo ahorrar: el
+  // Chrome sin ventana (el de PageSpeed Insights) no tiene Badging API pero
+  // la anuncia, y llamarla desde aquí le cierra la pestaña de golpe — el
+  // informe salía con «!» en todos los apartados.
+  if ((await readBadgeCount()) === 0) return;
   await writeBadgeCount(0);
   await applyBadge(0);
 }
