@@ -48,21 +48,23 @@ function Picker({
         // En el orden en que se tocaron.
         await onPick(picked.flatMap((id) => solos.find((solo) => solo.id === id) ?? []));
       }}
+      pinned={
+        solos.length > 6 ? (
+          <Input
+            type="search"
+            aria-label={t("search")}
+            placeholder={t("search")}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            className="h-11 px-3"
+          />
+        ) : null
+      }
     >
-      {solos.length > 6 && (
-        <Input
-          type="search"
-          aria-label={t("search")}
-          placeholder={t("search")}
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          className="h-11 px-3"
-        />
-      )}
       {visible.length === 0 ? (
         <p className="text-muted-foreground py-6 text-center text-sm">{t("picker.empty")}</p>
       ) : (
-        <ul className="-mx-1 flex max-h-[45svh] flex-col gap-1 overflow-y-auto p-1">
+        <ul className="-mx-1 flex flex-col gap-1 px-1">
           {visible.map((solo) => {
             const active = picked.includes(solo.id);
             return (
