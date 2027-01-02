@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { reloadIfStaleVersion } from "@/lib/app-version";
+import { cn } from "@/lib/utils";
 
 /** Campo de texto de un FormData; "" si no está. */
 export function field(data: FormData, name: string): string {
@@ -49,6 +50,7 @@ export function FormDialog({
   submitDisabled = false,
   onSubmit,
   onDelete,
+  pinned,
   children,
 }: {
   open: boolean;
@@ -58,11 +60,17 @@ export function FormDialog({
   submitDisabled?: boolean;
   onSubmit: (data: FormData) => Promise<void>;
   onDelete?: () => Promise<void>;
+  /** Para listas largas: el título, esto (p. ej. un buscador) y los botones
+   * se quedan fijos mientras lo demás se desliza por debajo. Quien desliza
+   * es el propio diálogo: una lista con su scroll dentro de otro scroll no
+   * se podía mover con el dedo en el iPhone. */
+  pinned?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const t = useTranslations("Probespiel");
   const [isPending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
+  const isPinned = pinned !== undefined;
 
   function run(action: () => Promise<void>) {
     setFailed(false);
@@ -88,7 +96,9 @@ export function FormDialog({
     >
       <DialogContent>
         <form
-          className="grid gap-4"
+          // Sin `grid` al fijar: cada pieza solo podría moverse dentro de su
+          // fila. `isolate` deja la X de cerrar por encima de la cabecera.
+          className={isPinned ? "isolate flex min-w-0 flex-col gap-4" : "grid gap-4"}
           autoComplete="off"
           onSubmit={(event) => {
             event.preventDefault();
@@ -96,8 +106,13 @@ export function FormDialog({
             run(() => onSubmit(data));
           }}
         >
-          <DialogHeader>
+          <DialogHeader
+            className={cn(
+              isPinned && "bg-popover sticky -top-4 z-10 -mx-4 -mt-4 gap-4 border-b px-4 pt-4 pb-4",
+            )}
+          >
             <DialogTitle className="pr-8 leading-snug">{title}</DialogTitle>
+            {pinned}
           </DialogHeader>
           {children}
           {failed && (
@@ -105,7 +120,7 @@ export function FormDialog({
               {t("saveError")}
             </p>
           )}
-          <DialogFooter>
+          <DialogFooter className={cn(isPinned && "bg-popover sticky -bottom-4 z-10")}>
             {onDelete && (
               <Button
                 type="button"
